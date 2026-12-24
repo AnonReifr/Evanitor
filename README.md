@@ -1,36 +1,145 @@
-# Janitor Creator Studio
+<div align="center">
 
-An app for people who make bots on Janitor AI: write, check, publish and follow your characters, chat, build lorebooks, make images with your own ComfyUI, and work on a bot together with a friend.
+<img src="./assets/banner.webp" alt="Evanitor on a computer and on a phone" width="100%" />
 
-It is a personal project, not made by or affiliated with Janitor AI.
+# Evanitor
+
+**One app to write, test, publish and follow your Janitor AI characters.**<br />
+Windows, Android and Linux. Free, no ads, no tracking.
+
+<p>
+  <a href="https://github.com/AnonReifr/Evanitor/releases/latest"><img src="https://img.shields.io/github/v/release/AnonReifr/Evanitor?label=Latest&style=for-the-badge&color=f2645a&labelColor=12141f" alt="Latest version" /></a>
+  <a href="https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.exe"><img src="https://img.shields.io/badge/Windows-Download-f5f2f7?style=for-the-badge&labelColor=12141f" alt="Download for Windows" /></a>
+  <a href="https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.apk"><img src="https://img.shields.io/badge/Android-Download-f5f2f7?style=for-the-badge&labelColor=12141f&logo=android&logoColor=white" alt="Download for Android" /></a>
+  <a href="#download"><img src="https://img.shields.io/badge/Linux-Download-f5f2f7?style=for-the-badge&labelColor=12141f&logo=linux&logoColor=white" alt="Download for Linux" /></a>
+</p>
+
+**[Download](#download)** · **[What it does](#what-it-does)** · **[Get started](#get-started)** · **[Your data](#your-data)** · **[Problems?](#problems)**
+
+*Called Janitor Creator Studio until version 0.16.*
+
+</div>
+
+---
+
+Making a character usually means a tab for the form, a tab for the lorebook, an image editor, a folder of prompts, and a page to refresh for the numbers. **Evanitor puts all of it in one window**, connected to your own Janitor account.
 
 ## Download
 
-| | |
-|---|---|
-| **Windows 10 or 11** (64-bit) | [Janitor-Creator-Studio.exe](https://github.com/AnonReifr/janitor-creator-studio/releases/latest/download/Janitor-Creator-Studio.exe) |
-| **Android 10 or newer** (arm64) | [Janitor-Creator-Studio.apk](https://github.com/AnonReifr/janitor-creator-studio/releases/latest/download/Janitor-Creator-Studio.apk) |
-| **Linux**, any distribution | [Janitor-Creator-Studio.AppImage](https://github.com/AnonReifr/janitor-creator-studio/releases/latest/download/Janitor-Creator-Studio.AppImage) |
-| **Debian, Ubuntu, Mint** | [Janitor-Creator-Studio.deb](https://github.com/AnonReifr/janitor-creator-studio/releases/latest/download/Janitor-Creator-Studio.deb) |
+| Your device | File | Needs |
+|---|---|---|
+| **Windows** | [Evanitor.exe](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.exe) | Windows 10 or 11, 64-bit |
+| **Android** | [Evanitor.apk](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.apk) | Android 10 or newer, arm64 |
+| **Debian, Ubuntu, Mint** | [Evanitor.deb](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.deb) | Ubuntu 22.04, Mint 21, Debian 12, or newer |
+| **Other Linux** (Fedora, Arch…) | [Evanitor.AppImage](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.AppImage) | A system from 2022 or later |
 
-### Windows
+## What it does
 
-There is nothing to install. Put the file in a folder of your own, such as Documents, and open it.
+### Write the whole character on one page
 
-The first time, Windows says “Windows protected your PC”, because the app isn’t signed with a paid certificate. Click **More info**, then **Run anyway**.
+Title, bio, personality, scenario, first messages and tags, with a live preview of the card and the token count. Everything saves as you type, and old versions can be brought back. **Publish** sends what changed to Janitor.
 
-### Android
+<img src="./assets/editor.webp" alt="The character page, with a preview of its card" width="100%" />
 
-Open the file on your phone. Android asks once for permission to install apps from your browser.
+### Chat like on Janitor, without the clutter
 
-### Linux
+Your real conversations, in a clean reading view: replies appear word by word, and you can edit, regenerate, continue, or switch persona and model. They are the same chats as on the site.
 
-Make the AppImage executable, then open it: `chmod +x Janitor-Creator-Studio.AppImage`
+<img src="./assets/chat.webp" alt="A conversation" width="100%" />
 
-## Updates
+### See which lorebook entries wake up
 
-The app finds new versions by itself and downloads them in the background. Click **Update** to switch right away, or just close the app: the new version is there next time. On Android, tap **Update**. The .deb package opens the new package for you to install.
+Type a sentence: the entries it activates light up at once, with the reason and the tokens they add. **Why not** explains the others. Import from Janitor, SillyTavern, Chub, or a plain text file.
+
+<img src="./assets/lorebook.webp" alt="A lorebook and its test" width="100%" />
+
+### Make the images too
+
+**Create** drives your own ComfyUI without its nodes, or PixAI and Tensor.Art with your account there. **PhotoCraft** is a layer editor made for character art: posters, neon text, filters, your own fonts. Background removal, redraw and upscale run on your computer, through ComfyUI.
+
+<img src="./assets/photocraft.webp" alt="A poster in PhotoCraft" width="100%" />
+
+### Know what works
+
+Chats, messages, page views, chat rate and session length for each character, over time, side by side.
+
+<img src="./assets/stats.webp" alt="Statistics of three characters" width="100%" />
+
+### And on your phone
+
+The same app, laid out for a small screen. Only background removal, redraw and upscale need a computer.
+
+<img src="./assets/phone.webp" alt="Discover, a chat, My Characters and PhotoCraft on a phone" width="100%" />
+
+**Also inside**
+
+- **Discover**: Trending, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
+- **Make a character with a friend**: send a code, then write on the same page at the same time. Only the owner can publish.
+- **Gallery**: your Janitor Media Library, with its folders.
+- **Backup**: one ZIP with everything, which opens on any of your devices.
+
+<sub>The screenshots show the real app with made-up characters and numbers.</sub>
+
+## Get started
+
+1. **Install it.**
+   - **Windows**: nothing to install. Put the file in a folder of your own, such as Documents, and open it.
+   - **Android**: open the file on your phone, and allow your browser to install apps when Android asks.
+   - **Debian, Ubuntu, Mint**: `sudo apt install ./Evanitor.deb`
+   - **Other Linux**: `chmod +x Evanitor.AppImage`, then open it.
+2. **Sign in** on the real Janitor page, inside the app.
+3. **Wait a minute.** Your characters, chats, lorebooks, images and numbers arrive by themselves.
 
 ## Your data
 
-Everything stays on your device. On Windows, it is in `%APPDATA%\app.janitorcreator.studio`, not next to the .exe.
+- **It stays on your device.** There is no Evanitor account and no Evanitor server.
+- **Your Janitor session and your keys** are encrypted by your system’s own vault.
+- **The app talks only to what you use**: Janitor, this page for updates, and the services you choose yourself (ComfyUI, PixAI, Tensor.Art, SoundCloud on bots that have music, a proxy from your Janitor settings). Sharing a character with a friend goes through public relays that can’t read it.
+- **It never solves or bypasses a captcha.** When Janitor wants to check that you are human, you do it yourself.
+- **You press the final button.** To create or update a character, Janitor’s own page opens filled in, and the last click is yours.
+
+On Windows, the data is in `%APPDATA%\app.janitorcreator.studio`, not next to the .exe. On Android, uninstalling the app erases it: make a backup first.
+
+The source code isn’t published. This page only holds the finished app.
+
+## Updates
+
+Once a day at most, the app looks at this page. When there is a new version, it shows what’s new and an **Update** button. **Nothing is downloaded or installed until you press it**, and your data stays. You can also look yourself in **Settings → About and updates**. The .deb package brings you back here to download the new one.
+
+## Problems?
+
+<details>
+<summary><b>Windows says “Windows protected your PC”</b></summary>
+
+The app isn’t signed with a paid certificate. Click **More info**, then **Run anyway**. It asks only once.
+</details>
+
+<details>
+<summary><b>Linux says “GLIBC not found”</b></summary>
+
+This came from versions before 0.17. Download the app again. Never upgrade glibc by hand: it can break your system.
+</details>
+
+<details>
+<summary><b>I sign in to Janitor with Google, and the phone refuses</b></summary>
+
+Google blocks its sign-in inside apps. On Janitor’s page, choose email, then **Forgot password?** to set a password, and sign in with it. Google keeps working everywhere else.
+</details>
+
+<details>
+<summary><b>My Samsung blocks the installation</b></summary>
+
+Turn off **Auto Blocker** in Settings → Security and privacy while you install, then turn it back on.
+</details>
+
+<details>
+<summary><b>The screen flickers or stays white on Linux</b></summary>
+
+Turn on **Compatibility mode** in Settings → General, then reopen the app.
+</details>
+
+---
+
+<div align="center">
+<sub>A personal project, not made by or affiliated with Janitor AI.</sub>
+</div>
