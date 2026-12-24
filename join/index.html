@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Join a character on Evanitor</title>
+<meta name="description" content="A friend invites you to write a character with them.">
+<meta property="og:title" content="Join a character on Evanitor">
+<meta property="og:description" content="A friend invites you to write a character with them. Click to open the app.">
+<meta property="og:image" content="https://anonreifr.github.io/Evanitor/assets/banner.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2645a">
+<style>
+  :root { color-scheme: dark }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 16px; font: 16px/1.5 system-ui, sans-serif; color: #c9ccd8; background: #0b0c16 url(../assets/banner.webp) center / cover fixed }
+  body::before { content: ''; position: fixed; inset: 0; background: rgb(11 12 22 / .82) }
+  main { position: relative; width: min(440px, 100%); padding: 32px 28px; border: 1px solid rgb(255 255 255 / .13); border-radius: 24px; background: #12141f; text-align: center }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; color: #fff; text-wrap: balance }
+  p { margin: 0 0 20px }
+  a { color: #ff9a91 }
+  .go { display: block; min-height: 52px; padding: 13px 20px; border-radius: 999px; background: #f2645a; color: #fff; font-weight: 700; font-size: 17px; text-decoration: none }
+  .go:hover { background: #ff7a6e }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+  small { display: block; margin-top: 20px; font-size: 14px }
+  [hidden] { display: none }
+</style>
+</head>
+<body>
+<main>
+  <div id="ok" hidden>
+    <h1>A friend wants to write with you</h1>
+    <p>Evanitor opens on their character. Their app must be open too.</p>
+    <a class="go" id="open" href="#">Open Evanitor</a>
+    <small>Nothing opens? <a href="https://github.com/AnonReifr/Evanitor#readme">Get Evanitor</a>, open it once, then come back and press the button.</small>
+  </div>
+  <div id="bad">
+    <h1>This invitation is incomplete</h1>
+    <p>Ask your friend for the link again, and open all of it.</p>
+    <a class="go" href="https://github.com/AnonReifr/Evanitor#readme">Get Evanitor</a>
+  </div>
+</main>
+<script>
+  // The code stays after the “#”: browsers never send that part to a server.
+  function read() {
+    const code = decodeURIComponent(location.hash.slice(1)).toUpperCase()
+    const good = /^[2-9A-HJKMNP-Z]{4}(-[2-9A-HJKMNP-Z]{4}){3}$/.test(code)
+    document.getElementById('ok').hidden = !good
+    document.getElementById('bad').hidden = good
+    if (!good) return
+    document.getElementById('open').href = 'evanitor://join/' + code
+    location.href = 'evanitor://join/' + code
+  }
+  addEventListener('hashchange', read)
+  read()
+</script>
+</body>
+</html>
