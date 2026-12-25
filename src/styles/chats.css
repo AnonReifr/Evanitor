@@ -56,14 +56,33 @@
 }
 .chat-bot {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
   max-width: 100%;
   height: 100%;
-  padding: 9px 8px 0 4px;
-  text-align: left;
 }
-/* Un menu posé sur son texte : le doigt a 48 px, l'œil n'a que le nom. */
+.chat-face {
+  flex: none;
+  width: 40px;
+  padding: 12px 4px;
+}
+/* Le nom prend toute la hauteur pour le doigt ; le modèle se pose dessous. */
+.chat-name {
+  overflow: hidden;
+  min-width: 40px;
+  padding: 9px 8px 27px 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+}
+.chat-name:hover,
+.chat-name[aria-expanded='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Un menu posé sur son texte : le doigt a 40 px, sans prendre la place du nom au-dessus ; l'œil n'a que le nom. */
 .chat-pick {
   position: relative;
   display: inline-flex;
@@ -83,7 +102,7 @@
   color: var(--faint);
 }
 .phone .chat-model::after {
-  inset: -4px -4px -28px;
+  inset: 4px -4px -28px;
 }
 .chat-list {
   height: 100%;
@@ -164,6 +183,108 @@
   border-radius: 50%;
   background: #12141f;
   color: #fff;
+}
+/* Le panneau du chat (ChatPanel.tsx) : à côté des messages s'il y a la place, par-dessus sinon. */
+.chat-side {
+  position: absolute;
+  z-index: 2;
+  top: calc(64px + env(safe-area-inset-top));
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  width: min(384px, calc(100% - 24px));
+  border: 1px solid var(--edge-strong);
+  border-radius: 22px;
+  background: #12141f;
+}
+.chat-side[data-folded] {
+  bottom: auto;
+  background: rgba(18, 20, 31, 0.92);
+}
+@media (min-width: 1200px) {
+  .chat[data-side='open'] {
+    grid-template-columns: minmax(0, 1fr) 396px;
+  }
+  .chat[data-side='open'] > * {
+    grid-column: 1;
+  }
+  .chat[data-side='open'] > .chat-head {
+    grid-column: 1 / -1;
+  }
+}
+.sheet.chat-sheet[data-slot='dialog-content'] {
+  height: 88%;
+  max-height: none;
+}
+/* L'image du bot en petite fenêtre (PictureWindow.tsx). */
+.chat-picture {
+  position: fixed;
+  z-index: 45;
+  overflow: hidden;
+  border: 1px solid var(--edge-strong);
+  border-radius: 18px;
+  background: #12141f;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.chat-picture:active {
+  cursor: grabbing;
+}
+.chat-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.chat-picture-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+}
+.chat-picture-tools button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(11, 12, 22, 0.78);
+  color: #fff;
+}
+.chat-picture-tools button:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.chat-picture-tools svg {
+  width: 16px;
+  height: 16px;
+}
+.chat-picture-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.chat-picture-corner::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 5px;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
 }
 .composer {
   width: calc(100% - 24px);

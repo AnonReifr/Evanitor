@@ -112,7 +112,11 @@ pub async fn search_creators(search: &str, page: i64) -> Res<Value> {
         pairs.push(("search", search));
     }
     let json = ask("Searching creators", &format!("/profiles/search?{}", query(&pairs))).await?;
-    let items: Vec<Value> = rows(&json).iter().map(|p| merge(creator(p), json!({ "id": first_text(p, &["id", "user_id"]) }))).filter(|c| c["id"].truthy()).collect();
+    let bot = |b: &Value| json!({ "id": b["id"].text(), "name": b["name"].text(), "avatarUrl": janitor_image(&b["avatar"], true), "messages": opt_number(b["message_count"].num()), "chats": opt_number(b["public_chat_count"].num()) });
+    let items: Vec<Value> = rows(&json).iter().map(|p| merge(creator(p), json!({
+        "id": first_text(p, &["id", "user_id"]), "verified": p["is_verified"].is_true(), "bots": opt_number(p["character_count"].num()),
+        "top": p["character_avatar_previews"].items().iter().filter(|b| b["id"].truthy()).take(3).map(bot).collect::<Vec<_>>()
+    }))).filter(|c| c["id"].truthy()).collect();
     let size = json["size"].num().unwrap_or(items.len() as f64);
     let more = !items.is_empty() && json["total"].num().is_some_and(|t| page as f64 * size < t);
     Ok(json!({ "items": items, "total": total(&json), "more": more }))

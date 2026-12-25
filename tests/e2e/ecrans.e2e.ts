@@ -37,6 +37,7 @@ const shut = (): Promise<unknown> => back().then(() => wait(300))
 const PAGES: [string, () => Promise<unknown>, (() => Promise<unknown>)?][] = [
   ['discover', () => menu('Discover')],
   ['discover-filtre', () => press('Filter and sort'), shut],
+  ['creators', () => tab('Creators')],
   ['liked', () => tab('Liked')],
   ['bot', async () => { await menu('Discover'); await page.locator('main h3').first().click(); await page.getByRole('heading', { name: 'Comments' }).waitFor() }],
   ['comments', async () => { await page.getByRole('list', { name: 'Comments' }).evaluate((el) => el.scrollIntoView({ block: 'start' })); await page.getByText('GIF unavailable').or(page.getByText('It was here')).first().scrollIntoViewIfNeeded(); await page.getByText('GIF unavailable').waitFor() }],

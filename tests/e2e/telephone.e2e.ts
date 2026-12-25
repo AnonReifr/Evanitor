@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import type { Team } from '../../src/shared/types'
 import { flaws } from './doigt'
 import { fakeComfy } from './fakeComfy.mjs'
-import { choose, call, page, signIn, start, stop, until, wait, work } from './harness'
+import { choose, call, fake, page, signIn, start, stop, until, wait, work } from './harness'
 
 vi.hoisted(() => { process.env.JCS_PHONE = '1' })
 const SHOTS = process.env.JCS_SHOTS
@@ -56,6 +56,30 @@ it('la fiche à deux et les réglages remplis tiennent aussi (les pages : ecrans
   expect(await back()).toBe(true)
   expect(problems).toEqual({})
 }, 60_000)
+
+it('Creators : tirer la page vers le bas la relit, un petit geste ne fait rien', async () => {
+  await menu('Discover')
+  await page.getByRole('tab', { name: 'Creators' }).click()
+  await page.getByRole('button', { name: '@Stranger_dev' }).waitFor()
+  await wait(500)
+  expect(await flaws()).toEqual([])
+  const touch = await page.context().newCDPSession(page)
+  const pull = async (far: number): Promise<void> => {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 300 }] })
+    for (let d = 20; d <= far; d += 20) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 300 + d }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const asked = (): number => fake.hits.filter((h) => h.path.startsWith('/hampter/profiles/search')).length
+  fake.hits = []
+  await pull(60)
+  await wait(1300)
+  expect(asked()).toBe(0)
+  fake.creators.push({ id: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', user_name: 'just_arrived', avatar: null, followers_count: 3 })
+  await pull(220)
+  await page.getByRole('button', { name: '@just_arrived' }).waitFor()
+  expect(asked()).toBe(1)
+  await shot('creators')
+}, 40_000)
 
 it('PhotoCraft au doigt : la toile en haut, les outils en bas, rien qui demande le PC', async () => {
   const problems: Record<string, string[]> = {}

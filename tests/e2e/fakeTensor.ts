@@ -6,9 +6,10 @@ import { join } from 'node:path'
 import { png } from './fakeComfy.mjs'
 
 export const KEY = 'ak_tensor_essai0123456789abcdef', NEXT_KEY = 'ak_tensor_autre-essai-fedcba98765'
-export const XL = '757279507095956705', OLD = '600423083519508503', RAIN = '661652545330040294', FLUX_LORA = '748896321212879001', QWEN_LORA = '748896321212879002', H3_LORA = '748896321212879003'
+export const XL = '757279507095956705', OLD = '600423083519508503', RAIN = '661652545330040294', FLUX_LORA = '748896321212879001', QWEN_LORA = '748896321212879002', H3_LORA = '748896321212879003', KREA_LORA = '748896321212879004'
 /** Le modèle de départ de l'app. */
 export const WAI = '990778216270553015'
+export const KREA = '1015578945501842388'
 interface Input { type: string; value: unknown }
 interface Tool { name: string; inputs: { type: string; schema?: { properties?: Record<string, { enum?: unknown[] }> } }[]; estimatedCost: string }
 interface Options extends Record<string, unknown> { width: number; height: number; loras?: { modelId: string; weight: number }[] }
@@ -17,10 +18,11 @@ interface Job { id: string; body: Body; status: string }
 const TOOLS = (JSON.parse(readFileSync(join(import.meta.dirname, '../../src-tauri/src/studio/tensor.json'), 'utf8')) as { data: { tools: Tool[] } }).data.tools
 const MODELS: Record<string, { name: string; family: string; steps: number; cfg: number }> = {
   [WAI]: { name: 'WAI-illustrious v17', family: 'Illustrious', steps: 25, cfg: 6 },
+  [KREA]: { name: 'Krea 2 Turbo', family: 'KREA_2', steps: 8, cfg: 1 },
   [XL]: { name: 'Harbor Light XL 2', family: 'SDXL', steps: 28, cfg: 5 },
   [OLD]: { name: 'Sample Toon v1.0', family: 'SD1.5', steps: 20, cfg: 7 }
 }
-const LORAS: Record<string, { name: string; family: string }> = { [RAIN]: { name: 'Rainy Glass v3', family: 'SDXL' }, [FLUX_LORA]: { name: 'Clay', family: 'FLUX' }, [QWEN_LORA]: { name: 'Ink Edit', family: 'Qwen' }, [H3_LORA]: { name: 'Slow Pan', family: 'H3' } }
+const LORAS: Record<string, { name: string; family: string }> = { [RAIN]: { name: 'Rainy Glass v3', family: 'SDXL' }, [FLUX_LORA]: { name: 'Clay', family: 'FLUX' }, [QWEN_LORA]: { name: 'Ink Edit', family: 'Qwen' }, [H3_LORA]: { name: 'Slow Pan', family: 'H3' }, [KREA_LORA]: { name: 'Paper Lantern', family: 'KREA_2' } }
 /** Ces familles partagent leurs LoRA, chez eux aussi. */
 const group = (family: string): string => (['SDXL', 'Illustrious', 'Pony', 'NoobAI'].includes(family) ? 'SDXL' : family)
 const quoted = (name: string): boolean => /^community_|^image_edit_qwen|2video_minimax/.test(name)

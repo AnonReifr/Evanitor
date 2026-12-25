@@ -23,7 +23,7 @@ export function CreatorFace({ creator, className = 'size-14' }: { creator: Pick<
 export function FollowButton({ creator, label, variant = 'secondary' }: { creator: Pick<Creator, 'id' | 'name'> & Partial<Creator>; label?: string; variant?: 'secondary' | 'default' }): ReactNode {
   const list = useFollowing()
   const on = list.data?.some((c) => c.id === creator.id) ?? false
-  return <ActionButton size="sm" variant={variant} disabled={!creator.id || !list.isSuccess} aria-pressed={on} aria-label={label ? `${on ? 'Unfollow' : 'Follow'} ${label}` : undefined} action={() => setFollow(creator, !on)}>{on ? <><UserCheck />Following</> : <><UserPlus />Follow</>}</ActionButton>
+  return <Button size="sm" variant={variant} disabled={!creator.id || !list.isSuccess} aria-pressed={on} aria-label={label ? `${on ? 'Unfollow' : 'Follow'} ${label}` : undefined} onClick={() => void setFollow(creator, !on)}>{on ? <><UserCheck />Following</> : <><UserPlus />Follow</>}</Button>
 }
 export function CreatorCard({ creator }: { creator: Creator }): ReactNode {
   return (

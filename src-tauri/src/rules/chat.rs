@@ -81,6 +81,23 @@ pub fn trim_history(messages: &[Value], limit: usize) -> Vec<Value> {
     }).count();
     messages[messages.len() - kept..].to_vec()
 }
+/// Un résumé part du début : autant de messages que la limite le permet, un au moins.
+/// Coupé après un message à moi, il prend aussi la réponse qui suit.
+pub fn trim_summary(messages: &[Value], limit: usize) -> Vec<Value> {
+    let mut size = 0;
+    let mut kept = messages.iter().take_while(|m| {
+        size += js_len(m["message"].str());
+        size <= limit
+    }).count().max(1);
+    if kept < messages.len() && !messages[kept - 1]["is_bot"].is_true() {
+        kept += 1;
+    }
+    messages[..kept.min(messages.len())].to_vec()
+}
+/// Dernier message déjà compris dans la mémoire du chat ; 0 : aucun.
+pub fn summed_until(chat: &Value) -> i64 {
+    chat["summary_chat_id"].num().unwrap_or(0.0) as i64
+}
 pub fn history_limit(config: &Value, premium: bool) -> usize {
     4 * if config["api"] == "openai" || config["api"] == "claude" || premium { 1_000_000 } else { 20_000 }
 }
@@ -90,7 +107,7 @@ const CONFIG_KEYS: [&str; 16] = [
     "open_ai_reverse_proxy", "openAIKey", "openAiModel", "proxy_global_prompt", "reverseProxyKey", "text_streaming",
 ];
 pub struct Generate<'a> {
-    /// NEW, ALTERNATIVE ou CONTINUE.
+    /// NEW, ALTERNATIVE, CONTINUE, SUMMARY_FULL (mémoire vide) ou SUMMARY_LAST (la suite d'une mémoire).
     pub mode: &'a str,
     pub chat: &'a Value,
     pub messages: &'a [Value],
@@ -112,12 +129,17 @@ fn full(value: &Value) -> Option<Value> {
 }
 pub fn generate_body(g: &Generate) -> Result<Value, String> {
     let (chat, profile, config) = (g.chat, g.profile, g.config);
-    let kept: Vec<Value> = g.messages.iter().filter(|m| m["is_main"].is_true()).cloned().collect();
+    let summary = g.mode.starts_with("SUMMARY");
+    let after = if g.mode == "SUMMARY_LAST" { summed_until(chat) } else { 0 };
+    let kept: Vec<Value> = g.messages.iter().filter(|m| m["is_main"].is_true() && (after == 0 || m["id"].num().is_some_and(|id| id as i64 > after))).cloned().collect();
+    if summary && kept.is_empty() {
+        return Err("Nothing new to summarize yet.".into());
+    }
     let last_mine = kept.iter().rposition(|m| !m["is_bot"].is_true()).map_or(0, |i| i + 1);
     let premium = profile["entitlements"].items().iter().any(|e| e == "premium_chat");
     let limit = history_limit(config, premium);
-    let merged = merge_sides(if g.mode == "ALTERNATIVE" { &kept[..last_mine] } else { &kept });
-    let history = trim_history(&merged, limit);
+    let merged = if summary { kept } else { merge_sides(if g.mode == "ALTERNATIVE" { &kept[..last_mine] } else { &kept }) };
+    let history = if summary { trim_summary(&merged, limit) } else { trim_history(&merged, limit) };
     if history.is_empty() {
         return Err("The last message is too long for Janitor. Shorten it and try again.".into());
     }
@@ -175,7 +197,8 @@ pub fn generate_body(g: &Generate) -> Result<Value, String> {
         ("profile", Some(compact(vec![("id", profile.get("id").cloned()), ("name", profile.get("name").cloned()), ("user_appearance", if persona.is_some() { None } else { full(&profile["profile"]) }), ("user_name", full(&profile["user_name"]))]))),
         ("profiles", Some(json!(profiles))),
         ("userConfig", Some(Value::Object(user_config))),
-        ("historyTrimmed", (history.len() < merged.len()).then(|| json!(true))),
+        ("historyTrimmed", (!summary && history.len() < merged.len()).then(|| json!(true))),
+        ("reportSummaryCoverage", summary.then(|| json!(true))),
     ]))
 }
 

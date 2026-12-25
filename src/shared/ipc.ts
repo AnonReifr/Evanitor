@@ -36,7 +36,10 @@ export interface Api {
     open(chatId: string, fresh?: boolean): Promise<T.ChatDetail>
     create(characterId: string, personaId: string | null): Promise<string>
     remove(chatId: string): Promise<void>
-    memory(chatId: string, text: string): Promise<T.ChatDetail>
+    /** until : dernier message compris dans ce texte ; absent, il ne change pas. */
+    memory(chatId: string, text: string, until?: number): Promise<T.ChatDetail>
+    /** Le modèle du chat écrit la mémoire, puis elle est enregistrée. */
+    summarize(chatId: string, options: T.ChatOptions): Promise<T.ChatDetail>
     models(): Promise<T.ChatModels>
     /** Seuls les réglages donnés changent, sur Janitor aussi. */
     configure(patch: Partial<T.ChatSettings>): Promise<T.ChatModels>
@@ -343,7 +346,7 @@ export const API_SHAPE = {
   app: ['info', 'openStorage', 'openExternal', 'compatibility', 'copy', 'tokens'],
   auth: ['state', 'openLogin', 'logout', 'resume', 'credentialStatus', 'saveCredentials', 'forgetCredentials'],
   janitor: ['openPage', 'queue', 'cancelQueue', 'readMediaPage'],
-  chats: ['partners', 'with', 'open', 'create', 'remove', 'memory', 'models', 'configure', 'prompts', 'choosePrompt', 'savePrompt', 'pickBackground', 'send', 'reply', 'stop', 'pick', 'greeting', 'edit', 'removeMessages'],
+  chats: ['partners', 'with', 'open', 'create', 'remove', 'memory', 'summarize', 'models', 'configure', 'prompts', 'choosePrompt', 'savePrompt', 'pickBackground', 'send', 'reply', 'stop', 'pick', 'greeting', 'edit', 'removeMessages'],
   browse: ['bots', 'bot', 'favorite', 'following', 'follow', 'creator', 'framePage', 'creators', 'reviews', 'replies', 'postReview', 'postReply', 'likeReview', 'pinReview', 'removeReview', 'gif', 'notices', 'readNotice'],
   play: ['show', 'move', 'hide', 'navigate', 'state'],
   endpoints: ['list'],
@@ -378,6 +381,8 @@ export interface AppEvents {
   queue: T.QueueItem[]
   /** Données locales modifiées en arrière-plan : l'interface recharge ces ressources. */
   changed: string[]
+  /** La page de Janitor est finie avec ce bot : enregistré, ou abandonné. */
+  written: { botId: string; ok: boolean }
   notice: { level: 'info' | 'success' | 'warning' | 'error'; message: string }
   comfy: { botId: string; done: number; total: number; message: string }
   retouch: { message: string }

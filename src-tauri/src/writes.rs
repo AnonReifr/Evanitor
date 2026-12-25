@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use parking_lot::Mutex;
 use serde_json::{Map, Value, json};
 
-use crate::core::{changed, notify};
+use crate::core::{changed, emit, notify};
 use crate::error::{AppError, Res, app, fail};
 use crate::exports::final_bio;
 use crate::janitor::ops::{MEDIA_ROOT, Remote, read_remote, refresh_folder, sync_bots, sync_lorebooks};
@@ -489,7 +489,9 @@ async fn prepare_save(bot: Value, title: &str, fields: Vec<String>, values: Valu
         }
         // Le clic peut prendre du temps : la suite se fait en arrière-plan, avec une notification à la fin.
         tauri::async_runtime::spawn(async move {
-            if let Err(e) = run_save(&bot_id, plan).await {
+            let saved = run_save(&bot_id, plan).await;
+            emit("written", json!({ "botId": bot_id, "ok": saved.is_ok() }));
+            if let Err(e) = saved {
                 changed(&["bots", "images", "log"]);
                 let stopped = e.code == "STOPPED";
                 notify(if stopped { "warning" } else { "error" }, format!("{} {}", if stopped { "Not saved on Janitor." } else { "Saving on Janitor stopped:" }, e.message));

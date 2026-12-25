@@ -1,11 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Copy, Highlighter, Image, ImagePlus, Italic, Link, Palette, Underline, type LucideIcon } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Copy, Highlighter, Image, Italic, Link, Palette, Underline, type LucideIcon } from 'lucide-react'
 import type { BotImage } from '@shared/types'
-import { imageRef, keptBio, shownBio } from '@rules/bio'
-import { api } from '@/platform/api'
-import { thumb } from '@/platform'
-import { attempt, copyText, queryClient, refresh, useBotPart, useEditor, useImages } from '@/lib/state'
-import { useTeam } from '@/lib/team'
+import { keptBio, shownBio } from '@rules/bio'
+import { copyText, queryClient, useBotPart, useEditor, useImages } from '@/lib/state'
 import { AppSelect } from '@/components/AppSelect'
 import { Mixer, Opens } from '@/components/Pickers'
 import { Button } from '@/components/ui/button'
@@ -13,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { CANVAS_PAGE, NO_MARKS, openCanvas, type Canvas, type Marks } from './bioCanvas'
 import { Writers } from '@/components/Together'
+import { GalleryPick } from './GalleryPick'
 import { useBioHtml } from './useBioHtml'
 
 const EMPTY = 'What people read on the character’s page.'
@@ -70,30 +68,12 @@ function LinkTool({ link, disabled, onLink, back }: { link: string; disabled: bo
     </Opens>
   )
 }
-/** Les images du personnage, un fichier de l'ordinateur, ou une adresse. Une image pas encore en ligne part avec la bio. */
+/** Une image de ma Galerie, et rien d'autre : elle est déjà en ligne, tout le monde la voit. */
 function ImageTool({ botId, disabled, onImage, back }: { botId: string; disabled: boolean; onImage(src: string): void; back(): void }): ReactNode {
   const [open, setOpen] = useState(false)
-  const guest = useTeam(botId)?.role === 'friend'
-  const images = (useImages(botId).data ?? NONE).filter((i) => !i.isPrivate && i.slot !== 'perso' && i.qcStatus !== 'rejected')
-  const done = (srcs: string[]): void => { for (const src of srcs) onImage(src); setOpen(false) }
-  const add = async (): Promise<void> => {
-    const known = new Set(imagesOf(botId).map((i) => i.id))
-    if (!(await attempt(() => api.images.import(botId, 'gallery')))) return
-    const list = await attempt(() => api.images.list(botId))
-    if (!list) return
-    queryClient.setQueryData(['images', botId], list)
-    refresh('bots')
-    done(list.filter((i) => i.slot === 'gallery' && !known.has(i.id)).map(imageRef))
-  }
   return (
-    <Opens title="Image" open={open} setOpen={setOpen} onClosed={back} button={<Tool label="Image" icon={Image} disabled={disabled} onClick={() => setOpen(!open)} />}>
-      {images.length > 0 && (
-        <div role="group" aria-label="This character’s images" className="mb-3 grid max-h-56 grid-cols-4 gap-1.5 overflow-y-auto small:max-h-72">
-          {images.map((i) => <button key={i.id} type="button" data-bare aria-label={`Insert ${i.file}`} className="aspect-square overflow-hidden rounded-[10px] bg-well" onClick={() => done([imageRef(i)])}><img src={thumb(i.src, 160)} alt="" loading="lazy" className="size-full object-cover" /></button>)}
-        </div>
-      )}
-      {!guest && <Button variant="secondary" size="sm" className="mb-3 w-full" onClick={() => void add()}><ImagePlus />Choose a file</Button>}
-      <Address label="Image address" action="Add" onDone={(url) => done([url])} />
+    <Opens wide title="Image from your Gallery" open={open} setOpen={setOpen} onClosed={back} button={<Tool label="Image" icon={Image} disabled={disabled} onClick={() => setOpen(!open)} />}>
+      <GalleryPick botId={botId} onPick={(url) => { onImage(url); setOpen(false) }} />
     </Opens>
   )
 }

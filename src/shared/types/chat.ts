@@ -13,6 +13,8 @@ export interface ChatDetail {
   allowProxy: boolean
   personaId: string | null
   memory: string
+  /** Dernier message compris dans la mémoire. null : aucun. */
+  memoryUntil: number | null
   updatedAt: string
   /** Du plus ancien au plus récent ; les variantes d'une même réponse se suivent. */
   messages: ChatMessage[]
@@ -43,5 +45,5 @@ export interface ChatSettings {
   fontSize: number | null; fontFamily: string | null
   textColor: string | null; italicColor: string | null; editColor: string | null; boldColor: string | null; codeColor: string | null; dialogueColor: string | null
 }
-/** Réponse en train d'arriver. detail : la conversation vient de changer. */
-export interface ChatLive { chatId: string; text: string; thinking: string; running: boolean; detail?: ChatDetail }
+/** Réponse en train d'arriver, ou mémoire en train de s'écrire (summary). detail : la conversation vient de changer. */
+export interface ChatLive { chatId: string; text: string; thinking: string; running: boolean; summary: boolean; detail?: ChatDetail }

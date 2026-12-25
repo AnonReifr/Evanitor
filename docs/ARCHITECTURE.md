@@ -116,11 +116,15 @@ tests/e2e/            app complète contre un faux Janitor
 
 **Écran de chat.** `features/chats/Chats.tsx`, styles `.chat*`, `.msg*` et `.composer` dans `styles/chats.css`. `chatOpen(view)` dit si une conversation occupe l'écran : `App` retire alors le cadre, `Rail` cache la barre du bas, et le bouton retour passe par `closeChat()`, qui oublie les conversations fermées. Les listes natives (modèle, persona) sont posées, invisibles, sur leur texte. `tests/e2e/chat.e2e.ts` mesure la place des messages (70 % au moins), la hauteur de la saisie (104 px au plus) et tout débordement en largeur.
 
+**Panneau du chat.** `ChatPanel.tsx` réunit Settings, Memory et Customize : une colonne de la grille `.chat` à partir de 1200 px, posé par-dessus en dessous, `Sheet` sous 700 px. `chats.summarize` envoie la demande du site : `generateAlpha` en mode `SUMMARY_FULL`, ou `SUMMARY_LAST` avec les seuls messages après `summary_chat_id`, puis un `PATCH` du chat avec `summary` et le repère rendu par l'en-tête `x-summary-covered-through`. Sans cet en-tête, l'ancien repère reste. Un texte coupé ou arrêté n'est jamais enregistré. `useEscape` (`lib/escape.ts`) ferme ce qui flotte, le dernier ouvert d'abord.
+
+**Essayer un bot.** Un bot en ligne ouvre un chat. Sinon la fiche part comme un premier envoi, en privé. Le clic sur la page de Janitor peut tarder : `run_save` finit par l'événement `written` (`botId`, `ok`), que « Test » attend pour ouvrir le chat, ou rendre à la fiche sa visibilité.
+
 **Réglages du chat.** `features/settings/ChatSettings.tsx` réunit les changements de 600 ms en un seul envoi (`useDraft`), et `configure()` n'envoie que ce qui change. Janitor range ces réglages à deux endroits. L'affichage et les options (`chat_custom_*`, `text_streaming`, `enable_chat_autoscroll`) sont toujours dans le profil (`PATCH /profiles/mine`). Les réglages du modèle, les mots interdits et le prompt global y étaient aussi, mais Janitor les déplace compte par compte vers `/api-settings`, avec une bibliothèque de prompts (`/prompt-library`) ; le site n'écoute alors plus l'ancien endroit. `my_profile()` demande où ils sont (`materialized`, ou un refus 404, 409 ou 422 pour un compte pas encore déplacé). Si Janitor ne répond pas, rien n'est écrit, et le chat continue avec le profil. L'image de fond passe par `/upload/uploadFile` (`background-image`), avec la même règle « perso » que les autres envois. `features/chats/chatLook.ts` traduit les couleurs et la police en variables CSS, posées seulement sur les conversations (`.chat-text`) ; les polices du site sont livrées avec l'app (`fonts.css`).
 
 **Vie privée des relevés.** `SENSITIVE_KEY` masque les clés d'API dans les extraits de réponses gardés par l'analyse ; `mask_old_records()` repasse au démarrage sur ceux enregistrés par une ancienne version.
 
-**Catalogue.** `janitor/browse.rs` lit les bots, créateurs, commentaires, favoris, abonnements et notifications par les requêtes du site. Les favoris sont fusionnés avec une copie locale (`lib/browse.ts`) ; un cœur cliqué pendant la lecture garde le dernier mot. La bio d'un bot est nettoyée puis affichée dans un iframe sandbox, sans script.
+**Catalogue.** `janitor/browse.rs` lit les bots, créateurs, commentaires, favoris, abonnements et notifications par les requêtes du site. Les favoris sont fusionnés avec une copie locale (`lib/browse.ts`) ; un cœur cliqué pendant la lecture garde le dernier mot. L'onglet Creators (`CreatorsTab.tsx`) lit `/profiles/search?mode=foryou` page par page ; seule la première est gardée quatre heures, dans `localStorage`. `setFollow` change l'écran d'abord et revient en arrière si Janitor refuse. La bio d'un bot est nettoyée puis affichée dans un iframe sandbox, sans script.
 
 **Page perso d'un créateur.** `src/rules/creatorPage.ts` reconstruit le profil avec les classes CSS de Janitor, pour que le style du créateur s'y applique. Le HTML, nettoyé, est servi sous `jcs://page/<n>` dans un iframe `sandbox=""` : aucun script, aucun formulaire, CSP propre. Ce cadre seul peut charger des images, polices et feuilles de style https de sites tiers, sans cookie ni référent, jamais depuis une adresse privée. Tout lien y devient `jcs://link/…` : Rust bloque la navigation et émet `frameLink`. Les liens Janitor s'ouvrent dans l'app, ceux des autres sites sont copiés.
 
@@ -158,7 +162,7 @@ La vue garde son nom de vue web : Google y refuse sa connexion, et l'app ne se f
 
 **Secrets.** Chaque secret est une entrée du trousseau du système (Secret Service), ou une valeur chiffrée par une clé AES du Keystore d'Android. Sans trousseau, rien n'est enregistré : la session dure jusqu'à la fermeture.
 
-**Bio.** `bio.manualHtml` garde le HTML. L'éditeur (`features/characters/bioCanvas.ts`) est un cadre `contenteditable` sans aucun script de la bio, et n'écrit que sur une vraie modification. Une image du bot pas encore en ligne y est citée par son numéro, `jcs:<id>` : `shownBio` le remplace par le fichier du disque à l'écran, `final_bio` par son adresse à l'envoi, après l'avoir envoyée. Les bios en blocs d'avant (`manualHtml` nul) sont encore construites par `build_bio` ; la première lettre écrite les convertit.
+**Bio.** `bio.manualHtml` garde le HTML. L'éditeur (`features/characters/bioCanvas.ts`) est un cadre `contenteditable` sans aucun script de la bio, et n'écrit que sur une vraie modification. Le menu image ne propose que la Media Library (`GalleryPick.tsx`). Une image du bot pas encore en ligne, dans une ancienne bio, y est citée par son numéro, `jcs:<id>` : `shownBio` le remplace par le fichier du disque à l'écran, `final_bio` par son adresse à l'envoi, après l'avoir envoyée. Les bios en blocs d'avant (`manualHtml` nul) sont encore construites par `build_bio` ; la première lettre écrite les convertit.
 
 **Dossier perso.** Des contraintes SQL imposent `is_private = 1` et interdisent toute URL publique. Les exports, l'envoi et la bio ne lisent que les images publiques.
 
@@ -504,7 +508,10 @@ export interface Api {
     open(chatId: string, fresh?: boolean): Promise<T.ChatDetail>
     create(characterId: string, personaId: string | null): Promise<string>
     remove(chatId: string): Promise<void>
-    memory(chatId: string, text: string): Promise<T.ChatDetail>
+    /** until : dernier message compris dans ce texte ; absent, il ne change pas. */
+    memory(chatId: string, text: string, until?: number): Promise<T.ChatDetail>
+    /** Le modèle du chat écrit la mémoire, puis elle est enregistrée. */
+    summarize(chatId: string, options: T.ChatOptions): Promise<T.ChatDetail>
     models(): Promise<T.ChatModels>
     /** Seuls les réglages donnés changent, sur Janitor aussi. */
     configure(patch: Partial<T.ChatSettings>): Promise<T.ChatModels>

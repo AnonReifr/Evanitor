@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import type { Locator } from 'playwright-core'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flaws } from './doigt'
 import { choose, call, clipboard, fake, page, signIn, start, stop, until, wait } from './harness'
 
 vi.hoisted(() => { process.env.JCS_PHONE = '1' })
@@ -161,7 +162,7 @@ describe('les actions', () => {
     await open()
     await button('Chat actions').click()
     const sheet = page.getByRole('dialog')
-    expect((await sheet.getByRole('button').allInnerTexts()).map((t) => t.split('\n')[0])).toEqual(['New chat', 'Conversations', 'Memory', 'Open on Janitor', 'Delete chat'])
+    expect((await sheet.getByRole('button').allInnerTexts()).map((t) => t.split('\n')[0])).toEqual(['New chat', 'Conversations', 'Memory', 'Chat settings', 'Open on Janitor', 'Delete chat'])
     await wait(300)
     const at = (await sheet.boundingBox())!
     expect([at.x, at.width, Math.round(at.y + at.height)]).toEqual([0, 412, 915])
@@ -170,6 +171,54 @@ describe('les actions', () => {
     await page.getByRole('heading', { name: 'Conversations' }).waitFor()
     expect(await back(), 'retour ferme le panneau').toBe(true)
     await until(async () => await sheet.count() === 0, 'panneau fermé')
+    expect(await box().count()).toBe(1)
+  })
+  it('« Chat settings » ouvre un panneau du bas à trois onglets, et Memory y écrit un résumé', async () => {
+    await open()
+    await button('Chat actions').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Chat settings' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Chat panel' })
+    await sheet.getByRole('button', { name: /^Prefill/ }).click()
+    for (const tab of ['Settings', 'Customize', 'Memory']) {
+      await sheet.getByRole('tab', { name: tab }).click()
+      await wait(400)
+      expect(await flaws(), tab).toEqual([])
+      await shot(`panneau-telephone-${tab}`)
+    }
+    fake.replies = ['They watched the rain together.']
+    await sheet.getByRole('button', { name: /^Auto summary/ }).click()
+    await until(async () => await page.locator('#chat-memory').inputValue() === 'They watched the rain together.' && fake.chats[0]!.summary === 'They watched the rain together.', 'résumé enregistré')
+    expect(await back()).toBe(true)
+    await until(async () => await sheet.count() === 0, 'panneau fermé')
+    expect(await box().count()).toBe(1)
+  })
+  it('la photo s’ouvre dans une petite fenêtre, qui grandit à deux doigts ; le nom ouvre sa description', async () => {
+    await open()
+    await button('Show the picture of Mira').click()
+    const picture = page.getByRole('dialog', { name: 'Picture of Mira' })
+    await picture.waitFor()
+    await wait(500)
+    expect(await flaws()).toEqual([])
+    await shot('photo-telephone')
+    const before = (await picture.boundingBox())!
+    const touch = await page.context().newCDPSession(page)
+    const mid = { x: before.x + before.width / 2, y: before.y + before.height / 2 }
+    const two = (d: number): { x: number; y: number; id: number }[] => [{ x: mid.x, y: mid.y - d, id: 0 }, { x: mid.x, y: mid.y + d, id: 1 }]
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(40) })
+    for (const d of [45, 50, 55, 60]) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(d) })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await until(async () => (await picture.boundingBox())!.width > before.width * 1.2, 'image agrandie')
+    const after = (await picture.boundingBox())!
+    expect(after.x >= 0 && after.x + after.width <= 412).toBe(true)
+    // Le bouton retour ferme l'image, pas la conversation.
+    expect(await back()).toBe(true)
+    await until(async () => await picture.count() === 0, 'image fermée')
+    await button('About Mira').click()
+    await page.frameLocator('iframe[title="Character bio"]').getByText('A slow burn.').waitFor()
+    await wait(400)
+    expect(await flaws()).toEqual([])
+    await shot('nom-telephone')
+    expect(await back()).toBe(true)
     expect(await box().count()).toBe(1)
   })
   it('le modèle se change depuis l’en-tête', async () => {

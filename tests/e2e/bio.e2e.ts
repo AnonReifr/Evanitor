@@ -4,8 +4,10 @@ import { join } from 'node:path'
 import type { FrameLocator, Locator } from 'playwright-core'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import type { Bot, BotImage, PendingWrite } from '../../src/shared/types'
-import { call, choose, clickSave, fake, formReady, page, pick, ROOT, signIn, start, stop, until, wait, work } from './harness'
+import { FOLDER } from './fakeJanitor'
+import { call, choices, choose, clickSave, fake, formReady, page, pick, ROOT, signIn, start, stop, until, wait, work } from './harness'
 
+const PERSO = '99999999-9999-4999-8999-999999999999'
 let id = ''
 const shot = async (name: string): Promise<void> => { if (process.env.JCS_SHOTS) await page.screenshot({ path: join(process.env.JCS_SHOTS, `bio-${name}.png`) }) }
 const bar = (): Locator => page.getByRole('toolbar', { name: 'Bio' })
@@ -174,24 +176,41 @@ it('une ancienne bio en blocs s’affiche entière et ne change qu’à la premi
   await becomes((h) => h.includes('She keeps the lamp.') && h.includes(`src="jcs:${image!.id}"`) && !h.includes('jcs://') && !h.includes('jcs.localhost'), 'convertie, image gardée par son numéro')
 })
 
-it('image choisie : elle part avec la bio, et son adresse la remplace', async () => {
+it('image : seulement celles de ma Galerie, le dossier du personnage d’abord, jamais « perso »', async () => {
+  fake.folders.push({ id: PERSO, name: 'Perso', parent_id: null })
+  fake.files.push({ id: 'f9', name: 'secret.png', url: 'https://ella.janitorai.com/media-approved/SECRET.webp', folder_id: PERSO })
+  for (const folder of [FOLDER, PERSO, '']) await call('sync', 'folder', folder)
+  await make('Lighthouse', { manualHtml: '<p>Boarding.</p>' })
+  await open('Lighthouse')
+  await box().click()
+  await page.keyboard.press('Control+End')
+  await tool('Image').click()
+  const inserts = page.getByRole('button', { name: /^Insert / })
+  await until(async () => (await inserts.allInnerTexts()).length === 1 && await inserts.first().getAttribute('aria-label') === 'Insert top-1.png', 'dossier du personnage')
+  for (const gone of ['Choose a file', 'Add']) expect(await page.getByRole('button', { name: gone, exact: true }).count()).toBe(0)
+  expect(await page.getByLabel('Image address').count()).toBe(0)
+  await wait(400)
+  await shot('image')
+  const folders = page.getByRole('combobox', { name: 'Folder' })
+  expect((await choices(folders)).some((n) => /perso/i.test(n))).toBe(false)
+  await choose(folders, { label: 'All my images' })
+  await until(async () => await inserts.count() === 2, 'toute la Galerie')
+  expect(await page.getByRole('button', { name: 'Insert secret.png' }).count()).toBe(0)
+  await shot('image-tout')
+  await page.getByRole('button', { name: 'Insert profile_bg.webp' }).click()
+  await becomes((h) => h.includes('<img src="https://ella.janitorai.com/media-approved/BG.webp">'), 'adresse dans la bio')
+})
+
+it('une image de l’ordinateur déjà dans la bio part avec elle, et son adresse la remplace', async () => {
   await make('Ferry girl', { manualHtml: '<p>Boarding.</p>' })
   copyFileSync(join(ROOT, 'src-tauri/icons/icon.png'), join(work, 'ferry.png'))
   await pick([join(work, 'ferry.png')])
   await call('images', 'import', id, 'avatar')
-  await call('images', 'import', id, 'perso')
-  await open('Ferry girl')
-  await box().click()
-  await page.keyboard.press('Control+End')
-  await tool('Image').click()
-  // Le dossier perso n'est jamais proposé.
-  await until(async () => await page.getByRole('button', { name: /^Insert / }).count() === 1, 'une seule image proposée')
-  await wait(400)
-  await shot('image')
-  await page.getByRole('button', { name: 'Choose a file' }).click()
+  await call('images', 'import', id, 'gallery')
   const gallery = async (): Promise<BotImage | undefined> => (await call<BotImage[]>('images', 'list', id)).find((i) => i.slot === 'gallery')
-  await until(async () => Boolean(await gallery()), 'image importée')
   const image = (await gallery())!
+  await call('bots', 'update', id, { bio: { ...(await call<Bot>('bots', 'get', id)).bio, manualHtml: `<p>Boarding.</p><p><img src="jcs:${image.id}"></p>` } })
+  await open('Ferry girl')
   await becomes((h) => h.includes(`<img src="jcs:${image.id}">`), 'image dans la bio')
   await until(() => box().evaluate((root) => { const i = root.querySelector('img'); return Boolean(i?.complete && i.naturalWidth > 0) }), 'image visible')
 

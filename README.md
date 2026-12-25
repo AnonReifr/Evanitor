@@ -73,7 +73,7 @@ The same app, laid out for a small screen. Only background removal, redraw and u
 
 **Also inside**
 
-- **Discover**: Trending, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
+- **Discover**: Trending, creators picked for you, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
 - **Create with a friend**: send a link, or invite them from Discord, then write the same character or lorebook at the same time, or each on your own time. Pass each other prompts with their settings, too. Only the owner can publish.
 - **Gallery**: your Janitor Media Library, with its folders.
 - **Backup**: one ZIP with everything, which opens on any of your devices.

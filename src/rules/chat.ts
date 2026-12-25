@@ -60,7 +60,8 @@ export function withModel(config: Json, model: string | null): Json {
 }
 
 // ───────────── Demande de réponse ─────────────
-type GenerateMode = 'NEW' | 'ALTERNATIVE' | 'CONTINUE'
+/** Un résumé écrit la mémoire du chat : entière, ou la suite de celle qui existe. */
+type GenerateMode = 'NEW' | 'ALTERNATIVE' | 'CONTINUE' | 'SUMMARY_FULL' | 'SUMMARY_LAST'
 /** Un tour par côté : deux messages de suite du même côté sont réunis. */
 export function mergeSides(messages: RawMessage[]): RawMessage[] {
   const out: RawMessage[] = []
@@ -82,6 +83,14 @@ export function trimHistory(messages: RawMessage[], limit: number): RawMessage[]
   }
   return out
 }
+/** Un résumé part du début : ce que la limite permet, un message au moins, et la réponse au dernier des miens. */
+export function trimSummary(messages: RawMessage[], limit: number): RawMessage[] {
+  let size = 0
+  const over = messages.findIndex((m) => (size += m.message.length) > limit)
+  if (over < 0) return messages
+  const kept = Math.max(1, over)
+  return messages.slice(0, messages[kept - 1]?.is_bot ? kept : kept + 1)
+}
 export const historyLimit = (config: Json, premium: boolean): number =>
   4 * (config.api === 'openai' || config.api === 'claude' || premium ? 1_000_000 : 20_000)
 
@@ -100,12 +109,15 @@ export interface GenerateInput {
   config: Json
 }
 export function generateBody({ mode, chat, messages, profile, personas, personaId, config }: GenerateInput): Json {
-  const kept = messages.filter((m) => m.is_main)
+  const summary = mode.startsWith('SUMMARY')
+  const after = mode === 'SUMMARY_LAST' ? Number(chat.summary_chat_id ?? 0) : 0
+  const kept = messages.filter((m) => m.is_main && (!after || m.id > after))
+  if (summary && kept.length === 0) throw new Error('Nothing new to summarize yet.')
   const lastMine = kept.findLastIndex((m) => !m.is_bot)
   const premium = Array.isArray(profile.entitlements) && profile.entitlements.includes('premium_chat')
   const limit = historyLimit(config, premium)
-  const merged = mergeSides(mode === 'ALTERNATIVE' ? kept.slice(0, lastMine + 1) : kept)
-  const history = trimHistory(merged, limit)
+  const merged = summary ? kept : mergeSides(mode === 'ALTERNATIVE' ? kept.slice(0, lastMine + 1) : kept)
+  const history = summary ? trimSummary(merged, limit) : trimHistory(merged, limit)
   if (history.length === 0) throw new Error('The last message is too long for Janitor. Shorten it and try again.')
   const persona = personas.find((p) => p.id === personaId)
   const userName = toText(persona?.name) || toText(profile.name) || toText(profile.user_name) || '{{user}}'
@@ -141,7 +153,8 @@ export function generateBody({ mode, chat, messages, profile, personas, personaI
       ...(toText(reasoning.protocol) ? { proxy_reasoning: reasoning } : {}),
       api: config.api ?? 'janitor', llm_prompt: toText(config.llm_prompt).slice(0, cut), janitor_router_enabled: false
     },
-    ...(history.length < merged.length ? { historyTrimmed: true } : {})
+    ...(!summary && history.length < merged.length ? { historyTrimmed: true } : {}),
+    ...(summary ? { reportSummaryCoverage: true } : {})
   }
 }
 

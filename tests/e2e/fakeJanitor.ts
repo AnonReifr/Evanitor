@@ -128,7 +128,7 @@ const CONFIG = {
   proxyConfigurations: [{ id: 'px-1', name: 'My Mimo', apiUrl: `https://${PROXY}/v1/chat/completions`, apiKey: PROXY_KEY, model: 'mimo-test', jailbreakPrompt: 'Stay in character.' }]
 }
 interface FakeMessage { id: number; chat_id: string; character_id?: string; is_bot: boolean; is_main: boolean; message: string; created_at: string; metadata?: Record<string, unknown> }
-interface FakeChat { id: string; character_id: string; persona_id: string | null; summary: string; summary_chat_id: null; user_id: string; updated_at: string; messages: FakeMessage[] }
+interface FakeChat { id: string; character_id: string; persona_id: string | null; summary: string; summary_chat_id: number | null; user_id: string; updated_at: string; messages: FakeMessage[] }
 interface FakeReview { id: string; character_id: string; user_id: string; content: string; is_like: boolean; like_count: number; is_liked_by_user: boolean; is_pinned?: boolean; created_at: string; replies: { id: string; review_id: string; user_id: string; content: string; created_at: string }[] }
 const NAMES: Record<string, string> = { [USER]: 'Anon_test', [STRANGER]: 'Stranger_dev' }
 const author = (id: string): object => ({ user_id: id, user_profiles: { user_name: NAMES[id], avatar: null } })
@@ -142,6 +142,8 @@ export class FakeJanitor {
   hits: Hit[] = []
   /** Accueil dont une image n'arrive jamais : la page répond, mais ne finit pas de charger. */
   endless = false
+  /** Adresses qui répondent avec du retard, en millisecondes. */
+  slow: { on: RegExp; ms: number } | null = null
   /** Plus aucune réponse, comme sans réseau. */
   down = false
   /** Script ajouté à l'accueil : ce que le site range dans ses cookies. */
@@ -168,6 +170,11 @@ export class FakeJanitor {
   /** Fichiers déposés aux adresses signées, avec leur en-tête d'autorisation (il doit être vide). */
   stored: { path: string; auth: string | undefined; bytes: Buffer }[] = []
   private next = 1
+  /** Créateurs que le site propose, et combien par page. */
+  creators: Record<string, unknown>[] = [{ id: STRANGER, user_name: NAMES[STRANGER], avatar: null, followers_count: 12, character_count: 1, is_verified: false, character_avatar_previews: [{ id: ids[2], name: TRENDING.name, avatar: 't.webp', message_count: 880_400, public_chat_count: 50_000 }] }]
+  creatorSize = 20
+  /** Jusqu'où va le prochain résumé selon le site. Absent : tout ce qui a été envoyé ; null : le site ne le dit pas. */
+  covered: number | null | undefined = undefined
   /** Créateurs suivis et bots favoris. */
   followed = new Set<string>()
   favorites = new Set<string>()
@@ -237,9 +244,9 @@ export class FakeJanitor {
       const chunks: Buffer[] = []
       req.on('data', (c: Buffer) => chunks.push(c))
       req.on('end', () => {
-        const [status, type, body] = self.answer(req.method!, req.headers.host ?? '', req.url!, req.headers.authorization, Buffer.concat(chunks).toString('latin1'))
-        res.writeHead(status, { 'content-type': type })
-        if (type !== 'text/event-stream') return void res.end(body)
+        const [status, type, body, more] = self.answer(req.method!, req.headers.host ?? '', req.url!, req.headers.authorization, Buffer.concat(chunks).toString('latin1'))
+        res.writeHead(status, { 'content-type': type, ...more })
+        if (type !== 'text/event-stream') return void (self.slow?.on.test(req.url!) ? setTimeout(() => res.end(body), self.slow.ms) : res.end(body))
         // Comme un vrai modèle : la réponse arrive morceau par morceau.
         const parts = String(body).split(/(?<=\n\n)/)
         const next = (): void => {
@@ -301,12 +308,15 @@ export class FakeJanitor {
       Object.assign(list.find((m) => m.id === Number(messageId))!, sent())
       return { success: true }
     }
-    if (path === '/hampter/following/v2/myfollowing') return [...this.followed].map((id) => ({ user_id: id, user_name: NAMES[id], avatar: null, followers_count: 12 }))
+    if (path === '/hampter/following/v2/myfollowing') return [...this.followed].map((id) => ({ user_id: id, user_name: NAMES[id] ?? this.creators.find((c) => c.id === id)?.user_name, avatar: null, followers_count: 12 }))
     if (path === '/hampter/following/follow') { this.followed.add(sent().userId); return { user_id: sent().userId } }
     if (path === '/hampter/following/unfollow') { this.followed.delete(sent().userId); return { ok: true } }
     if (path === '/hampter/favorites/favorite') { this.favorites.add(sent().characterId); return { ok: true } }
     if (path === '/hampter/favorites/unfavorite') { this.favorites.delete(sent().characterId); return { ok: true } }
-    if (path === '/hampter/profiles/search') return { data: [{ id: STRANGER, user_name: NAMES[STRANGER], avatar: null, followers_count: 12 }], total: 1, size: 20 }
+    if (path === '/hampter/profiles/search') {
+      const found = this.creators.filter((c) => String(c.user_name).toLowerCase().includes((query.get('search') ?? '').toLowerCase())), page = Number(query.get('page'))
+      return { data: found.slice((page - 1) * this.creatorSize, page * this.creatorSize), page, total: found.length, size: this.creatorSize }
+    }
     if (path === `/hampter/profiles/${STRANGER}`) return { id: STRANGER, user_name: NAMES[STRANGER], avatar: null, followers_count: 12, created_at: '2025-03-01T00:00:00Z', about_me: '<p>I write slow burns.</p>', ...this.decor }
     if (path === `/hampter/characters/${ids[2]}` && method === 'GET') return { ...girl, creator_name: NAMES[STRANGER], description: '<p onclick="alert(1)">A slow burn.</p><script>window.hacked = 1</script>' }
     if (path === '/hampter/reviews' && method === 'POST') {
@@ -426,7 +436,7 @@ export class FakeJanitor {
     return book
   }
 
-  private answer(method: string, host: string, raw: string, auth: string | undefined, body: string): [number, string, string | Buffer] {
+  private answer(method: string, host: string, raw: string, auth: string | undefined, body: string): [number, string, string | Buffer, Record<string, string>?] {
     const url = new URL(raw, 'https://janitorai.com')
     const path = url.pathname
     const query = url.searchParams
@@ -449,9 +459,12 @@ export class FakeJanitor {
     if (path === '/generateAlpha') {
       if (auth !== TOKEN) return json({ message: 'non' }, 401)
       if (this.refuse) return json(this.refuse.body, this.refuse.status)
-      const asked = JSON.parse(Buffer.from(body, 'latin1').toString('utf8')) as { userConfig: Record<string, unknown>; chatMessages: { message: string }[] }
-      if (asked.userConfig.api !== 'openai') return [200, 'text/event-stream', this.stream()]
-      return json({ model: asked.userConfig.openAiModel, messages: [{ role: 'system', content: HIDDEN }, ...asked.chatMessages], debug: { x: 1 } })
+      const asked = JSON.parse(Buffer.from(body, 'latin1').toString('utf8')) as { generateMode: string; userConfig: Record<string, unknown>; chatMessages: { id: number; message: string }[] }
+      const through = this.covered === undefined ? asked.chatMessages.at(-1)!.id : this.covered
+      const head: Record<string, string> = asked.generateMode.startsWith('SUMMARY') && through !== null ? { 'x-summary-covered-through': String(through) } : {}
+      if (asked.userConfig.api !== 'openai') return [200, 'text/event-stream', this.stream(), head]
+      const [status, type, prompt] = json({ model: asked.userConfig.openAiModel, messages: [{ role: 'system', content: HIDDEN }, ...asked.chatMessages], debug: { x: 1 } })
+      return [status, type, prompt, head]
     }
     if (/^\/(api|mb|hampter|notifs)\//.test(path)) {
       if (this.force) {

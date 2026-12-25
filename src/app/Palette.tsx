@@ -7,7 +7,7 @@ import { openBot } from '@/features/discover/Discover'
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from '@/components/ui/command'
 
 const SCREENS: [string, View][] = [
-  ['Discover', { name: 'discover', tab: 'explore' }], ['Liked bots', { name: 'discover', tab: 'saved' }], ['Chats', { name: 'chats', tab: 'chats' }], ['Personas', { name: 'chats', tab: 'personas' }],
+  ['Discover', { name: 'discover', tab: 'explore' }], ['Creators', { name: 'discover', tab: 'creators' }], ['Liked bots', { name: 'discover', tab: 'saved' }], ['Chats', { name: 'chats', tab: 'chats' }], ['Personas', { name: 'chats', tab: 'personas' }],
   ['My Characters', { name: 'bots' }],
   ['My Lorebooks', { name: 'studio', tab: 'lorebooks' }], ['Create images', { name: 'studio', tab: 'create' }], ['Gallery', { name: 'studio', tab: 'gallery' }], ['PhotoCraft', { name: 'studio', tab: 'photocraft' }],
   ['Notifications', { name: 'notifications' }], ['Following', { name: 'following' }], ['Settings', { name: 'settings' }]

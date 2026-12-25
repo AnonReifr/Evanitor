@@ -17,32 +17,40 @@ import { Textarea } from '@/components/ui/textarea'
 type Patch = Partial<ChatSettings>
 const adopt = (next: ChatModels | null | undefined): void => { if (next) queryClient.setQueryData(['chatModels'], next) }
 
-/** Ce que je change se voit tout de suite, puis part en une seule fois quand je m'arrête. */
-function useDraft(stored: ChatSettings | undefined): { settings: ChatSettings | undefined; change(patch: Patch): void } {
-  const [draft, setDraft] = useState<Patch>({})
+/** Les réglages affichés partout, la conversation ouverte comprise. */
+const show = (patch: Patch): void => {
+  queryClient.setQueryData<ChatModels>(['chatModels'], (now) => now && { ...now, settings: { ...now.settings, ...patch } })
+}
+/** Ce que je change se voit tout de suite, même dans la conversation derrière, puis part en une seule fois quand je m'arrête. */
+export function useChatSettings(): (patch: Patch) => void {
   const waiting = useRef<Patch>({})
+  /** Ce qu'il y avait avant : Janitor peut refuser. */
+  const before = useRef<Patch>({})
   const timer = useRef(0)
   const flush = useRef(async (): Promise<void> => {
     window.clearTimeout(timer.current)
-    const patch = waiting.current
+    const patch = waiting.current, old = before.current
     if (!Object.keys(patch).length) return
     waiting.current = {}
-    adopt(await attempt(() => api.chats.configure(patch), 'Saved for every chat.'))
+    before.current = {}
+    const next = await attempt(() => api.chats.configure(patch), 'Saved for every chat.')
+    adopt(next)
+    if (!next) show(old)
     // Un réglage encore bougé pendant l'envoi garde sa nouvelle valeur.
-    setDraft((now) => Object.fromEntries(Object.entries(now).filter(([key, value]) => !(key in patch) || value !== patch[key as keyof Patch])))
+    show(waiting.current)
+    if (!next) before.current = { ...before.current, ...old }
   })
   useEffect(() => {
     const send = flush.current
     return () => void send()
   }, [])
-  return {
-    settings: stored && { ...stored, ...draft },
-    change: (patch) => {
-      waiting.current = { ...waiting.current, ...patch }
-      setDraft((now) => ({ ...now, ...patch }))
-      window.clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => void flush.current(), 600)
-    }
+  return (patch) => {
+    const now = queryClient.getQueryData<ChatModels>(['chatModels'])?.settings
+    if (now) before.current = { ...Object.fromEntries(Object.keys(patch).map((key) => [key, now[key as keyof ChatSettings]])), ...before.current }
+    waiting.current = { ...waiting.current, ...patch }
+    show(patch)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => void flush.current(), 600)
   }
 }
 
@@ -63,7 +71,8 @@ function Level({ id, label, hint, value, fallback, min, max, step, unit, onChang
 
 // ───────────── Prompt global ─────────────
 const NEW = 'new'
-function GlobalPrompt({ data, slot, model }: { data: ChatModels; slot: PromptSlot; model: string }): ReactNode {
+/** quiet : la ligne qui l'ouvre porte déjà son nom. */
+export function GlobalPrompt({ data, slot, quiet }: { data: ChatModels; slot: PromptSlot; quiet?: boolean }): ReactNode {
   const current = data.prompts[slot]
   const library = useQuery({ queryKey: ['chatPrompts'], queryFn: () => api.chats.prompts(), enabled: data.library, staleTime: 60_000 })
   const [adding, setAdding] = useState(false)
@@ -114,7 +123,7 @@ function GlobalPrompt({ data, slot, model }: { data: ChatModels; slot: PromptSlo
   }
   const writing = !data.library || adding || Boolean(current)
   return (
-      <SettingRow stack label="Global prompt" htmlFor={data.library ? 'chat-prompt' : 'chat-prompt-text'} hint={`Sent with every message to ${model}.`}>
+      <SettingRow stack quiet={quiet} label="Global prompt" htmlFor={data.library ? 'chat-prompt' : 'chat-prompt-text'} hint={`Sent with every message to ${slot === 'janitor' ? 'Janitor’s model' : slot === 'proxy' ? 'your proxies' : 'your API'}.`}>
         {data.library && <Choice list id="chat-prompt" label="Global prompt" className="w-full" value={adding ? NEW : id ?? ''} onChange={choose} options={[['', 'None'], ...list.map((p) => [p.id ?? '', p.name || 'Untitled'] as const), [NEW, 'New prompt…']]} />}
         {writing && (
           <div className={cn('grid gap-2', data.library && 'mt-2')}>
@@ -126,7 +135,7 @@ function GlobalPrompt({ data, slot, model }: { data: ChatModels; slot: PromptSlo
   )
 }
 
-function Prefill({ settings, change }: { settings: ChatSettings; change(patch: Patch): void }): ReactNode {
+export function Prefill({ settings, change }: { settings: ChatSettings; change(patch: Patch): void }): ReactNode {
   const [text, setText] = useState(settings.prefill)
   useEffect(() => { setText(settings.prefill) }, [settings.prefill])
   return (
@@ -142,8 +151,8 @@ function Prefill({ settings, change }: { settings: ChatSettings; change(patch: P
   )
 }
 
-const MAX_WORDS = 10
-function ForbiddenWords({ words, change }: { words: string[]; change(patch: Patch): void }): ReactNode {
+export const MAX_WORDS = 10
+export function ForbiddenWords({ words, quiet, change }: { words: string[]; quiet?: boolean; change(patch: Patch): void }): ReactNode {
   const [text, setText] = useState('')
   const full = words.length >= MAX_WORDS
   const add = (): void => {
@@ -156,7 +165,7 @@ function ForbiddenWords({ words, change }: { words: string[]; change(patch: Patc
     offerUndo(`“${word}” removed.`, () => change({ forbidden: words }))
   }
   return (
-    <SettingRow stack label="Forbidden words" htmlFor="chat-forbidden" hint="Words the model must not use." aside={<span className={cn('text-xs tabular-nums', full ? 'text-link' : 'text-faint')}>{words.length}/{MAX_WORDS}</span>}>
+    <SettingRow stack quiet={quiet} label="Forbidden words" htmlFor="chat-forbidden" hint="Words the model must not use." aside={<span className={cn('text-xs tabular-nums', full ? 'text-link' : 'text-faint')}>{words.length}/{MAX_WORDS}</span>}>
       <div className="glass-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-[22px] p-2">
         {words.map((word) => (
           <span key={word} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-edge bg-white/10 pr-1 pl-3 text-sm text-white">
@@ -193,8 +202,8 @@ function Colour({ name, label, value, fallback, text: same, onChange }: { name: 
 const SAMPLE = 'This is regular text.\n*This is italic text.*\n**This is bold text.**\n`This is code`\n"This is dialogue"'
 const COLOURS: [Extract<TextKey, `${string}Color`>, string][] = [['textColor', 'Text'], ['italicColor', 'Italic'], ['editColor', 'Edit'], ['boldColor', 'Bold'], ['codeColor', 'Code'], ['dialogueColor', 'Dialogue']]
 
-/** Aperçu : le fond, puis le texte tel qu'il sera dans une conversation. */
-function Look({ data, settings, change }: Part): ReactNode {
+/** Aperçu : le fond, puis le texte tel qu'il sera dans une conversation. here : la conversation est à l'écran, elle le montre déjà. */
+export function Look({ data, settings, change, here = false }: Part & { here?: boolean }): ReactNode {
   const url = settings.background ? data.backgroundUrl : null
   const opacity = settings.backgroundOpacity ?? BACKGROUND_DEFAULTS.backgroundOpacity
   const blur = settings.backgroundBlur ?? BACKGROUND_DEFAULTS.backgroundBlur
@@ -212,12 +221,12 @@ function Look({ data, settings, change }: Part): ReactNode {
   }
   return (
     <>
-      <div className="relative isolate mb-8 overflow-hidden rounded-[22px] border border-edge p-5" style={textLook(settings)} aria-label="Preview" role="group">
+      {!here && <div className="relative isolate mb-8 overflow-hidden rounded-[22px] border border-edge p-5" style={textLook(settings)} aria-label="Preview" role="group">
         <div aria-hidden className="absolute inset-0 -z-20 bg-[rgba(11,12,22,.88)]" />
         {url && <img src={url} alt="Background of your chats" className="absolute inset-0 -z-10 size-full object-cover" style={{ opacity: opacity / 100, filter: blur ? `blur(${blur}px)` : undefined }} />}
         <div className="chat-text msg-text"><RichText text={SAMPLE} /></div>
         <p className="chat-text mt-4 rounded-[14px] bg-white/[.04] px-4 py-2"><i className="not-italic" style={{ color: 'var(--chat-edit)' }}>A message being edited</i></p>
-      </div>
+      </div>}
       <SettingGroup title="Background">
         <SettingRow label="Image" hint={url ? undefined : 'Shown behind every chat.'}>
           <div className="flex justify-end gap-2">
@@ -232,7 +241,7 @@ function Look({ data, settings, change }: Part): ReactNode {
         <SettingRow label="Font family" htmlFor="chat-font"><Choice id="chat-font" label="Font family" className="w-full" value={font} onChange={(fontFamily) => change({ fontFamily })} options={FONTS.some(([v]) => v === font) ? FONTS : [[font, font], ...FONTS]} /></SettingRow>
         <Level id="chat-font-size" label="Font size" unit="px" value={settings.fontSize} fallback={TEXT_DEFAULTS.fontSize} min={8} max={24} step={1} onChange={(fontSize) => change({ fontSize })} />
         <SettingRow stack label="Colours" hint="Empty means the same colour as the text.">
-          <div className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+          <div className="grid gap-x-8 gap-y-2.5 @lg:grid-cols-2">
             {COLOURS.map(([key, label]) => <Colour key={key} name={key} label={label} value={settings[key]} fallback={TEXT_DEFAULTS[key]} text={settings.textColor || TEXT_DEFAULTS.textColor} onChange={(colour) => change({ [key]: colour })} />)}
           </div>
         </SettingRow>
@@ -246,10 +255,8 @@ function Look({ data, settings, change }: Part): ReactNode {
   )
 }
 
-function Replies({ data, settings, change, chosen, onModel }: Part & { chosen: ChatModel; onModel(id: string): void }): ReactNode {
-  const personas = useQuery({ queryKey: ['personas'], queryFn: () => api.personas.list() })
-  const [persona, setPersona] = useState(favouritePersona() ?? '')
-  const own = chosen.prompt === 'janitor'
+/** own : le modèle de Janitor, qui a ses propres valeurs de départ. */
+export function Generation({ settings, change, own }: Omit<Part, 'data'> & { own: boolean }): ReactNode {
   const reset = (): void => {
     const next: Patch = own ? { temperature: 1.1, maxTokens: 0 } : { temperature: 1, maxTokens: 0, context: 50_000 }
     const before = Object.fromEntries(Object.keys(next).map((key) => [key, settings[key as 'temperature'] ?? next[key as 'temperature']])) as Patch
@@ -258,10 +265,6 @@ function Replies({ data, settings, change, chosen, onModel }: Part & { chosen: C
   }
   return (
     <>
-      <SettingGroup>
-        <SettingRow kept="app" label="Model" hint="Janitor’s model, or a proxy from your Janitor account." htmlFor="chat-model"><Choice list id="chat-model" label="Model" className="w-full" value={chosen.id} onChange={onModel} options={data.models.map((m) => [m.id, m.label] as const)} /></SettingRow>
-        <SettingRow kept="app" label="Persona" hint="Used when you start a chat." htmlFor="chat-persona"><Choice list id="chat-persona" label="Persona" className="w-full" value={persona} onChange={(id) => { setPersona(id); setFavouritePersona(id || null) }} options={[['', data.userName || 'My profile'], ...(personas.data ?? []).map((p) => [p.id, p.name] as const)]} /></SettingRow>
-      </SettingGroup>
       <SettingGroup title="Generation" action={<Button size="sm" variant="ghost" onClick={reset}><RotateCcw />Reset to defaults</Button>}>
         <Level id="chat-temperature" label="Temperature" hint="Lower is more focused, higher is more creative." value={settings.temperature} fallback={own ? 1.1 : 1} min={0} max={2} step={0.05} onChange={(temperature) => change({ temperature })} />
         <Level id="chat-tokens" label="Max tokens" hint="Longest reply. 0 lets the model choose." value={settings.maxTokens} fallback={0} min={0} max={5000} step={50} onChange={(maxTokens) => change({ maxTokens })} />
@@ -277,6 +280,20 @@ function Replies({ data, settings, change, chosen, onModel }: Part & { chosen: C
   )
 }
 
+function Replies({ data, settings, change, chosen, onModel }: Part & { chosen: ChatModel; onModel(id: string): void }): ReactNode {
+  const personas = useQuery({ queryKey: ['personas'], queryFn: () => api.personas.list() })
+  const [persona, setPersona] = useState(favouritePersona() ?? '')
+  return (
+    <>
+      <SettingGroup>
+        <SettingRow kept="app" label="Model" hint="Janitor’s model, or a proxy from your Janitor account." htmlFor="chat-model"><Choice list id="chat-model" label="Model" className="w-full" value={chosen.id} onChange={onModel} options={data.models.map((m) => [m.id, m.label] as const)} /></SettingRow>
+        <SettingRow kept="app" label="Persona" hint="Used when you start a chat." htmlFor="chat-persona"><Choice list id="chat-persona" label="Persona" className="w-full" value={persona} onChange={(id) => { setPersona(id); setFavouritePersona(id || null) }} options={[['', data.userName || 'My profile'], ...(personas.data ?? []).map((p) => [p.id, p.name] as const)]} /></SettingRow>
+      </SettingGroup>
+      <Generation settings={settings} change={change} own={chosen.prompt === 'janitor'} />
+    </>
+  )
+}
+
 export type ChatSection = 'chat' | 'prompt' | 'look'
 interface Part { data: ChatModels; settings: ChatSettings; change(patch: Patch): void }
 /** Les réglages du chat gardés par Janitor : le site reprend les mêmes. Seuls la persona et le modèle sont propres à l'app. */
@@ -285,16 +302,17 @@ export function ChatSettingsPanel({ section }: { section: ChatSection }): ReactN
   const query = useQuery({ queryKey: ['chatModels'], queryFn: () => api.chats.models(), enabled: connected, staleTime: 60_000 })
   const [model, setModel] = useState(favouriteModel)
   const data = query.data
-  const { settings, change } = useDraft(data?.settings)
+  const change = useChatSettings()
   if (!connected) return <Panel title="Chat"><p className="mb-4">Sign in to change how your characters answer.</p><ActionButton action={() => attempt(() => api.auth.openLogin())}>Sign in</ActionButton></Panel>
   if (query.isError && !data) return <Panel title="Chat"><p className="mb-4">{query.error.message}</p><Button variant="secondary" onClick={() => void query.refetch()}>Try again</Button></Panel>
-  if (!data || !settings) return <Panel title="Chat"><Loader2 className="size-5 animate-spin text-muted-foreground" aria-label="Reading your chat settings" /></Panel>
+  if (!data) return <Panel title="Chat"><Loader2 className="size-5 animate-spin text-muted-foreground" aria-label="Reading your chat settings" /></Panel>
   const chosen = data.models.find((m) => m.id === model) ?? data.models.find((m) => m.id === data.active) ?? data.models[0]!
+  const settings = data.settings
   const part: Part = { data, settings, change }
   if (section === 'look') return <Kept value="janitor"><Look {...part} /></Kept>
   if (section === 'prompt') return (
     <Kept value="janitor"><SettingGroup>
-      <GlobalPrompt key={chosen.prompt} data={data} slot={chosen.prompt} model={chosen.prompt === 'janitor' ? 'Janitor’s model' : chosen.prompt === 'proxy' ? 'your proxies' : 'your API'} />
+      <GlobalPrompt key={chosen.prompt} data={data} slot={chosen.prompt} />
       <Prefill settings={settings} change={change} />
       <ForbiddenWords words={settings.forbidden} change={change} />
     </SettingGroup></Kept>

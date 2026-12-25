@@ -200,7 +200,7 @@ export function SettingGroup({ title, hint, action, children }: { title?: string
   return (
     <section className="mb-8 last:mb-0 small:mb-5">
       {(title || action) && <div className="mb-2 flex min-h-8 items-end justify-between gap-3 px-1">{title && <h2 className="text-base">{title}</h2>}{action}</div>}
-      <div className="glass-2 divide-y divide-edge rounded-[22px] px-5 small:rounded-[18px] small:px-4">{children}</div>
+      <div className="glass-2 @container divide-y divide-edge rounded-[22px] px-5 small:rounded-[18px] small:px-4">{children}</div>
       {hint && <p className="mt-2 px-1 text-sm text-faint">{hint}</p>}
     </section>
   )
@@ -212,12 +212,12 @@ function KeptNote({ at }: { at?: KeptIn }): ReactNode {
   const around = useContext(Kept), kept = at ?? around
   return kept && <span className="text-xs font-normal text-faint">{kept === 'janitor' ? 'Synced with Janitor' : 'This app only'}</span>
 }
-/** Nom et aide à gauche, commande à droite. stack : la commande prend toute la largeur, dessous. */
-export function SettingRow({ label, hint, htmlFor, aside, kept, stack = false, children }: { label: string; hint?: ReactNode; htmlFor?: string; aside?: ReactNode; kept?: KeptIn; stack?: boolean; children?: ReactNode }): ReactNode {
+/** Nom et aide à gauche, commande à droite. stack : la commande prend toute la largeur, dessous. quiet : le nom est déjà écrit juste au-dessus. */
+export function SettingRow({ label, hint, htmlFor, aside, kept, stack = false, quiet = false, children }: { label: string; hint?: ReactNode; htmlFor?: string; aside?: ReactNode; kept?: KeptIn; stack?: boolean; quiet?: boolean; children?: ReactNode }): ReactNode {
   return (
-    <div className={cn('grid gap-x-8 gap-y-2.5 py-3.5', !stack && children && 'items-center sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]')}>
+    <div className={cn('grid gap-x-8 gap-y-2.5 py-3.5', !stack && children && 'items-center @lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]')}>
       <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3"><span className="flex min-w-0 flex-wrap items-baseline gap-x-2"><label htmlFor={htmlFor} className="text-sm font-medium text-white">{label}</label><KeptNote at={kept} /></span>{aside}</div>
+        <div className={cn('flex items-baseline justify-between gap-3', quiet && 'sr-only')}><span className="flex min-w-0 flex-wrap items-baseline gap-x-2"><label htmlFor={htmlFor} className="text-sm font-medium text-white">{label}</label><KeptNote at={kept} /></span>{aside}</div>
         {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
       </div>
       {children && <div className="min-w-0">{children}</div>}

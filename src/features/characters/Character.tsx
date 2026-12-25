@@ -1,16 +1,16 @@
 import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Copy, ImagePlus, Plus, Trash2, Wrench, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, ImagePlus, MessageCircle, Plus, Trash2, Wrench, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { calm } from '@/lib/screen'
 import { newId } from '@rules/id'
 import { SECTION_KEYS, type BotImage, type FirstMessage, type PersonalitySections, type SectionKey } from '@shared/types'
 import { parseTrack } from '@rules/music'
 import { composePersonality, lintSheet, SECTION_SPECS, splitPersonality } from '@rules/sheet'
-import { api } from '@/platform/api'
+import { api, onEvent } from '@/platform/api'
 import { attempt, BOT_TOOLS, copyText, go, goBack, offerUndo, patchSettings, refresh, restoreVersion, sendWrite, switchTeam, useBot, useBotPart, useBots, useEditor, useImages, useLorebooks, useSettings, useUi, type BotTool } from '@/lib/state'
 import { formatDateTime, formatNumber, plainText } from '@/lib/format'
-import { useConnected } from '@/lib/browse'
+import { startChat, useConnected } from '@/lib/browse'
 import { useTokens } from '@/lib/tokens'
 import { useTeam } from '@/lib/team'
 import { cn } from '@/lib/utils'
@@ -303,20 +303,41 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
     const place = (id: string): number => { const at = document.getElementById(id); return at ? at.getBoundingClientRect().top : Infinity }
     return found.sort((a, b) => place(a.id) - place(b.id))[0] ?? null
   }
-  const save = async (): Promise<void> => {
+  const save = async (): Promise<boolean> => {
     const missing = problem()
     if (missing) {
       jumpTo(missing.id)
       toast.warning(missing.text)
-      return
+      return false
     }
-    await sendWrite({ kind: 'save', botId: bot.id }, (message) => {
+    return sendWrite({ kind: 'save', botId: bot.id }, (message) => {
       const label = message.split(':')[0]!
       const nth = /^Initial messages?(?: (\d+))?$/.exec(label)
       const target = nth ? messages.filter((m) => m.content.trim())[Number(nth[1] ?? 1) - 1] : undefined
       jumpTo(nth ? (target ? `msg-${target.id}` : 'messages') : label === 'Personality' && bot.personalityRaw === null ? 'section-identity' : REFUSED_ID[label] ?? 'title')
     })
   }
+  const connected = useConnected()
+  /** Le modèle lit la fiche chez Janitor : un bot pas encore en ligne y est d'abord créé, en privé. */
+  const test = async (): Promise<void> => {
+    if (bot.janitorId) {
+      toast.info('You’re testing the version saved on Janitor.', { description: 'Save first to test your latest changes.' })
+      return startChat(bot.janitorId)
+    }
+    const { id, visibility } = bot, { visits } = useUi.getState()
+    if (visibility !== 'private') patch({ visibility: 'private' })
+    // La page de Janitor attend mon clic : la suite vient quand elle a fini, même si je suis ailleurs dans l'app.
+    let off = (): void => undefined
+    const written = new Promise<boolean>((done) => { off = onEvent('written', (w) => { if (w.botId === id) done(w.ok) }) })
+    const made = await save() && await written
+    off()
+    const uuid = made && (await attempt(() => api.bots.get(id)))?.janitorId
+    if (uuid) return startChat(uuid, undefined, visits)
+    if (visibility === 'private') return
+    if (useEditor.getState().bot?.id === id) useEditor.getState().patch({ visibility })
+    else { await attempt(() => api.bots.update(id, { visibility })); refresh('bots') }
+  }
+  const trial = !guest && <ActionButton variant="secondary" size="sm" disabled={!connected} title={online ? 'Chat with this character' : 'Create it on Janitor as private, then chat with it'} action={test}><MessageCircle />Test</ActionButton>
   const Tool = tool === 'none' ? null : TOOLS[tool]
   const small = useSmall()
   const [picking, setPicking] = useState(false)
@@ -348,12 +369,14 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
             {small ? <div className="flex min-w-0 flex-wrap items-center gap-2">
               <p className="mr-auto text-sm text-muted-foreground tabular-nums"><b className="text-white">{permanent === null ? '…' : formatNumber(permanent)}</b> tokens{heavy && <span className="text-link">, over 2,500</span>}<span role="status" className={cn('block', saving === 'error' ? 'text-link' : 'text-faint')}>{SAVING[saving]}</span></p>
               {guest ? <span className="text-sm text-muted-foreground">Only @{guest} can publish</span> : seen}
+              {trial}
               <Together kind="bot" id={bot.id} around={switchTeam} follow />
             </div> : <header>
               <h1 className="page-title text-[40px]">{online ? 'Edit character' : 'Create Character'}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Choice label="Tools" showLabel value={tool} onChange={setTool} options={[['none', 'None'], ...BOT_TOOLS.map((t) => [t, TOOL_LABEL[t]] as const)]} />
                 <VersionChoice />
+                {trial}
                 <Together kind="bot" id={bot.id} around={switchTeam} follow />
               </div>
             </header>}

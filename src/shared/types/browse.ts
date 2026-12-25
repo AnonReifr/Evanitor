@@ -29,7 +29,9 @@ export interface BrowseDetail extends BrowseBot {
   /** C'est mon bot : je peux y épingler et supprimer les commentaires. */
   mine: boolean
 }
-export interface Creator { id: string; name: string; avatarUrl: string | null; followers: number | null; about: string; custom?: CreatorCustom | null }
+export interface Creator { id: string; name: string; avatarUrl: string | null; followers: number | null; about: string; custom?: CreatorCustom | null; verified?: boolean; bots?: number | null; top?: CreatorBot[] }
+/** Un des bots les plus joués d'un créateur, tel que Janitor le donne avec lui. */
+export interface CreatorBot { id: string; name: string; avatarUrl: string | null; messages: number | null; chats: number | null }
 /** Décoration d'un profil, telle que son créateur l'a écrite. */
 export interface CreatorCustom { about: string; css: string; image: string; opacity: number; blur: number; color: string; text: string; effect: string; since: string }
 export interface Review {

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowLeft, ArrowUp, Brain, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, FastForward, Loader2, MessagesSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Search, Square, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Brain, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, FastForward, Loader2, MessagesSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Search, SlidersHorizontal, Square, Trash2 } from 'lucide-react'
 import type { ChatDetail, ChatLive, ChatMessage, ChatOptions, ChatRow, ReplyMode } from '@shared/types'
 import { fillNames, turns } from '@rules/chat'
 import { api, ApiError, onEvent } from '@/platform/api'
@@ -17,9 +17,11 @@ import { useSmall } from '@/lib/screen'
 import { ChatEditor } from './ChatEditor'
 import { RichText } from '@/components/RichText'
 import { Sheet, SheetItem } from '@/components/Sheet'
+import { BotName } from './BotPreview'
+import { ChatPanel, type PanelTab } from './ChatPanel'
 import { BACKGROUND_DEFAULTS, textLook } from './chatLook'
+import { PictureWindow } from './PictureWindow'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 
 /** Brouillon de chaque conversation, gardé même si Android ferme l'app. */
 const draftKey = (chatId: string): string => `jcs.chat.draft.${chatId}`
@@ -123,8 +125,8 @@ function useHold(run: () => void): Pick<HTMLAttributes<HTMLElement>, 'onPointerD
     onContextMenu: (e) => { if (hold.current.touch && !(e.target as Element).closest('textarea')) e.preventDefault() }
   }
 }
-function Message({ message, chat, name, face, names, tools, live, thinking, colorful = false }: {
-  message: Pick<ChatMessage, 'isBot' | 'text'> & { id?: number }; chat: ChatDetail; name: string; face: string | null; names: (text: string) => string; tools?: ReactNode; live?: boolean; thinking?: string; colorful?: boolean
+function Message({ message, chat, name, face, names, tools, live, thinking, colorful = false, onFace }: {
+  message: Pick<ChatMessage, 'isBot' | 'text'> & { id?: number }; chat: ChatDetail; name: string; face: string | null; names: (text: string) => string; tools?: ReactNode; live?: boolean; thinking?: string; colorful?: boolean; onFace(): void
 }): ReactNode {
   const [editing, setEditing] = useState<string | null>(null)
   const [held, setHeld] = useState(false)
@@ -150,7 +152,9 @@ function Message({ message, chat, name, face, names, tools, live, thinking, colo
   return (
     <li className={cn('msg', !isBot && 'msg-mine')} data-message={id} {...(known && editing === null ? hold : {})}>
       <div className="msg-head">
-        <Face src={face} name={name} className="size-9" />
+        {isBot && face
+          ? <button type="button" data-bare className="relative shrink-0 rounded-full after:absolute after:-inset-1" aria-label={`Show the picture of ${name}`} onClick={onFace}><Face src={face} name={name} className="size-9" /></button>
+          : <Face src={face} name={name} className="size-9" />}
         <b className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white">{name}</b>
         {known && editing === null && (
           <>
@@ -164,7 +168,7 @@ function Message({ message, chat, name, face, names, tools, live, thinking, colo
         {editing === null
           ? text ? <RichText text={names(text)} /> : <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label="Writing" />
           : <ChatEditor colorful={colorful} autoFocus value={editing} rows={Math.min(16, editing.split('\n').length + 3)} aria-label="Edit the message" onChange={(e) => setEditing(e.target.value)} onBlur={() => void save()}
-              onKeyDown={(e) => { if (e.key === 'Escape') setEditing(null); else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.currentTarget.blur() }} />}
+              onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setEditing(null) } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.currentTarget.blur() }} />}
       </div>
       {tools && <div className="msg-tools">{tools}</div>}
       {known && <Sheet open={held} onClose={() => setHeld(false)} title={`Message from ${name}`}>{actions.map((a) => <SheetItem key={a.label} icon={a.icon} danger={a.danger} onClick={a.run}>{a.label}</SheetItem>)}</Sheet>}
@@ -186,24 +190,25 @@ function Instead({ onShowList, children }: { onShowList?(): void; children: Reac
 const Waiting = (): ReactNode => <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" />
 
 /** Le « ⋯ » de l'en-tête : tout ce qui concerne la conversation entière. */
-function ChatActions({ chat, rows, onSwitch, onMemory }: { chat: ChatDetail; rows: ChatRow[]; onSwitch(chatId: string): void; onMemory(text: string): Promise<void> }): ReactNode {
-  const [part, setPart] = useState<'actions' | 'chats' | 'memory' | null>(null)
-  const [memory, setMemory] = useState(chat.memory)
+function ChatActions({ chat, rows, onSwitch, onPanel }: { chat: ChatDetail; rows: ChatRow[]; onSwitch(chatId: string): void; onPanel(tab: PanelTab): void }): ReactNode {
+  const [part, setPart] = useState<'actions' | 'chats' | null>(null)
   const small = useSmall()
   const page = useSettings().data?.pages.chats ?? 'https://janitorai.com/my_chats'
-  const saveMemory = (): void => { if (part === 'memory' && memory !== chat.memory) void onMemory(memory) }
-  const close = (): void => { saveMemory(); setPart(null) }
+  const close = (): void => setPart(null)
   const then = (run: () => unknown) => (): void => { close(); void run() }
+  // Ce menu se ferme d'abord : il ne reprend pas la main au panneau qui s'ouvre.
+  const panel = (tab: PanelTab): (() => void) => then(() => window.setTimeout(() => onPanel(tab)))
   const all = rows.some((r) => r.id === chat.id) ? rows : [{ id: chat.id, label: 'This chat', updatedAt: chat.updatedAt, messages: null }, ...rows]
   return (
     <>
       <Button size="icon-sm" variant="ghost" aria-label="Chat actions" aria-haspopup="dialog" onClick={() => setPart('actions')}><MoreHorizontal /></Button>
-      <Sheet heading={small && part !== 'actions'} open={part !== null} onClose={close} title={part === 'chats' ? 'Conversations' : part === 'memory' ? 'Memory' : 'Chat actions'}>
+      <Sheet heading={small && part !== 'actions'} open={part !== null} onClose={close} title={part === 'chats' ? 'Conversations' : 'Chat actions'}>
         {part === 'actions' && (
           <>
             <SheetItem icon={Plus} onClick={then(() => startChat(chat.characterId))}>New chat</SheetItem>
             <SheetItem icon={MessagesSquare} note={all.length} onClick={() => setPart('chats')}>Conversations</SheetItem>
-            <SheetItem icon={Brain} onClick={() => { setMemory(chat.memory); setPart('memory') }}>Memory</SheetItem>
+            <SheetItem icon={Brain} onClick={panel('memory')}>Memory</SheetItem>
+            <SheetItem icon={SlidersHorizontal} onClick={panel('settings')}>Chat settings</SheetItem>
             <SheetItem icon={ExternalLink} onClick={then(() => go({ name: 'chats', tab: 'chats', url: `${new URL(page).origin}/chats/${encodeURIComponent(chat.id)}` }))}>Open on Janitor</SheetItem>
             <SheetItem icon={Trash2} danger onClick={then(() => { deleteChat(chat.characterId, chat.id, rows.length <= 1); closeChat() })}>Delete chat</SheetItem>
           </>
@@ -217,13 +222,6 @@ function ChatActions({ chat, rows, onSwitch, onMemory }: { chat: ChatDetail; row
               </SheetItem>
             ))}
           </>
-        )}
-        {part === 'memory' && (
-          <div className="p-2">
-            <label htmlFor="chat-memory" className="text-sm font-semibold text-white small:sr-only">Memory</label>
-            <Textarea id="chat-memory" autoFocus rows={7} value={memory} onChange={(e) => setMemory(e.target.value)} placeholder="What the character must never forget." className="mt-2 max-h-[40vh]" />
-            <p className="mt-2 text-xs text-faint">Saved on Janitor when you close this panel.</p>
-          </div>
         )}
       </Sheet>
     </>
@@ -248,6 +246,9 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
   const [model, setModel] = useState(() => startModel ?? favouriteModel())
   const [failed, setFailed] = useState<Failure | null>(null)
   const [up, setUp] = useState(false)
+  const [panel, setPanel] = useState<PanelTab | null>(null)
+  const [folded, setFolded] = useState(false)
+  const [picture, setPicture] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
   const stick = useRef(true)
@@ -315,12 +316,15 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
     return { name: as?.name ?? (m.personaId ? me : models.data?.userName || 'You'), face: as ? as.avatarUrl : myFace }
   }
   const update = (next: ChatDetail | undefined): void => { if (next) queryClient.setQueryData(['chat', chatId], next) }
-  const busy = live !== null
+  /** Le modèle écrit la mémoire : ce n'est pas une réponse, mais rien d'autre ne part en attendant. */
+  const summing = live?.summary ?? false
+  const busy = live !== null && !summing
   const lastTurn = list.at(-1)
-  const waiting = !busy && sending === null && lastTurn !== undefined && !lastTurn[0]!.isBot
+  const waiting = !busy && !summing && sending === null && lastTurn !== undefined && !lastTurn[0]!.isBot
   const proxyRefused = !chat.allowProxy && known.find((m) => m.id === active)?.proxy
   const modelName = known.find((m) => m.id === active)?.label ?? (models.isError ? 'Model unavailable' : 'Reading models…')
 
+  const showPicture = (): void => setPicture(true)
   /** L'erreur s'affiche sous le message. Si je suis parti ailleurs, un avis me la donne. */
   const fail = (mode: Failure['mode'], error: unknown): void => {
     if (!here.current) return showError(error)
@@ -340,7 +344,7 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
   }
   const send = async (): Promise<void> => {
     const text = draft.trim()
-    if (!text || busy || sending !== null) return
+    if (!text || busy || summing || sending !== null) return
     stick.current = true
     setFailed(null)
     setDraft('')
@@ -367,10 +371,10 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
   }
 
   const blur = settings?.backgroundBlur ?? BACKGROUND_DEFAULTS.backgroundBlur
-  const problem = !busy && sending === null && failed && (failed.mode !== 'send' || draft.trim()) ? failed : null
+  const problem = !busy && !summing && sending === null && failed && (failed.mode !== 'send' || draft.trim()) ? failed : null
   return (
-    <div className="chat" style={look}>
-      {models.data?.backgroundUrl && (
+    <div className="chat" style={look} data-side={panel ? folded ? 'folded' : 'open' : undefined}>
+      {settings?.background && models.data?.backgroundUrl && (
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           {/* Débord : le flou ne laisse pas de bord clair. */}
           <img src={models.data.backgroundUrl} alt="" data-chat-background className="absolute max-w-none object-cover" onError={(e) => { e.currentTarget.hidden = true }}
@@ -381,31 +385,31 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
         <BackToList />
         <ShowList onShow={onShowList} />
         <div className="chat-who">
-          <button type="button" className="chat-bot" aria-label={`${chat.name}, ${chat.title}`} title={chat.title} onClick={() => go({ name: 'discoverBot', id: chat.characterId })}>
-            <Face src={chat.avatarUrl} name={chat.name} className="mt-[3px] size-8" />
-            <span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-white">{chat.name}</span>
-          </button>
+          <div className="chat-bot">
+            <button type="button" data-bare className="chat-face" aria-label={`Show the picture of ${chat.name}`} disabled={!chat.avatarUrl} onClick={showPicture}><Face src={chat.avatarUrl} name={chat.name} className="size-8" /></button>
+            <BotName chat={chat} />
+          </div>
           <AppSelect<string> label="Model" className="chat-pick chat-model" value={active} disabled={known.length === 0} options={known.map((m) => [m.id, m.label] as const)} onChange={(id) => { setModel(id); setFavouriteModel(id) }}
             face={<><span className="truncate">{modelName}</span><ChevronDown aria-hidden className="size-3 shrink-0" /></>} />
         </div>
-        <ChatActions chat={chat} rows={rows} onSwitch={onSwitch} onMemory={async (text) => update(await attempt(() => api.chats.memory(chatId, text), 'Memory saved on Janitor.'))} />
+        <ChatActions chat={chat} rows={rows} onSwitch={onSwitch} onPanel={(tab) => { setPanel(tab); setFolded(false) }} />
       </header>
 
       <div className="relative min-h-0 min-w-0">
         <div ref={scroller} className="chat-list" onScroll={(e) => { stick.current = !far(e.currentTarget); setUp(!stick.current) }}>
           <ol aria-label="Messages">
-            {chat.messages.length === 0 && chat.greetings[0] && <Message chat={chat} name={chat.name} face={chat.avatarUrl} names={names} message={{ isBot: true, text: chat.greetings[0] }} />}
+            {chat.messages.length === 0 && chat.greetings[0] && <Message chat={chat} name={chat.name} face={chat.avatarUrl} onFace={showPicture} names={names} message={{ isBot: true, text: chat.greetings[0] }} />}
             {list.map((turn, i) => {
               const isLast = i === list.length - 1 && sending === null
               const at = Math.max(0, turn.findLastIndex((m) => m.isMain))
               const shown = turn[at]!
               // Pendant une nouvelle version, l'ancienne laisse sa place à celle qui arrive.
-              if (busy && isLast && shown.isBot && live.text && list.length > 1) return null
+              if (busy && isLast && shown.isBot && live?.text && list.length > 1) return null
               const greeting = i === 0 && list.length === 1 && shown.isBot && chat.greetings.length > 1 ? Math.max(0, chat.greetings.indexOf(shown.text)) : -1
               const flip = turn.length > 1 && isLast ? { at, count: turn.length, go: (n: number) => attempt(() => api.chats.pick(chatId, turn[n]!.id)).then(update) }
                 : greeting >= 0 ? { at: greeting, count: chat.greetings.length, go: (n: number) => attempt(() => api.chats.greeting(chatId, chat.greetings[n]!)).then(update) } : null
               return (
-                <Message key={turn[0]!.id} chat={chat} colorful={settings?.colorfulEditing} message={shown} {...who(shown)} names={names} tools={isLast && shown.isBot && !busy && (flip || list.length > 1) && (
+                <Message key={turn[0]!.id} chat={chat} onFace={showPicture} colorful={settings?.colorfulEditing} message={shown} {...who(shown)} names={names} tools={isLast && shown.isBot && !busy && !summing && (flip || list.length > 1) && (
                   <>
                     {flip && (
                       <>
@@ -424,8 +428,8 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
                 )} />
               )
             })}
-            {sending !== null && <Message chat={chat} name={me} face={persona ? persona.avatarUrl : myFace} names={names} message={{ isBot: false, text: sending }} />}
-            {busy && (sending === null || live.text) && <Message live chat={chat} name={chat.name} face={chat.avatarUrl} names={names} message={{ isBot: true, text: live.text }} thinking={live.thinking} />}
+            {sending !== null && <Message onFace={showPicture} chat={chat} name={me} face={persona ? persona.avatarUrl : myFace} names={names} message={{ isBot: false, text: sending }} />}
+            {busy && (sending === null || live?.text) && <Message live onFace={showPicture} chat={chat} name={chat.name} face={chat.avatarUrl} names={names} message={{ isBot: true, text: live?.text ?? '' }} thinking={live?.thinking} />}
           </ol>
           {problem ? (
             <div role="alert" className="msg flex items-start gap-3 text-sm text-link">
@@ -449,11 +453,13 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
             face={<><Face src={persona ? persona.avatarUrl : myFace} name={me} className="size-6 text-xs" /><span className="truncate">{me}</span></>} />
           {proxyRefused && <span className="min-w-0 flex-1 text-xs leading-4 text-link">This character doesn’t allow proxies.</span>}
           {/* La flèche ne prend pas le curseur : le clavier reste ouvert après l'envoi. */}
-          {busy
-            ? <button type="button" className="chat-send is-stop" aria-label="Stop" title="Stop" onMouseDown={(e) => e.preventDefault()} onClick={() => void api.chats.stop(chatId)}><Square className="size-3.5 fill-current" /></button>
+          {busy || summing
+            ? <button type="button" className="chat-send is-stop" aria-label={summing ? 'Stop the summary' : 'Stop'} title={summing ? 'Stop the summary' : 'Stop'} onMouseDown={(e) => e.preventDefault()} onClick={() => void api.chats.stop(chatId)}><Square className="size-3.5 fill-current" /></button>
             : <button type="submit" className="chat-send" aria-label="Send" title="Send" disabled={!draft.trim() || sending !== null} onMouseDown={(e) => e.preventDefault()}><ArrowUp className="size-5" /></button>}
         </div>
       </form>
+      {panel && <ChatPanel tab={panel} onTab={setPanel} onClose={() => setPanel(null)} folded={folded} onFold={setFolded} chat={chat} live={live} busy={busy || sending !== null} model={known.find((m) => m.id === active) ?? known[0]} modelName={modelName} options={options} />}
+      {picture && chat.avatarUrl && <PictureWindow src={chat.avatarUrl.replace(/width=\d+/, 'width=1200')} name={chat.name} onClose={() => setPicture(false)} />}
     </div>
   )
 }

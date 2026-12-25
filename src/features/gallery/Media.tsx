@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Brush, Code, Copy, Download, ExternalLink, Folder, FolderInput, FolderPlus, Pencil, Search, Trash2, Upload, X } from 'lucide-react'
-import { MEDIA_ROOT, type BotCard, type MediaFolder, type MediaImage } from '@shared/types'
+import { MEDIA_ROOT, type MediaFolder, type MediaImage } from '@shared/types'
 import { api } from '@/platform/api'
 import { attempt, copyText, go, removeLater, sendWrite, useBots, useEveryMinute, useHidden, useMedia, useUi } from '@/lib/state'
 import { formatDate, shortDate } from '@/lib/format'
@@ -15,21 +15,13 @@ import { editImage } from '@/features/photocraft/store'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { botOf, parentOf, pathIn, STALE_MS } from './folders'
 
 type Sort = 'newest' | 'name'
 type Format = 'url' | 'html'
 interface Located extends MediaImage { folderId: string }
 const DRAG = 'application/x-jcs-media'
-const STALE_MS = 5 * 60_000
-const parentOf = (f: MediaFolder): string => f.parentId ?? MEDIA_ROOT
-const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`
-
-/** Le bot d'un dossier : celui qui y est relié, sinon celui qui porte son nom. */
-function botOf(folder: MediaFolder, bots: BotCard[]): BotCard | undefined {
-  return bots.find((b) => b.mediaFolderId === folder.janitorId) ??
-    bots.find((b) => same(b.mediaFolder, folder.name) || (b.chatName !== '' && same(b.chatName, folder.name)))
-}
 
 const asText = (url: string, format: Format): string => (format === 'html' ? `<img src="${url}">` : url)
 
@@ -162,11 +154,7 @@ export default function Media({ tabs }: { tabs: ReactNode }): ReactNode {
   const folders = useMemo(() => all.filter((f) => f.janitorId !== MEDIA_ROOT), [all])
   const current = byId.has(at) ? at : MEDIA_ROOT
   useEveryMinute(`media:${current}`, () => api.sync.folder(current), query.isSuccess)
-  const pathOf = (id: string): MediaFolder[] => {
-    const path: MediaFolder[] = []
-    for (let f = byId.get(id); f && f.janitorId !== MEDIA_ROOT && !path.includes(f); f = byId.get(parentOf(f))) path.unshift(f)
-    return path
-  }
+  const pathOf = (id: string): MediaFolder[] => pathIn(byId, id)
   const path = pathOf(current)
   /** Un dossier parent au nom long est raccourci : c'est la fin du chemin qui distingue les dossiers. */
   const label = (id: string): string => pathOf(id).map((x, i, all) => (i < all.length - 1 && x.name.length > 16 ? `${x.name.slice(0, 14).trimEnd()}…` : x.name)).join(' / ')

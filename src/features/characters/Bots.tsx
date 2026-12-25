@@ -1,11 +1,11 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarClock, ExternalLink, Images, LogOut, Plus, RotateCcw, Search, Trash2, Unplug, Upload, UserPlus, Users } from 'lucide-react'
+import { CalendarClock, ExternalLink, Images, LogOut, MessageCircle, Plus, RotateCcw, Search, Trash2, Unplug, Upload, UserPlus, Users } from 'lucide-react'
 import { STATUS_LABEL, type BotCard as Bot } from '@shared/types'
 import { releaseConflict } from '@rules/analysis'
 import { api } from '@/platform/api'
 import { attempt, createBot, go, queryClient, refresh, removeLater, sendWrite, switchTeam, useBots, useEditor, useEveryMinute, useHidden, useUi } from '@/lib/state'
-import { openCreator } from '@/lib/browse'
+import { openCreator, startChat } from '@/lib/browse'
 import { formatDate } from '@/lib/format'
 import { reloadFromJanitor, StripMaker } from './StripMaker'
 import { JoinDialog, JoinFriend } from '@/components/Together'
@@ -39,6 +39,7 @@ function CardMenu({ bot, onStrip }: { bot: Bot; onStrip(): void }): ReactNode {
   const role = useTeam(bot.id)?.role, guest = role === 'friend'
   return (
     <More label={`Actions for ${name}`} items={[
+      online && { label: 'Test in a chat', icon: MessageCircle, run: () => startChat(bot.janitorId!) },
       { label: 'Strip Maker', icon: Images, run: onStrip },
       online && { label: 'Save only the bio', icon: Upload, run: () => sendWrite({ kind: 'fields', botId: bot.id, fields: ['bio'] }) },
       online && { label: 'Open on Janitor', icon: ExternalLink, run: () => attempt(() => api.janitor.openPage('bot', bot.janitorId!)) },

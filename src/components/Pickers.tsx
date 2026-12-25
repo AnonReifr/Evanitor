@@ -10,7 +10,7 @@ import { Input } from './ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 
 /** Un bouton qui ouvre son panneau : du bas sur téléphone, juste dessous sur ordinateur. onClosed : à qui rendre la main, à la place du bouton. */
-export function Opens({ title, open, setOpen, button, children, onClosed }: { title: string; open: boolean; setOpen(open: boolean): void; button: ReactNode; children: ReactNode; onClosed?(): void }): ReactNode {
+export function Opens({ title, open, setOpen, button, children, onClosed, wide = false }: { title: string; wide?: boolean; open: boolean; setOpen(open: boolean): void; button: ReactNode; children: ReactNode; onClosed?(): void }): ReactNode {
   const closed = onClosed && ((e: Event): void => {
     keepTyping(e)
     if (e.defaultPrevented) return
@@ -21,7 +21,7 @@ export function Opens({ title, open, setOpen, button, children, onClosed }: { ti
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{button}</PopoverTrigger>
-      <PopoverContent align="start" aria-label={title} onCloseAutoFocus={closed} className="w-66 border-edge bg-panel p-3">{children}</PopoverContent>
+      <PopoverContent align="start" aria-label={title} onCloseAutoFocus={closed} className={cn('border-edge bg-panel p-3', wide ? 'w-96' : 'w-66')}>{children}</PopoverContent>
     </Popover>
   )
 }

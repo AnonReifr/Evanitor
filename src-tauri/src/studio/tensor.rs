@@ -74,7 +74,7 @@ const MP: &[More] = &[("resolution", "Resolution", "1MP", &["1MP", "2MP", "4MP"]
 const THREE: &[&str] = &["9:16", "16:9", "1:1"];
 const FIVE: &[&str] = &["16:9", "4:3", "1:1", "9:16", "3:4"];
 const TOOLS: [Tool; 32] = [
-    tool("text", "text2image_krea_2", "Krea 2 Turbo", &[Prompt, Width, Height, Options]),
+    tool("text", "text2image_krea_2", "Krea 2 Quick", &[Prompt, Width, Height, Options]),
     tool("text", "photoreal_studio_z_image", "Z-Image Quick", &[Prompt, Width, Height, Count, Options]),
     tool("text", "text2image_qwen_image_21_turbo", "Qwen Image 2.1 Turbo", &[Prompt, Width, Height, Options]),
     tool("text", "oc_character_illustration", "OC Illustration", &[Prompt, Width, Height, Count, Options]),
@@ -112,10 +112,11 @@ const TOOLS: [Tool; 32] = [
 ];
 /// Des modèles de leur communauté déjà dans la liste, avec les réglages que dit leur page : numéro, nom, famille, étapes, CFG, sampler.
 /// Eux seuls prennent des LoRA, des étapes et un CFG ; leurs outils tout prêts, non.
-const STARTERS: [(&str, &str, &str, i64, f64, &str); 8] = [
+const STARTERS: [(&str, &str, &str, i64, f64, &str); 9] = [
     (WAI, "WAI Illustrious", "Illustrious", 25, 6.0, "default"),
     ("1003360262834670526", "WAI Anima", "Anima", 25, 4.5, "default"),
     ("998619401697644790", "Anima", "Anima", 30, 5.0, "default"),
+    ("1015578945501842388", "Krea 2 Turbo", "Krea 2", 8, 1.0, "default"),
     ("905201927053161174", "Hoseki LustrousMix", "Illustrious", 25, 6.0, "default"),
     ("920175806544639931", "Nova Anime XL", "Illustrious", 25, 5.0, "default"),
     ("809953668913885914", "NoobAI-XL V-Pred", "NoobAI", 28, 4.5, "euler"),
@@ -721,8 +722,10 @@ mod tests {
         let krea = &c["only"]["text2image_krea_2"];
         assert_eq!((krea["accepts"]["loras"].as_bool(), krea["accepts"]["negative"].as_bool(), krea["accepts"]["seed"].as_bool()), (Some(false), Some(true), Some(true)));
         assert_eq!(c["only"]["text2image_qwen_image_21"]["accepts"]["negative"], false);
-        assert_eq!((c["models"].items().len(), c["models"][0]["best"]["steps"].as_i64(), c["preset"]["cfg"].num()), (17, Some(25), Some(6.0)));
-        assert_eq!(c["models"][8]["family"], "0.8 credits");
+        assert_eq!((c["models"].items().len(), c["models"][0]["best"]["steps"].as_i64(), c["preset"]["cfg"].num()), (18, Some(25), Some(6.0)));
+        assert_eq!(c["models"][9]["family"], "0.8 credits");
+        // Krea est là deux fois : un modèle qui prend des LoRA, et leur outil tout prêt qui n'en prend pas.
+        assert_eq!((c["models"][3]["title"].str(), c["models"][3]["family"].str(), c["models"][9]["title"].str()), ("Krea 2 Turbo", "Krea 2", "Krea 2 Quick"));
         assert!(STARTERS.iter().all(|s| is_number(s.0)));
         let edit = catalog_of("tensor-edit", &real());
         assert_eq!((edit["accepts"]["size"].as_bool(), edit["only"]["image_upscaler"]["accepts"]["prompt"].as_bool()), (Some(false), Some(false)));

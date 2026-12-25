@@ -14,7 +14,7 @@ export const BOT_TOOLS = ['images', 'stats', 'tags', 'comments', 'export', 'plan
 export type BotTool = (typeof BOT_TOOLS)[number]
 export type LorePanel = 'settings' | 'characters' | 'import' | 'text' | 'json'
 export type View =
-  | { name: 'discover'; tab: 'explore' | 'saved' }
+  | { name: 'discover'; tab: 'explore' | 'creators' | 'saved' }
   /** Page d'un bot de Janitor ; from : ce que la carte sait déjà, affiché en attendant la fiche. */
   | { name: 'discoverBot'; id: string; from?: BrowseBot }
   | { name: 'creator'; id: string; title?: string }

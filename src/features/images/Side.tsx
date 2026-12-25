@@ -79,7 +79,7 @@ function Models({ c }: { c: StudioCatalog }): ReactNode {
           {!site && (c.more.length > 0 || c.embeddings.length > 0) && <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>More<ChevronDown className={cn('transition-transform', open && 'rotate-180')} /></Button>}
         </div>
       </>}
-      {site === 'tensor' && !c.accepts.loras && c.mode !== 'edit' && <p className="mt-2 text-sm text-muted-foreground">{c.mode === 'video' ? 'No LoRAs with this one. MiniMax H3 takes them.' : 'No LoRAs, steps or CFG with this one. Models that show a family, like Illustrious, have them.'}</p>}
+      {site === 'tensor' && !c.accepts.loras && c.mode !== 'edit' && <p className="mt-2 text-sm text-muted-foreground">{c.mode === 'video' ? 'No LoRAs with this one. MiniMax H3 takes them.' : 'No LoRAs, steps or CFG with this one. Models that show a family, like Krea 2 Turbo or Illustrious, have them.'}</p>}
       {open && <div className="mt-2 grid gap-2">
         {c.more.map((m) => <Choice key={m.key} label={m.label} showLabel value={more[m.key] ?? m.value} options={m.options.map((o) => [o, titleOf(o)] as const)} onChange={(v) => set({ more: { ...more, [m.key]: v } })} />)}
         {c.embeddings.length > 0 && <AddChoice label="Add an embedding" options={c.embeddings.map((e) => [e, e] as const)} onPick={(v) => { const p = useCreate.getState().settings.prompt; write(`${p}${p.trim() ? ', ' : ''}embedding:${v}`) }} />}

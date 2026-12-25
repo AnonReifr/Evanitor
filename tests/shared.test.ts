@@ -171,6 +171,11 @@ const config = { api: 'openai', open_ai_mode: 'proxy', selectedProxyConfigId: 'p
 for (const mode of ['NEW', 'ALTERNATIVE', 'CONTINUE'] as const) for (const c of [config, { api: 'janitor' } as chat.Json]) {
   add('generateBody', chat.generateBody, { mode, chat: { id: 1, character_id: uuid, summary: 'S', persona_id: 'p1', user_id: 'me' }, messages: history, profile: { id: 'me', user_name: 'Anon', name: 'Anon', profile: 'Short hair.' }, personas: [{ id: 'p1', name: 'Robin', appearance: 'Tall' }], personaId: 'p1', config: c } as never)
 }
+// Un résumé : la mémoire entière, puis seulement ce qui est arrivé depuis.
+for (const [mode, chatRow] of [['SUMMARY_FULL', { id: 1, summary: '' }], ['SUMMARY_LAST', { id: 1, summary: 'S', summary_chat_id: 4 }], ['SUMMARY_LAST', { id: 1, summary: 'S' }], ['SUMMARY_LAST', { id: 1, summary: 'S', summary_chat_id: 7 }]] as const) {
+  add('generateBody', chat.generateBody, { mode, chat: { character_id: uuid, user_id: 'me', ...chatRow }, messages: history, profile: { id: 'me', name: 'Anon' }, personas: [], personaId: null, config } as never)
+}
+for (const limit of [1, 29, 36, 9999]) add('trimSummary', chat.trimSummary, history, limit)
 add('mergeSides', chat.mergeSides, history)
 add('trimHistory', chat.trimHistory, history, 3)
 for (const c of [config, { api: 'janitor' }, {}] as chat.Json[]) {

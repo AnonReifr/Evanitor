@@ -57,7 +57,7 @@ function Screen({ view }: { view: View }): ReactNode {
     ? <TabBar value={tab} onChange={(next) => go(next === 'bots' ? { name: 'bots' } : { name: 'studio', tab: next })} tabs={CREATE_TABS} />
     : tab === 'bots' ? undefined : <TabBar value={tab} onChange={(next) => go({ name: 'studio', tab: next })} tabs={STUDIO_TABS} />)
   switch (view.name) {
-    case 'discover': return <Discover saved={view.tab === 'saved'} tabs={<TabBar value={view.tab} onChange={(tab) => go({ name: 'discover', tab })} tabs={[['explore', 'Explore'], ['saved', 'Liked']]} />} />
+    case 'discover': return <Discover tab={view.tab} tabs={<TabBar value={view.tab} onChange={(tab) => go({ name: 'discover', tab })} tabs={[['explore', 'Explore'], ['creators', 'Creators'], ['saved', 'Liked']]} />} />
     case 'discoverBot': return <BotPage key={view.id} id={view.id} from={view.from} />
     case 'creator': return <CreatorPage key={view.id} id={view.id} title={view.title} />
     case 'chats': {

@@ -7,7 +7,7 @@ import { SITES } from '../../src/rules/create'
 import type { StudioPage, StudioState } from '../../src/shared/types'
 import { choose as pickIn, call, data, launch, leaks, page, quit, raw, settings, signIn, start, stop, until, wait, work } from './harness'
 import { FakePixai, GOOD_KEY } from './fakePixai'
-import { FakeTensor, FLUX_LORA, H3_LORA, KEY, NEXT_KEY, OLD, QWEN_LORA, RAIN, WAI, XL } from './fakeTensor'
+import { FakeTensor, FLUX_LORA, KREA, KREA_LORA, H3_LORA, KEY, NEXT_KEY, OLD, QWEN_LORA, RAIN, WAI, XL } from './fakeTensor'
 import { fakeComfy, type FakeComfy } from './fakeComfy.mjs'
 
 let tensor: FakeTensor, pixai: FakePixai, comfy: FakeComfy
@@ -110,7 +110,7 @@ it('un modèle tout prêt : son prix à l’écran, une demande, une image', asy
   await button(/^Advanced/).getByText('25 steps · CFG 6').waitFor()
   await price('About 1 credit')
   await button('Change the model').click()
-  await button('Krea 2 Turbo', list()).click()
+  await button('Krea 2 Quick', list()).click()
   await price('About 0.8 credits')
   await side().getByText('No LoRAs, steps or CFG with this one.').waitFor()
   expect(await button('Add LoRA').count()).toBe(0)
@@ -127,14 +127,36 @@ it('un modèle tout prêt : son prix à l’écran, une demande, une image', asy
   const made = (await images()).find((i) => i.own)!
   expect(made.meta).toMatchObject({ flow: 'tensor', seed, credits: 0.8 })
   expect(made.meta.steps ?? null).toBeNull()
-  await page.getByRole('region', { name: 'Results' }).getByText('Krea 2 Turbo', { exact: true }).waitFor()
+  await page.getByRole('region', { name: 'Results' }).getByText('Krea 2 Quick', { exact: true }).waitFor()
   await shot('result')
   await count(3)
   await price('About 2.4 credits')
   expect([tensor.leaked, pixai.created.length, comfy.state.prompts.length]).toEqual([0, 0, 0])
 })
 
+it('Krea 2 Turbo prend des LoRA, avec ses propres étapes', async () => {
+  await button('Change the model').click()
+  await button('Krea 2 Turbo', list()).click()
+  await button('Model: Krea 2 Turbo').waitFor()
+  await button(/^Advanced/).getByText('8 steps · CFG 1').waitFor()
+  await button('Add LoRA').click()
+  await paste(FLUX_LORA)
+  await page.getByText('LoRA does not match the checkpoint').waitFor()
+  await paste(KREA_LORA)
+  await button('Paper Lantern', list()).click()
+  await button('Done').click()
+  await count(1)
+  await price('About 1.3 credits')
+  await shot('krea-lora')
+  await run(1)
+  expect(tensor.last.toolName).toBe('community_text2image')
+  expect(tensor.last.inputs[1]!.value).toBe(KREA)
+  expect(tensor.options).toMatchObject({ steps: 8, cfgScale: 1, loras: [{ modelId: KREA_LORA, weight: 0.8 }] })
+  await button('Remove Paper Lantern').click()
+})
+
 it('trouve un modèle de la communauté par son lien, avec les réglages de son auteur', async () => {
+  await count(3)
   const paid = tensor.created.length
   tensor.quotes = []
   await button('Change the model').click()

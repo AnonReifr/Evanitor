@@ -81,12 +81,23 @@ export async function readFavorites(): Promise<number> {
 
 // ───────────── Créateurs suivis ─────────────
 export const useFollowing = (): UseQueryResult<Creator[]> => useQuery({ queryKey: ['following'], queryFn: () => api.browse.following(), staleTime: FRESH, enabled: useConnected() })
+/** Dernier clic sur chaque créateur : le refus d'un clic plus ancien ne défait pas le nouveau. */
+const followTurn = new Map<string, number>()
+/** L'écran change tout de suite ; si Janitor refuse, il revient comme avant. */
 export async function setFollow(creator: Pick<Creator, 'id' | 'name'> & Partial<Creator>, on: boolean): Promise<void> {
-  const done = await attempt(async () => { await api.browse.follow(creator.id, on); return true })
-  if (!done) return
-  queryClient.setQueryData<Creator[]>(['following'], (list) => [
-    ...(on ? [{ avatarUrl: null, followers: null, about: '', ...creator }] : []), ...(list ?? []).filter((c) => c.id !== creator.id)
+  const turn = (followTurn.get(creator.id) ?? 0) + 1
+  followTurn.set(creator.id, turn)
+  // Une lecture partie avant ce clic ne doit pas le recouvrir.
+  if (queryClient.getQueryData(['following'])) await queryClient.cancelQueries({ queryKey: ['following'] })
+  const before = queryClient.getQueryData<Creator[]>(['following'])?.find((c) => c.id === creator.id)
+  const show = (yes: boolean): unknown => queryClient.setQueryData<Creator[]>(['following'], (list) => list && [
+    ...(yes ? [{ avatarUrl: null, followers: null, about: '', ...creator, ...before }] : []), ...list.filter((c) => c.id !== creator.id)
   ])
+  show(on)
+  const done = await attempt(async () => { await api.browse.follow(creator.id, on); return true })
+  if (followTurn.get(creator.id) !== turn) return
+  if (!done) { show(!on); return }
+  if (!queryClient.getQueryData(['following'])) void queryClient.invalidateQueries({ queryKey: ['following'] })
   if (on) toast.success(`You follow @${creator.name || 'this creator'} on Janitor.`)
   else offerUndo(`You no longer follow @${creator.name || 'this creator'}.`, () => setFollow(creator, true))
 }
@@ -122,8 +133,7 @@ const MODEL_KEY = 'jcs.chat.model'
 export const favouriteModel = (): string => localStorage.getItem(MODEL_KEY) ?? ''
 export const setFavouriteModel = (id: string): void => localStorage.setItem(MODEL_KEY, id)
 /** Ouvre une nouvelle conversation, dans l'app. model : pour celle-ci seulement, à la place de mon modèle habituel. */
-export async function startChat(characterId: string, model?: string): Promise<void> {
-  const { visits } = useUi.getState()
+export async function startChat(characterId: string, model?: string, visits = useUi.getState().visits): Promise<void> {
   const chatId = await attempt(() => api.chats.create(characterId, favouritePersona()))
   if (!chatId) return
   void queryClient.invalidateQueries({ queryKey: ['chatPartners'] })

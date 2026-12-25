@@ -91,7 +91,7 @@ describe('menu', () => {
   })
   it('les onglets sont ceux du plan, et chaque écran a au plus un bouton corail', async () => {
     const plan: [string, string[]][] = [
-      ['Discover', ['Explore', 'Liked']], ['Chats', ['Chats', 'Personas']], ['Characters', []], ['Studio', ['Lorebooks', 'Create', 'Gallery', 'PhotoCraft']]
+      ['Discover', ['Explore', 'Creators', 'Liked']], ['Chats', ['Chats', 'Personas']], ['Characters', []], ['Studio', ['Lorebooks', 'Create', 'Gallery', 'PhotoCraft']]
     ]
     for (const [entry, tabs] of plan) {
       await menu(entry)
@@ -117,11 +117,12 @@ describe('Discover', () => {
   const card = (): Promise<void> => press(/^The Trending Girl/)
   path('Suivre un créateur', 'Discover → la carte → Follow', 3, async () => { await menu('Discover'); await card(); await press('Follow') }, async () => {
     await button('Following').waitFor({ timeout: 30_000 })
-    expect([...fake.followed]).toEqual([STRANGER])
+    // L'écran change avant la réponse de Janitor.
+    await until(() => [...fake.followed].join() === STRANGER, 'suivi sur Janitor')
   })
   path('Ne plus suivre', 'Discover → la carte → Following', 3, async () => { await menu('Discover'); await card(); await press('Following') }, async () => {
     await button('Follow').waitFor({ timeout: 30_000 })
-    expect(fake.followed.size).toBe(0)
+    await until(() => fake.followed.size === 0, 'plus suivi sur Janitor')
   })
   path('Garder un bot', 'Discover → ⋯ de la carte → Like', 3, async () => { await menu('Discover'); await more('Actions for The Trending Girl', 'Like') }, () => until(() => fake.favorites.has(ids[2]), 'favori sur Janitor'))
   path('Discuter depuis Liked', 'Discover → Liked → Chat', 3, async () => { await menu('Discover'); await tab('Liked'); await press('Chat') }, () => page.getByLabel('Your message').waitFor({ timeout: 30_000 }))
@@ -141,6 +142,8 @@ describe('Discover', () => {
   path('Voir un créateur', 'Discover → @créateur sur la carte', 2, async () => { await menu('Discover'); await tap(page.locator('main').getByRole('link', { name: '@Stranger_dev', exact: true }).first()) }, () => saw('I write slow burns.'))
   path('Chercher dans tout Janitor', 'Discover → la carte trouvée', 2, async () => { await menu('Discover'); await page.getByLabel('Search Janitor').fill('harbor nights'); await press(/^Harbor Nights/) }, async () => { await button('Start RP Chat').waitFor(); await menu('Discover'); await page.getByLabel('Search Janitor').fill('') })
   path('Chercher un créateur', 'Discover → le créateur trouvé', 2, async () => { await menu('Discover'); await page.getByLabel('Search Janitor').fill('@stranger'); await press(/^@Stranger_dev/) }, async () => { await saw('I write slow burns.'); await menu('Discover'); await page.getByLabel('Search Janitor').fill('') })
+  path('Suivre un créateur proposé', 'Discover → Creators → Follow', 3, async () => { await menu('Discover'); await tab('Creators'); await press('Follow Stranger_dev') }, async () => { await until(() => fake.followed.has(STRANGER), 'créateur suivi'); await button('Unfollow Stranger_dev').click(); await until(() => !fake.followed.has(STRANGER), 'plus suivi') })
+  path('Ouvrir un bot d’un créateur proposé', 'Discover → Creators → l’image', 3, async () => { await menu('Discover'); await tab('Creators'); await press('Open The Trending Girl') }, async () => { await button('Start RP Chat').waitFor(); await menu('Discover'); await tab('Explore') })
   path('Discuter avec un bot', 'Discover → la carte → Start RP Chat', 3, async () => { await menu('Discover'); await card(); await press('Start RP Chat') }, async () => {
     await page.getByLabel('Your message').waitFor({ timeout: 30_000 })
     expect(fake.chats.length).toBeGreaterThan(1)
@@ -157,7 +160,10 @@ describe('Chats', () => {
   path('Continuer la réponse', 'Chats → la conversation → Continue', 3, async () => { fake.replies = ['*And she leaves.*']; await open(); await press('Continue') }, async () => { await saw('And she leaves.'); await ready() })
   path('Modifier un message', 'Chats → la conversation → Edit', 3, async () => { await open(); await press('Edit', page.locator('main ol li').nth(1)); await page.getByLabel('Edit the message').fill('Good morning'); await page.keyboard.press('Control+Enter') }, () => until(() => fake.chats.some((c) => c.messages.some((x) => x.message === 'Good morning')), 'message modifié'))
   path('Supprimer un message', 'Chats → la conversation → ⋯ du message → Delete', 4, async () => { await open(); await page.locator('main ol li').nth(1).hover(); await press('Message actions', page.locator('main ol li').nth(1)); await tap(page.getByRole('menuitem', { name: 'Delete', exact: true })) }, () => until(() => !fake.chats.some((c) => c.messages.some((x) => x.message === 'Good morning')), 'message supprimé après 10 secondes', 25_000))
-  path('Écrire la mémoire du chat', 'Chats → la conversation → ⋯ → Memory (enregistrée en fermant)', 4, async () => { await open(); await press('Chat actions'); await press('Memory'); await page.locator('#chat-memory').fill('She hates rain.'); await page.keyboard.press('Escape') }, () => until(() => fake.chats.some((c) => c.summary === 'She hates rain.'), 'mémoire'))
+  path('Écrire la mémoire du chat', 'Chats → la conversation → ⋯ → Memory (enregistrée en fermant)', 4, async () => { await open(); await press('Chat actions'); await press('Memory'); await page.locator('#chat-memory').fill('She hates rain.'); /* le menu finit de se fermer : il prendrait la touche */ await wait(400); await page.keyboard.press('Escape') }, () => until(() => fake.chats.some((c) => c.summary === 'She hates rain.'), 'mémoire'))
+  path('Régler les réponses sans quitter le chat', 'Chats → la conversation → ⋯ → Chat settings', 4, async () => { await open(); await press('Chat actions'); await press('Chat settings') }, async () => { await page.getByRole('dialog', { name: 'Chat panel' }).getByLabel('Temperature', { exact: true }).waitFor(); await button('Close the panel').click() })
+  path('Voir l’image du bot en grand', 'Chats → la conversation → son image', 3, async () => { await open(); await press('Show the picture of Mira') }, async () => { await page.getByRole('dialog', { name: 'Picture of Mira' }).waitFor(); await button('Close the picture').click() })
+  path('Lire la description du bot', 'Chats → la conversation → son nom', 3, async () => { await open(); await press('About Mira') }, async () => { await page.frameLocator('iframe[title="Character bio"]').getByText('A slow burn.').waitFor(); await page.keyboard.press('Escape') })
   path('Changer de modèle', 'Chats → la conversation (liste Model)', 2, async () => { await open(); await choose('Model', { label: 'Janitor’s model' }) }, () => choose('Model', { label: 'My Mimo' }))
   path('Changer de persona', 'Chats → la conversation (liste Persona)', 2, async () => { await open(); await choose('Persona', { label: 'Robin' }) }, () => choose('Persona', { label: 'Anon_test' }))
   path('Recommencer avec ce bot', 'Chats → ⋯ de la conversation → New chat', 3, async () => { fake.hits = []; await menu('Chats'); await more('Actions for The Trending Girl', 'New chat') }, () => until(() => fake.hits.some((h) => h.method === 'POST' && h.path === '/hampter/chats'), 'nouveau chat'))

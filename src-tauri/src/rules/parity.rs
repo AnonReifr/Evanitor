@@ -56,6 +56,7 @@ fn run(name: &str, a: &[Value]) -> Option<Value> {
         }
         "mergeSides" => json!(chat::merge_sides(a[0].items())),
         "trimHistory" => json!(chat::trim_history(a[0].items(), a[1].as_u64()? as usize)),
+        "trimSummary" => json!(chat::trim_summary(a[0].items(), a[1].as_u64()? as usize)),
         "activeModel" => json!(chat::active_model(&a[0])),
         "historyLimit" => json!(chat::history_limit(&a[0], a[1].is_true())),
         "withModel" => chat::with_model(&a[0], a[1].as_str()),

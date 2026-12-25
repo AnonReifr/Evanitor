@@ -15,7 +15,7 @@ use crate::core::emit;
 use crate::error::{AppError, Res, app, fail};
 use crate::net;
 use crate::rules::chat::{
-    CURRENT_MODEL, Generate, JANITOR_MODEL, ReplyReader, active_model, generate_body, persona_of, proxies, public_message, raw_message, uses_proxy, with_model,
+    CURRENT_MODEL, Generate, JANITOR_MODEL, ReplyReader, active_model, generate_body, persona_of, proxies, public_message, raw_message, summed_until, uses_proxy, with_model,
 };
 use crate::rules::endpoints::janitor_image;
 use crate::re;
@@ -366,7 +366,8 @@ static OPEN: Mutex<Vec<(String, Conversation)>> = Mutex::new(Vec::new());
 /// en cours : sinon la conversation lue avant lui remplacerait la sienne.
 static READS: LazyLock<tokio::sync::Mutex<()>> = LazyLock::new(tokio::sync::Mutex::default);
 static READ_COUNT: LazyLock<Mutex<HashMap<String, u64>>> = LazyLock::new(Mutex::default);
-static RUNNING: Mutex<Option<(String, Stop)>> = Mutex::new(None);
+/// Chat où le modèle écrit, de quoi l'arrêter, et s'il écrit la mémoire plutôt qu'une réponse.
+static RUNNING: Mutex<Option<(String, Stop, bool)>> = Mutex::new(None);
 
 fn id_of(m: &Value) -> i64 {
     m["id"].num().unwrap_or(-1.0) as i64
@@ -395,7 +396,7 @@ impl Conversation {
         json!({
             "id": self.id(), "characterId": self.chat["character_id"].opt_text().unwrap_or_else(|| self.character["id"].text()), "title": self.character["name"].text(), "name": name,
             "avatarUrl": janitor_image(&self.character["avatar"], true), "greetings": self.greetings(), "allowProxy": self.character["allow_proxy"] != false, "personaId": persona,
-            "memory": self.chat["summary"].text(), "updatedAt": self.chat["updated_at"].text(), "messages": self.messages.iter().map(public_message).collect::<Vec<_>>()
+            "memory": self.chat["summary"].text(), "memoryUntil": Some(summed_until(&self.chat)).filter(|id| *id > 0), "updatedAt": self.chat["updated_at"].text(), "messages": self.messages.iter().map(public_message).collect::<Vec<_>>()
         })
     }
 }
@@ -417,7 +418,7 @@ fn put(c: &Conversation) {
     }
 }
 fn is_running(chat_id: &str) -> bool {
-    RUNNING.lock().as_ref().is_some_and(|(id, _)| id == chat_id)
+    RUNNING.lock().as_ref().is_some_and(|(id, ..)| id == chat_id)
 }
 fn read_count(chat_id: &str) -> u64 {
     READ_COUNT.lock().get(chat_id).copied().unwrap_or(0)
@@ -469,11 +470,28 @@ pub async fn delete(chat_id: &str) -> Res<()> {
     OPEN.lock().retain(|(id, _)| id != chat_id);
     Ok(())
 }
-pub async fn save_memory(chat_id: &str, text: &str) -> Res<Value> {
+/// until : dernier message compris dans ce texte. Absent : inchangé. Une mémoire vidée repart du début, comme sur le site.
+pub async fn save_memory(chat_id: &str, text: &str, until: Option<i64>) -> Res<Value> {
     let mut c = need(chat_id).await?;
-    act("Saving the chat memory", "PATCH", &format!("/chats/{}", encode(chat_id)), Some(json!({ "summary": text, "summary_chat_id": c.chat["summary_chat_id"] }))).await?;
+    let mark = if text.trim().is_empty() { Value::Null } else { until.map_or_else(|| c.chat["summary_chat_id"].clone(), |id| if id > 0 { json!(id) } else { Value::Null }) };
+    act("Saving the chat memory", "PATCH", &format!("/chats/{}", encode(chat_id)), Some(json!({ "summary": text, "summary_chat_id": mark }))).await?;
     c.chat["summary"] = json!(text);
+    c.chat["summary_chat_id"] = mark;
     Ok(done(c))
+}
+/// Le modèle du chat écrit la mémoire, par la même demande que le site. Rien ne change tant qu'il n'a pas fini.
+pub async fn summarize(chat_id: &str, options: &Options) -> Res<Value> {
+    let turn = Exclusive::start(chat_id, true)?;
+    let c = need(chat_id).await?;
+    let old = summed_until(&c.chat);
+    let whole = c.chat["summary"].text().trim().is_empty();
+    let made = generate(&c, if whole { "SUMMARY_FULL" } else { "SUMMARY_LAST" }, options, |text, thinking| push(chat_id, text, thinking, None), &turn.stop).await?;
+    if made.cut {
+        return Err(if turn.stop.is_set() { Stop::error() } else { chat_error("The summary was cut before its end, so your memory is unchanged. Try again.") });
+    }
+    // Janitor dit jusqu'où le texte va. Sans réponse claire, l'ancien repère reste : au pire, ces messages sont relus.
+    let until = made.covered.filter(|id| *id >= 1 && *id <= made.last && (whole || *id > old)).unwrap_or(old);
+    save_memory(chat_id, &made.text, Some(until)).await
 }
 
 // ───────────── Messages ─────────────
@@ -540,7 +558,7 @@ pub async fn delete_messages(chat_id: &str, ids: &[i64]) -> Res<Value> {
 
 // ───────────── Réponse du bot ─────────────
 pub fn stop(chat_id: &str) {
-    if let Some((id, stop)) = RUNNING.lock().as_ref() && id == chat_id {
+    if let Some((id, stop, _)) = RUNNING.lock().as_ref() && id == chat_id {
         stop.stop();
     }
 }
@@ -630,6 +648,11 @@ struct Reply {
     text: String,
     request_id: String,
     model: String,
+    /// Arrêtée ou coupée avant la fin.
+    cut: bool,
+    /// Dernier message envoyé, et dernier compris dans un résumé selon Janitor.
+    last: i64,
+    covered: Option<i64>,
 }
 #[derive(Clone, Default)]
 pub struct Options {
@@ -657,6 +680,8 @@ async fn generate(c: &Conversation, mode: &str, options: &Options, live: impl Fn
         return Err(refusal(head.status, &text));
     }
     let header = |name: &str| head.headers.get(name).cloned().unwrap_or_default();
+    let covered = header("x-summary-covered-through").trim().parse().ok();
+    let sent = body["chatMessages"].items().last().map_or(0, id_of);
     let (request_id, model, plain) = (header("x-generation-request-id"), header("x-model-version"), !proxy && header("version") == "1.0.1");
     let mut source = if proxy && header("x-proxy-mode") != "server" {
         let text = head.whole().await?;
@@ -689,6 +714,7 @@ async fn generate(c: &Conversation, mode: &str, options: &Options, live: impl Fn
     };
     let state = reader.state();
     // Arrêté ou coupé en route : ce qui est déjà écrit est gardé.
+    let stopped = cut.is_some();
     if let Some(error) = cut.filter(|_| state.text.is_empty()) {
         return Err(if stop.is_set() { Stop::error() } else { error });
     }
@@ -699,7 +725,7 @@ async fn generate(c: &Conversation, mode: &str, options: &Options, live: impl Fn
             None => "The model sent an empty reply. Try again, or pick another model.".into(),
         }));
     }
-    Ok(Reply { text: state.text.trim_end().to_owned(), request_id, model })
+    Ok(Reply { text: state.text.trim_end().to_owned(), request_id, model, cut: stopped, last: sent, covered })
 }
 
 /// Une seule réponse à la fois, comme sur le site.
@@ -708,20 +734,21 @@ struct Exclusive {
     stop: Stop,
 }
 fn push(chat_id: &str, text: &str, thinking: &str, detail: Option<Value>) {
-    let mut out = json!({ "chatId": chat_id, "text": text, "thinking": thinking, "running": is_running(chat_id) });
+    let summary = RUNNING.lock().as_ref().is_some_and(|(id, _, summary)| id == chat_id && *summary);
+    let mut out = json!({ "chatId": chat_id, "text": text, "thinking": thinking, "running": is_running(chat_id), "summary": summary });
     if let Some(d) = detail {
         out["detail"] = d;
     }
     emit("chat", out);
 }
 impl Exclusive {
-    fn start(chat_id: &str) -> Res<Self> {
+    fn start(chat_id: &str, summary: bool) -> Res<Self> {
         let mut running = RUNNING.lock();
-        if let Some((id, _)) = running.as_ref() {
-            return Err(chat_error(if id == chat_id { "A reply is already coming in." } else { "Another chat is still getting its reply. Wait for it, or stop it." }));
+        if let Some((id, _, writing)) = running.as_ref() {
+            return Err(chat_error(if id == chat_id && *writing { "The summary of this chat is still being written." } else if id == chat_id { "A reply is already coming in." } else { "Another chat is still getting its reply. Wait for it, or stop it." }));
         }
         let stop = Stop::default();
-        *running = Some((chat_id.to_owned(), stop.clone()));
+        *running = Some((chat_id.to_owned(), stop.clone(), summary));
         drop(running);
         push(chat_id, "", "", None);
         Ok(Self { chat_id: chat_id.to_owned(), stop })
@@ -734,7 +761,7 @@ impl Drop for Exclusive {
     }
 }
 pub async fn reply(chat_id: &str, mode: &str, options: &Options) -> Res<Value> {
-    let turn = Exclusive::start(chat_id)?;
+    let turn = Exclusive::start(chat_id, false)?;
     let c = need(chat_id).await?;
     answer(c, mode, options, &turn).await
 }
@@ -776,7 +803,7 @@ pub async fn send(chat_id: &str, message: &str, options: &Options) -> Res<Value>
     if text.is_empty() {
         return Err(chat_error("Write a message first."));
     }
-    let turn = Exclusive::start(chat_id)?;
+    let turn = Exclusive::start(chat_id, false)?;
     let mut c = need(chat_id).await?;
     if c.messages.is_empty() {
         if let Some(greeting) = c.greetings().first().cloned() {

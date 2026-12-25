@@ -12,10 +12,11 @@ import { useSmall } from '@/lib/screen'
 import { BotCard, BotCardSkeleton, CARD_GRID, type BotCardProps } from '@/components/BotCard'
 import { Button } from '@/components/ui/button'
 import { CreatorCard } from './Creators'
+import { CreatorsTab } from './CreatorsTab'
 
 type Show = Exclude<BrowseSort, 'relevance'>
 type Sort = 'rank' | 'chats' | 'tokens' | 'images'
-const SHOWS: [Show | 'creators', string][] = [['trending24', 'Trending, last 24h'], ['trending', 'Trending, this week'], ['popular', 'Popular'], ['latest', 'Newest'], ['creators', 'Creators']]
+const SHOWS: [Show, string][] = [['trending24', 'Trending, last 24h'], ['trending', 'Trending, this week'], ['popular', 'Popular'], ['latest', 'Newest']]
 const SORTS: [Sort, string][] = [['rank', 'Janitor’s order'], ['chats', 'Most messages'], ['tokens', 'Fewest tokens'], ['images', 'Most bio images']]
 
 /** Refait la copie de Trending gardée ici (hors ligne, recherche). L'écran, lui, montre la liste du site. */
@@ -145,8 +146,8 @@ function CreatorResults({ search }: { search: string }): ReactNode {
   )
 }
 
-export function Discover({ saved: onlySaved, tabs }: { saved: boolean; tabs: ReactNode }): ReactNode {
-  return onlySaved ? <Saved tabs={tabs} /> : <Explore tabs={tabs} />
+export function Discover({ tab, tabs }: { tab: 'explore' | 'creators' | 'saved'; tabs: ReactNode }): ReactNode {
+  return tab === 'saved' ? <Saved tabs={tabs} /> : tab === 'creators' ? <CreatorsTab tabs={tabs} /> : <Explore tabs={tabs} />
 }
 
 function SearchBox({ value, onChange, label, placeholder }: { value: string; onChange(next: string): void; label: string; placeholder: string }): ReactNode {
@@ -193,7 +194,7 @@ function Saved({ tabs }: { tabs: ReactNode }): ReactNode {
 }
 
 /** Ce que je regardais reste en place quand je reviens d'une fiche. */
-const last = { show: 'trending24' as Show | 'creators', query: '', sort: 'rank' as Sort }
+const last = { show: 'trending24' as Show, query: '', sort: 'rank' as Sort }
 function Explore({ tabs }: { tabs: ReactNode }): ReactNode {
   const trending = useTrending()
   const connected = useConnected()
@@ -212,11 +213,11 @@ function Explore({ tabs }: { tabs: ReactNode }): ReactNode {
   const notes = trending.data
   const kept = useMemo(() => (range ? (notes ?? []).filter((n) => n.range === range).map(fromNote) : []), [notes, range])
   const fetched = notes?.find((n) => n.range === (range ?? '24h'))?.fetchedAt
-  const people = show === 'creators' || query.trim().startsWith('@')
+  const people = query.trim().startsWith('@')
   const typing = query.trim() !== ''
   const search = !people && sent.replace(/^#/, '').length > 1 ? sent : ''
   const list = useBotList({
-    sort: search && !search.startsWith('#') && range ? 'relevance' : (search && range) || show === 'creators' ? 'popular' : show, ...(search.startsWith('#') ? { tag: search.slice(1) } : search ? { search } : {})
+    sort: search && !search.startsWith('#') && range ? 'relevance' : search && range ? 'popular' : show, ...(search.startsWith('#') ? { tag: search.slice(1) } : search ? { search } : {})
   }, !people && (search !== '' || !typing))
   const settled = typing && query.trim() === sent && search !== ''
   // La copie gardée ici ne sert qu'en attendant la liste du site, ou hors ligne.
