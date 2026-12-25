@@ -1,0 +1,42 @@
+# Dépendances et fabrications
+node_modules/
+out/
+release/
+dist/
+dist-ui/
+src-tauri/target/
+src-tauri/gen/schemas/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/.kotlin/
+
+# Journaux
+*.log
+
+# Clés et secrets : jamais dans Git
+.env*
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+*.pfx
+keystore.properties
+local.properties
+
+# Données de l'app, si une copie traîne ici
+*.db
+*.db-*
+*.sqlite*
+
+# Éditeurs, assistants et système
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Mes images de travail, gardées sur ce PC seulement
+/Image.png
+/image editor asset/

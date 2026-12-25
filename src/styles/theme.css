@@ -1,0 +1,87 @@
+/*
+ * « Tokyo dusk » : une photo fixe, déjà floutée, vue à travers trois niveaux de verre.
+ * Pas de flou calculé à l'écran (backdrop-filter) : WebKitGTK le rend mal.
+ * Un seul accent, corail. Le vert ne sert qu'à « Synced », le rouge qu'aux suppressions.
+ */
+:root {
+  --radius: 1.125rem;
+  --ink: #0b0c16;
+  --panel: #12141f;
+  --glass-1: rgba(11, 12, 22, 0.55);
+  --glass-2: rgba(18, 20, 31, 0.72);
+  --glass-3: rgba(14, 15, 26, 0.97);
+  --glass-read: rgba(18, 20, 31, 0.86);
+  --edge: rgba(255, 255, 255, 0.13);
+  --edge-strong: rgba(255, 255, 255, 0.3);
+  --hover: rgba(255, 255, 255, 0.08);
+
+  --well: rgba(11, 12, 22, 0.6);
+  --background: transparent;
+  --card: var(--glass-2);
+  --popover: var(--glass-3);
+  --foreground: #f5f2f7;
+  --popover-foreground: #f5f2f7;
+  --heading: #ffffff;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #b8b5c6;
+  --faint: #8d8a9c;
+  --primary: #f2645a;
+  --primary-hover: #ff7a6e;
+  --primary-foreground: #ffffff;
+  --link: #ff8a7a;
+  --secondary: var(--glass-2);
+  --secondary-foreground: #f5f2f7;
+  --accent: var(--hover);
+  --accent-foreground: #ffffff;
+  --destructive: #e5484d;
+  --border: var(--edge);
+  --input: var(--edge);
+  --ring: #ff8a7a;
+  --ok: #5fd08a;
+  --bad: #ff8a7a;
+  --series-1: #f2645a;
+  --series-2: #f5f2f7;
+  --series-3: #8d8a9c;
+  /* Léger reflet en haut des panneaux. */
+  --shine: rgba(255, 255, 255, 0.1);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+  --font-jp: "Noto Sans SC", "Noto Sans CJK SC", "Noto Sans CJK JP", "Inter Variable", sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 24px;
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-hover: var(--hover);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-heading: var(--heading);
+  --color-faint: var(--faint);
+  --color-link: var(--link);
+  --color-primary-hover: var(--primary-hover);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+}

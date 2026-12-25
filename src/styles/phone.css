@@ -1,0 +1,202 @@
+/* ───── Téléphone, sous 700 px : ni cadre, ni barre de défilement, 16 px de marge. ───── */
+@media (max-width: 699px) {
+  .screen:not([data-chat='open']) {
+    inset: 0 0 84px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .chat-veil:not([data-chat='open']) {
+    background: rgba(11, 12, 22, 0.78);
+  }
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  [data-slot='dialog-overlay'] {
+    background: rgba(6, 7, 13, 0.6);
+  }
+  [data-slot='dialog-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='popover-content'],
+  .glass-3 {
+    background: var(--panel);
+  }
+  .segments {
+    height: 40px;
+  }
+  .segments button {
+    min-height: 0;
+  }
+  .app-select {
+    height: 40px;
+  }
+}
+.phone-page {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.phone-tabs {
+  display: flex;
+  height: 44px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.phone-tabs button {
+  position: relative;
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 11px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.phone-tabs [aria-selected='true'] {
+  font-weight: 650;
+  color: #fff;
+}
+.phone-tabs [aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: auto 11px 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+.phone-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 16px;
+}
+
+/* Texte des conversations : couleurs, police et taille choisies dans Settings > Chat, comme sur Janitor. */
+.chat-text {
+  color: var(--chat-text, inherit);
+  font-family: var(--chat-font, inherit);
+  font-size: var(--chat-size, 16px);
+  strong { color: var(--chat-bold, var(--heading)); }
+  em { color: var(--chat-italic, var(--muted-foreground)); }
+  code { color: var(--chat-code, inherit); }
+  span { color: var(--chat-dialogue, var(--heading)); }
+}
+.chat-edit textarea,
+.chat-edit > div {
+  color: var(--chat-edit, inherit);
+  font-family: var(--chat-font, inherit);
+  font-size: var(--chat-size, inherit);
+  line-height: 1.5;
+}
+/* Pastille de couleur : ronde, sans le cadre du navigateur. */
+.chat-edit-colorful {
+  textarea {
+    color: transparent;
+    caret-color: var(--chat-edit, #fff);
+    background: transparent;
+  }
+  .chat-bold { color: var(--chat-bold); }
+  .chat-italic { color: var(--chat-italic); }
+  .chat-code { color: var(--chat-code); }
+  .chat-dialogue { color: var(--chat-dialogue); }
+}
+
+/* Téléphone : 40 px pour l'œil, 48 px pour le doigt (la zone déborde de 4 px, voir « base »). */
+.phone {
+  /* Interrupteurs et cases gardent leur taille : c'est la zone qui réagit qui s'agrandit. */
+  :is([role='switch'], [role='checkbox'], [role='radio']) {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 48px;
+      height: 48px;
+      transform: translate(-50%, -50%);
+    }
+  }
+  input:not([type='checkbox'], [type='radio'], [type='range']) {
+    min-height: 44px;
+  }
+  /* La barre reste fine, le doigt a 48 px. */
+  input[type='range'] {
+    height: 48px;
+    padding: 20px 0;
+    background-clip: content-box !important;
+  }
+  /* Le « ⋯ » d'une carte garde son petit rond : le reste des 48 px est transparent. */
+  .bot-more {
+    top: 50px;
+    right: 0;
+    opacity: 1;
+  }
+  .bot-more button {
+    padding: 8px;
+    border-color: transparent;
+    background-clip: content-box;
+    box-shadow: none;
+  }
+  /* 48 px pour le doigt, sans changer la hauteur de la ligne. */
+  .bot-creator a::after {
+    content: '';
+    position: absolute;
+    inset: -14px 0 -17px;
+    min-width: 48px;
+  }
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  :is(input, textarea, p, article, blockquote, [contenteditable]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* Clavier ouvert : la place va à ce que j'écris, le menu revient avec le reste. */
+@media (max-height: 580px) and (max-width: 520px) {
+  .phone nav[aria-label='Main menu'] {
+    display: none;
+  }
+  .phone main:not([data-chat='open'], [data-full]) {
+    bottom: 8px;
+  }
+}
+
+/* Le contour corail suit le clavier, jamais la souris (classe posée par main.tsx). */
+html:not(.keys) :is(button, a, summary, [role]):focus-visible {
+  outline-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-card:hover {
+    transform: none !important;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}
+
+/* Une fenêtre ouverte coupe les clics du reste de la page, sauf ceux des messages : ils passent devant elle, mais derrière un menu. */
+[data-sonner-toaster] {
+  z-index: 55 !important;
+}
+[data-sonner-toast] {
+  pointer-events: auto;
+  background: #12141f !important;
+}
+[data-slot='dropdown-menu-content'] {
+  z-index: 60;
+}

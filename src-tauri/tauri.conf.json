@@ -1,0 +1,101 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Evanitor",
+  "version": "0.20.0",
+  "identifier": "app.janitorcreator.studio",
+  "build": {
+    "frontendDist": "../dist-ui",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run ui:dev",
+    "beforeBuildCommand": "npm run ui:build"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' jcs: http://jcs.localhost https://static.klipy.com https://static1.klipy.com https://static2.klipy.com https://static.klipy.co https://klipy.media https: data: blob:; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' jcs: http://jcs.localhost https://w.soundcloud.com; connect-src 'self' jcs: http://jcs.localhost ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'",
+      "capabilities": [
+        "main"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "appimage"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "category": "Utility",
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/lib/gstreamer-1.0/libgstautodetect.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstautodetect.so",
+          "/usr/lib/gstreamer-1.0/libgstisomp4.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstisomp4.so",
+          "/usr/lib/gstreamer-1.0/libgstaudioparsers.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudioparsers.so",
+          "/usr/lib/gstreamer-1.0/libgstinterleave.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstinterleave.so",
+          "/usr/lib/gstreamer-1.0/libgstaudiofx.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudiofx.so",
+          "/usr/lib/gstreamer-1.0/libgstpulseaudio.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstpulseaudio.so",
+          "/usr/lib/gstreamer-1.0/libgstmpg123.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstmpg123.so",
+          "/usr/lib/gstreamer-1.0/libgstwavparse.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstwavparse.so",
+          "/usr/lib/gstreamer-1.0/libgstid3demux.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstid3demux.so",
+          "/usr/lib/gstreamer-1.0/libgstcoreelements.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstcoreelements.so",
+          "/usr/lib/gstreamer-1.0/libgstapp.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstapp.so",
+          "/usr/lib/gstreamer-1.0/libgstplayback.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstplayback.so",
+          "/usr/lib/gstreamer-1.0/libgstaudioconvert.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudioconvert.so",
+          "/usr/lib/gstreamer-1.0/libgstaudioresample.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudioresample.so",
+          "/usr/lib/gstreamer-1.0/libgstvolume.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvolume.so",
+          "/usr/lib/gstreamer-1.0/libgsttypefindfunctions.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgsttypefindfunctions.so",
+          "/usr/lib/gstreamer-1.0/libgstfdkaac.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstfdkaac.so",
+          "/usr/lib/gstreamer-1.0/libgstvideoconvert.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoconvert.so",
+          "/usr/lib/gstreamer-1.0/libgstvideoscale.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoscale.so",
+          "/usr/lib/gstreamer-1.0/libgstvideoparsersbad.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoparsersbad.so",
+          "/usr/lib/gstreamer-1.0/libgstopenh264.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstopenh264.so",
+          "/usr/lib/gstreamer-1.0/libgstmatroska.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstmatroska.so",
+          "/usr/lib/gstreamer-1.0/libgstvpx.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvpx.so"
+        }
+      },
+      "deb": {
+        "provides": [
+          "janitor-creator-studio"
+        ],
+        "conflicts": [
+          "janitor-creator-studio"
+        ],
+        "replaces": [
+          "janitor-creator-studio"
+        ],
+        "recommends": [
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-plugins-bad"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "evanitor",
+          "discord-1585698844325323046"
+        ]
+      },
+      "mobile": [
+        {
+          "scheme": [
+            "evanitor"
+          ],
+          "appLink": false
+        }
+      ]
+    },
+    "updater": {
+      "endpoints": [
+        "https://github.com/AnonReifr/Evanitor/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IEphbml0b3IgQ3JlYXRvciBTdHVkaW8KUldTZ1NLRDBIOUU4cnFCSW9QUWYwVHl1eHI2Qy8vdDFRM0tBem5wR0x4VWpFZ3ZXYzFheGJwTkEK",
+      "requireSignedVersion": true
+    }
+  }
+}

@@ -1,0 +1,79 @@
+[package]
+name = "janitor-creator-studio"
+version = "0.20.0"
+description = "Atelier pour concevoir, écrire, publier et suivre ses bots Janitor AI, et discuter avec eux"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "jcs_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["sync", "time", "rt", "macros", "fs", "net", "io-util"] }
+base64 = "0.22"
+webp = { version = "0.3", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+parking_lot = "0.12"
+fancy-regex = "0.22"
+tiktoken-rs = "0.12"
+uuid = { version = "1", features = ["v4"] }
+jiff = "1"
+sha2 = "0.11"
+futures-util = "0.3"
+unicode-normalization = "0.1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2", "charset", "stream", "system-proxy"] }
+# Vérifie que la mise à jour trouvée en ligne est signée par ma clé.
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# La progression et les aperçus de ComfyUI, sur mon réseau seulement : pas de TLS.
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
+# Ouvre l'app depuis un lien d'invitation.
+tauri-plugin-deep-link = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+tauri-plugin-clipboard-manager = "2"
+# Bot partagé : relie deux apps, chiffré de bout en bout, sans serveur à moi.
+iroh-relay = { version = "1.7.0", optional = true, default-features = false, features = ["server", "tls-ring"] }
+iroh = { version = "1.7.0", default-features = false, features = ["tls-ring"] }
+
+[features]
+# Essais automatisés seulement : ouvre un port local qui pilote l'app. Jamais dans la version livrée.
+e2e = ["tauri/custom-protocol", "dep:iroh-relay"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3.1", features = ["v2_40"] }
+javascriptcore-rs = "2.1"
+gtk = "0.19"
+soup3 = "0.9"
+keyring-core = "1"
+zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-async-io-crypto-rust"] }
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+webpki-root-certs = "1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+# Trouve visages, yeux et mains sur une image, sans rien installer d'autre.
+tract-onnx = "0.23.12"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Taille d'abord : c'est ce qui part dans l'AppImage et l'APK.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

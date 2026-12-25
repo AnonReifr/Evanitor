@@ -1,0 +1,216 @@
+/* Panneau (components/Sheet.tsx) : du bas sur téléphone, sous son bouton sur ordinateur. */
+.sheet[data-slot='dialog-content'] {
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: none;
+  max-height: 70%;
+  overflow: hidden;
+  padding: 0;
+  border-width: 1px 0 0;
+  border-color: var(--edge);
+  border-radius: 22px 22px 0 0;
+  background: var(--panel);
+  translate: none;
+  --tw-enter-scale: 1;
+  --tw-exit-scale: 1;
+  --tw-enter-translate-y: 40px;
+  --tw-exit-translate-y: 40px;
+}
+.sheet-handle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+}
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px calc(10px + env(safe-area-inset-bottom));
+}
+.sheet-body > * {
+  flex-shrink: 0;
+}
+/* Une liste de choix défile seule : sa recherche reste en haut. */
+.sheet.is-list .sheet-body {
+  overflow: hidden;
+}
+.sheet.is-list .sheet-body > * {
+  flex-shrink: 1;
+}
+.sheet.studio-sheet[data-slot='dialog-content'] {
+  max-height: 86%;
+}
+@media (min-width: 900px) {
+  .sheet[data-slot='dialog-content'] {
+    inset: 60px 16px auto auto;
+    width: 360px;
+    max-height: 80%;
+    border-width: 1px;
+    border-color: var(--edge-strong);
+    border-radius: 18px;
+    background: var(--glass-3);
+    padding-top: 6px;
+    --tw-enter-translate-y: -8px;
+    --tw-exit-translate-y: -8px;
+  }
+  .sheet-handle {
+    display: none;
+  }
+  .sheet-body {
+    padding: 0 6px 6px;
+  }
+}
+
+/* ───── Menus de choix (components/AppSelect.tsx). ───── */
+.app-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--glass-2);
+  box-shadow: inset 0 1px 0 var(--shine);
+  font-size: 14px;
+  color: #fff;
+}
+.app-select:hover,
+.app-select[aria-expanded='true'] {
+  border-color: var(--edge-strong);
+}
+.app-select:disabled {
+  opacity: 0.5;
+}
+.app-menu {
+  display: flex;
+  flex-direction: column;
+  width: max(var(--radix-popover-trigger-width), 132px);
+  max-height: min(320px, var(--radix-popover-content-available-height));
+  overflow: hidden;
+  padding: 5px;
+  border-color: var(--edge);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.app-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+}
+.app-list [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #f5f2f7;
+  cursor: pointer;
+}
+.app-list [data-at] {
+  background: var(--hover);
+}
+.app-list [aria-selected='true'] {
+  background: rgba(242, 100, 90, 0.14);
+  color: #ff8a7a;
+}
+.app-list [aria-selected='true'][data-at] {
+  background: rgba(242, 100, 90, 0.22);
+}
+.app-find {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-bottom: 5px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--well);
+  color: var(--faint);
+}
+.app-find:focus-within {
+  border-color: var(--edge-strong);
+}
+.app-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0 !important;
+  outline: 0;
+  background: none;
+  font-size: 14px;
+  color: #f5f2f7;
+}
+.sheet.is-list .app-list {
+  scrollbar-width: none;
+}
+.sheet.is-list .app-list::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 899px) {
+  .sheet .app-list [role='option'] {
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .sheet .app-list [data-at]:not([aria-selected='true']) {
+    background: none;
+  }
+  html.keys .sheet .app-list [data-at] {
+    background: var(--hover);
+  }
+  .sheet .app-find {
+    height: 44px;
+    margin: 0 4px 8px;
+    border-radius: 14px;
+  }
+  .app-find input {
+    font-size: 16px;
+  }
+}
+.segments {
+  display: inline-flex;
+  max-width: 100%;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--glass-2);
+}
+.segments button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+.segments button:hover {
+  color: #fff;
+}
+.segments [aria-checked='true'] {
+  background: rgba(242, 100, 90, 0.14);
+  font-weight: 600;
+  color: #ff8a7a;
+}
+.segments button:disabled {
+  opacity: 0.5;
+}

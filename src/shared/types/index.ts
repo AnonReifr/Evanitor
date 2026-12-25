@@ -1,0 +1,13 @@
+/** Le modèle de données, commun à l'interface et aux essais. Son double en Rust est en JSON. */
+export * from './bot'
+export * from './team'
+export * from './images'
+export * from './studio'
+export * from './craft'
+export * from './stats'
+export * from './janitor'
+export * from './writes'
+export * from './settings'
+export * from './chat'
+export * from './browse'
+export * from './update'

@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "./fonts.css";
+/* L'ordre compte : à force égale, la règle du dernier fichier gagne. */
+@import "./theme.css";
+@import "./base.css";
+@import "./surfaces.css";
+@import "./cards.css";
+@import "./chats.css";
+@import "./menus.css";
+@import "./phone.css";
+@import "./settings.css";
+@import "./lorebooks.css";
+@import "./photocraft.css";
+
+@custom-variant dark (&:is(.dark *));
+/* Téléphone : la même largeur que lib/screen.ts. */
+@custom-variant small (@media (max-width: 699px));

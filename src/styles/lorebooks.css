@@ -1,0 +1,328 @@
+/* ───── Lorebooks (features/lorebooks) : entrées, entrée ouverte, test. ───── */
+.lore-zones {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.lore-open {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--edge);
+}
+.lore-test {
+  min-height: 0;
+  border-left: 1px solid var(--edge);
+}
+@media (min-width: 1200px) {
+  .lore-zones[data-test] {
+    grid-template-columns: 300px minmax(0, 1fr) 360px;
+  }
+  .lore-scrim {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .lore-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(11, 12, 22, 0.35);
+  }
+  .lore-test {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 6;
+    width: 360px;
+    background: var(--glass-3);
+  }
+}
+@media (max-width: 899px) {
+  .lore-zones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lore-open {
+    border-left: 0;
+  }
+  .lore-test {
+    inset: auto 0 0;
+    width: auto;
+    height: 76%;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+}
+@media (max-width: 899px) and (max-height: 580px) {
+  .lore-test {
+    height: 100%;
+    border-radius: 0;
+  }
+}
+.lore-title {
+  min-width: 0;
+  max-width: 420px;
+  height: 36px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: none;
+  outline: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+.lore-title:is(:hover, :focus) {
+  background: var(--hover);
+}
+.lore-title::placeholder {
+  color: var(--faint);
+}
+.lore-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.lore-status:hover,
+.lore-status[data-state='open'] {
+  background: var(--hover);
+  color: #fff;
+}
+.lore-status[data-dirty] {
+  color: var(--link);
+}
+@media (max-width: 899px) {
+  .lore-named {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .lore-named :is(.lore-title, .lore-status) {
+    min-height: 0;
+  }
+  .lore-title {
+    width: 100%;
+    max-width: none;
+    height: 28px;
+    padding: 0 6px;
+  }
+  .lore-named :is(.lore-status, [role='status']) {
+    max-width: 100%;
+    height: 20px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .lore-named .lore-status [role='status'] {
+    padding: 0;
+  }
+}
+
+.lore-row {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: transform 150ms ease;
+}
+@media (hover: hover) {
+  .lore-row:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+.lore-row.is-open {
+  background: rgba(255, 255, 255, 0.1);
+}
+.lore-row.is-off > button:first-of-type {
+  opacity: 0.45;
+}
+.lore-row.is-held {
+  z-index: 2;
+  border-color: var(--edge-strong);
+  background: #1b1e2c;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  transition: none;
+}
+/* Réveillée par la phrase du test. En pointillés : cela dépend du hasard ou d'un script. */
+.lore-row[data-lit] {
+  border-color: var(--primary);
+  background: rgba(242, 100, 90, 0.16);
+}
+.lore-row[data-lit='maybe'] {
+  border-style: dashed;
+  background: rgba(242, 100, 90, 0.07);
+}
+
+.lore-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 30px;
+  padding-left: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13.5px;
+  color: #fff;
+}
+.lore-chip.is-wrong {
+  border-color: var(--primary);
+  color: var(--link);
+}
+.lore-chip button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--faint);
+}
+.lore-chip button:hover {
+  color: #fff;
+}
+.lore-chip svg {
+  width: 14px;
+  height: 14px;
+}
+.phone .lore-chip button {
+  margin: -9px -2px;
+}
+
+/* Une copie invisible du texte, dans la même case, donne sa hauteur à la zone de saisie. */
+.lore-grow {
+  display: grid;
+  border: 1px solid var(--input);
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.lore-grow:focus-within {
+  border-color: var(--edge-strong);
+}
+.lore-grow::after {
+  content: attr(data-text);
+  visibility: hidden;
+}
+.lore-grow::after,
+.lore-grow > textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  overflow: hidden;
+  resize: none;
+  outline: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #f5f2f7;
+}
+
+.lore-swatch {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #12141f;
+  border-radius: 50%;
+  background-clip: padding-box;
+}
+.lore-swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 2px #fff;
+}
+.phone .lore-swatch {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.lore-json {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--edge);
+  background: var(--well);
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+.lore-json pre {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 48px;
+  padding: 12px 10px;
+  overflow: hidden;
+  font: inherit;
+  text-align: right;
+  color: var(--faint);
+}
+.lore-json pre i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 20px;
+  margin-top: 12px;
+  border-right: 3px solid var(--primary);
+  background: rgba(242, 100, 90, 0.25);
+}
+.lore-json textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px 40vh 4px;
+  resize: none;
+  outline: 0;
+  background: none;
+  font: inherit;
+  white-space: pre;
+  color: #f5f2f7;
+}
+.lore-json pre {
+  padding-bottom: 40vh;
+}
+
+/* Panneau à droite (features/lorebooks/Panels.tsx), plein écran sur téléphone. */
+.side[data-slot='dialog-content'] {
+  inset: 16px 16px 16px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 440px;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  translate: none;
+  --tw-enter-scale: 1;
+  --tw-exit-scale: 1;
+  --tw-enter-translate-x: 40px;
+  --tw-exit-translate-x: 40px;
+}
+.side.is-wide[data-slot='dialog-content'] {
+  width: min(760px, calc(100% - 156px));
+}
+@media (max-width: 899px) {
+  .side[data-slot='dialog-content'],
+  .side.is-wide[data-slot='dialog-content'] {
+    inset: 0;
+    width: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 0;
+    border-radius: 0;
+  }
+}

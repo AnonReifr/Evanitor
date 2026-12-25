@@ -1,0 +1,175 @@
+/* ───────────── PhotoCraft ───────────── */
+.craft-room {
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(6, 7, 12, 0.55);
+  border: 1px solid var(--edge);
+}
+/* Le damier : ici, l'image est transparente. */
+.craft-clear {
+  background: repeating-conic-gradient(#ffffff14 0 25%, #ffffff05 0 50%) 0 0 / 20px 20px;
+}
+.craft-grip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  pointer-events: auto;
+  touch-action: none;
+}
+/* Un curseur centré sur zéro : WebKit peindrait sinon sa propre piste par-dessus la nôtre. */
+.tune {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+}
+.tune::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+/* La poignée d'avant/après reste au milieu de ce qu'on voit, même de près. */
+.craft-split {
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+}
+.craft-split b {
+  position: sticky;
+  top: calc(50% - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+.peer:focus-visible + .craft-split b {
+  outline: 3px solid var(--primary);
+}
+.craft-grip i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--primary);
+}
+.craft-grip i.side {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.craft-grip b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #fff;
+}
+/* Téléphone : une rangée d'outils, ou le panneau de l'un d'eux à sa place. */
+.craft-tools {
+  display: flex;
+  flex-shrink: 0;
+  height: 60px;
+  border-top: 1px solid var(--edge);
+  background: var(--panel);
+}
+.craft-tools button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.craft-tools svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
+}
+.craft-drawer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 32%;
+  border-top: 1px solid var(--edge);
+  border-radius: 22px 22px 0 0;
+  background: var(--panel);
+}
+.craft-mini {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 4px 9px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--glass-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+}
+.craft-mini > span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+}
+.craft-mini svg {
+  height: 52px;
+}
+.craft-mini i {
+  display: block;
+  border: 1px dashed var(--edge-strong);
+  border-radius: 4px;
+}
+@media (max-width: 699px) {
+  .craft-room {
+    border: 0;
+    border-radius: 0;
+  }
+  .screen[data-full] {
+    inset: 0;
+  }
+}
+@media (max-width: 899px) {
+  .craft {
+    padding: 10px;
+    gap: 8px;
+  }
+  .craft-body {
+    flex-direction: column;
+  }
+  .craft-panel {
+    width: auto;
+    height: 42%;
+  }
+  .craft-grip {
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+  }
+  /* Sous le doigt, mais à côté du calque. */
+  .craft-grip[data-handle='se'] {
+    margin: -8px 0 0 -8px;
+    place-items: start;
+    padding: 2px;
+  }
+}

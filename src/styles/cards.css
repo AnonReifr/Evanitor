@@ -1,0 +1,266 @@
+@layer components {
+  /* ───── Carte de bot (BotCard.tsx). Les couleurs --bar, --bar-text et --card-accent viennent de cardThemes.ts. ───── */
+  .bot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .bot-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 50px auto auto 36px;
+    overflow: hidden;
+    background: #12141f;
+    border: 1px solid var(--card-accent, rgba(255, 255, 255, 0.13));
+    border-radius: 14px;
+    transition: transform 200ms ease;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 430px;
+  }
+  /* Un court délai : traverser l'écran à toute vitesse n'anime pas chaque carte croisée. */
+  .bot-card:has(.bot-open):hover {
+    transform: translateY(-3px);
+    transition-delay: 100ms;
+    border-color: color-mix(in srgb, var(--card-accent, rgba(255, 255, 255, 0.3)) 70%, #fff 30%);
+  }
+  .bot-card:not([data-theme]):has(.bot-open):hover {
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+  .bot-open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 13px;
+    outline-offset: -2px !important;
+  }
+  .bot-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--card-accent, rgba(255, 255, 255, 0.13));
+    background: var(--bar, transparent);
+  }
+  .bot-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: normal;
+    text-wrap: wrap;
+    color: var(--bar-text, #fff);
+  }
+  .bot-pic {
+    position: relative;
+  }
+  .bot-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .bot-blank {
+    display: grid;
+    place-items: center;
+    background: var(--well);
+    font-size: 60px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.2);
+  }
+  .bot-text {
+    padding: 9px 10px 2px;
+  }
+  .bot-creator {
+    height: 17px;
+    font-size: 11.5px;
+    color: var(--card-accent, #ff8a7a);
+  }
+  .bot-creator > * {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .bot-creator span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .bot-creator a {
+    position: relative;
+    z-index: 2;
+    color: inherit;
+    cursor: pointer;
+  }
+  .bot-creator a:hover {
+    text-decoration: underline;
+  }
+  .bot-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    height: 50px;
+    font-size: 11.5px;
+    line-height: 16.6px;
+    color: #d9d5e0;
+  }
+  .bot-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .bot-tokens {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10.5px;
+    color: #8d8a9c;
+  }
+  .bot-chats {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .bot-chats svg {
+    width: 12px;
+    height: 12px;
+    color: var(--card-accent, #f2645a);
+  }
+  .bot-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    border: 1px solid var(--edge-strong);
+    border-radius: 999px;
+    background: rgba(11, 12, 22, 0.8);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #fff;
+  }
+  .bot-badge.is-public {
+    border-color: #fff;
+    background: #fff;
+    color: var(--ink);
+  }
+  /* Le « ⋯ » : un rond de verre sur l'image, montré au survol ou au clavier. */
+  .bot-more {
+    position: absolute;
+    top: 58px;
+    right: 8px;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  .bot-more button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(14, 15, 26, 0.78);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .bot-card:hover .bot-more,
+  .bot-card:focus-within .bot-more,
+  .bot-more:has([data-state="open"]) {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .bot-more {
+      opacity: 1;
+    }
+  }
+  /* Décors : au bord bas de l'image ou sous le titre, jamais dans le chemin d'un clic. */
+  .bot-decor,
+  .bot-music,
+  .bot-lights {
+    position: absolute;
+    pointer-events: none;
+  }
+  .bot-decor {
+    right: 6px;
+    bottom: 5px;
+    display: block;
+    font-size: 16px;
+    line-height: 20px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  }
+  .bot-year {
+    padding: 0 6px;
+    border: 1px solid #1fd655;
+    border-radius: 5px;
+    background: #020a04;
+    filter: none;
+    font: 700 10px/16px ui-monospace, monospace;
+    color: #39ff6a;
+  }
+  .bot-music {
+    left: 6px;
+    bottom: 6px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: rgba(11, 12, 22, 0.82);
+    font-size: 12px;
+    line-height: 1;
+    color: #fff;
+  }
+  .bot-lights {
+    right: 0;
+    bottom: -6px;
+    left: 0;
+    height: 12px;
+    background: url("../assets/lights.svg") top / cover no-repeat;
+  }
+  .bot-lights.is-blink {
+    background-image: url("../assets/lights-blink.svg");
+  }
+  @media (max-width: 900px) {
+    .bot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+  @media (max-width: 480px) {
+    .bot-foot {
+      gap: 4px;
+      padding: 0 6px 0 9px;
+    }
+    .bot-tokens {
+      font-size: 10px;
+      letter-spacing: -0.02em;
+    }
+    .bot-chats {
+      gap: 4px;
+      padding: 3px 6px;
+      font-size: 10.5px;
+      letter-spacing: -0.01em;
+    }
+  }
+}

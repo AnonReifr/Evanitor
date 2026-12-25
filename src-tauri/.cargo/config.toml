@@ -1,0 +1,3 @@
+# Windows, fabriqué depuis Linux : sans cela, l'éditeur de liens exporte tout, et une DLL s'arrête à 65 535 noms.
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-Clink-arg=-Wl,--exclude-all-symbols"]

@@ -1,0 +1,81 @@
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  /* La fenêtre elle-même ne défile jamais, même quand un champ prend le focus : seuls les panneaux défilent. */
+  body {
+    overflow: hidden;
+  }
+  #root {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+  }
+  body {
+    @apply font-sans text-[15px] text-foreground;
+    background: var(--ink);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold text-heading;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* Sans cela, un champ ou une rangée d'images élargit toute la grille. */
+  .grid > * {
+    min-width: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Sans cela, WebKitGTK dessine ces champs avec le thème du bureau. */
+  input[type="search"] {
+    appearance: none;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+  ::selection {
+    background: #f2645a55;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-corner,
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #3a3d52;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  a {
+    color: var(--link);
+  }
+  .phone :where(button, [role='button'], [role^='menuitem'], [role='tab'], a[data-slot='button']):where(:not([role='switch'], [role='checkbox'], [role='radio'], [data-bare])) {
+    position: relative;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .phone :where(button, [role='button'], a[data-slot='button']):where(:not([role='switch'], [role='checkbox'], [role='radio'], [data-bare]))::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+}

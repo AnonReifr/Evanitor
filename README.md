@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="./assets/banner.webp" alt="Evanitor on a computer and on a phone" width="100%" />
+<img src="./resources/page/banner.webp" alt="Evanitor on a computer and on a phone" width="100%" />
 
 # Evanitor
 
 **One app to write, test, publish and follow your Janitor AI characters.**<br />
-Windows, Android and Linux. Free, no ads, no tracking.
+Windows, Android and Linux. Free and open source, no ads, no tracking.
 
 <p>
   <a href="https://github.com/AnonReifr/Evanitor/releases/latest"><img src="https://img.shields.io/github/v/release/AnonReifr/Evanitor?label=Latest&style=for-the-badge&color=f2645a&labelColor=12141f" alt="Latest version" /></a>
@@ -14,7 +14,7 @@ Windows, Android and Linux. Free, no ads, no tracking.
   <a href="#download"><img src="https://img.shields.io/badge/Linux-Download-f5f2f7?style=for-the-badge&labelColor=12141f&logo=linux&logoColor=white" alt="Download for Linux" /></a>
 </p>
 
-**[Download](#download)** · **[What it does](#what-it-does)** · **[Get started](#get-started)** · **[Your data](#your-data)** · **[Problems?](#problems)**
+**[Download](#download)** · **[What it does](#what-it-does)** · **[Get started](#get-started)** · **[Your data](#your-data)** · **[Problems?](#problems)** · **[Source code](#source-code)**
 
 *Called Janitor Creator Studio until version 0.16.*
 
@@ -39,37 +39,37 @@ Making a character usually means a tab for the form, a tab for the lorebook, an 
 
 Title, bio, personality, scenario, first messages and tags, with a live preview of the card and the token count. Everything saves as you type, and old versions can be brought back. **Publish** sends what changed to Janitor.
 
-<img src="./assets/editor.webp" alt="The character page, with a preview of its card" width="100%" />
+<img src="./resources/page/editor.webp" alt="The character page, with a preview of its card" width="100%" />
 
 ### Chat like on Janitor, without the clutter
 
 Your real conversations, in a clean reading view: replies appear word by word, and you can edit, regenerate, continue, or switch persona and model. They are the same chats as on the site.
 
-<img src="./assets/chat.webp" alt="A conversation" width="100%" />
+<img src="./resources/page/chat.webp" alt="A conversation" width="100%" />
 
 ### See which lorebook entries wake up
 
 Type a sentence: the entries it activates light up at once, with the reason and the tokens they add. **Why not** explains the others. Import from Janitor, SillyTavern, Chub, or a plain text file.
 
-<img src="./assets/lorebook.webp" alt="A lorebook and its test" width="100%" />
+<img src="./resources/page/lorebook.webp" alt="A lorebook and its test" width="100%" />
 
 ### Make the images too
 
 **Create** drives your own ComfyUI without its nodes, or PixAI and Tensor.Art with your account there. **PhotoCraft** is a layer editor made for character art: posters, neon text, filters, your own fonts. Background removal, redraw and upscale run on your computer, through ComfyUI.
 
-<img src="./assets/photocraft.webp" alt="A poster in PhotoCraft" width="100%" />
+<img src="./resources/page/photocraft.webp" alt="A poster in PhotoCraft" width="100%" />
 
 ### Know what works
 
 Chats, messages, page views, chat rate and session length for each character, over time, side by side.
 
-<img src="./assets/stats.webp" alt="Statistics of three characters" width="100%" />
+<img src="./resources/page/stats.webp" alt="Statistics of three characters" width="100%" />
 
 ### And on your phone
 
 The same app, laid out for a small screen. Only background removal, redraw and upscale need a computer.
 
-<img src="./assets/phone.webp" alt="Discover, a chat, My Characters and PhotoCraft on a phone" width="100%" />
+<img src="./resources/page/phone.webp" alt="Discover, a chat, My Characters and PhotoCraft on a phone" width="100%" />
 
 **Also inside**
 
@@ -100,8 +100,6 @@ The same app, laid out for a small screen. Only background removal, redraw and u
 - **You press the final button.** To create or update a character, Janitor’s own page opens filled in, and the last click is yours.
 
 On Windows, the data is in `%APPDATA%\app.janitorcreator.studio`, not next to the .exe. On Android, uninstalling the app erases it: make a backup first.
-
-The source code isn’t published. This page only holds the finished app.
 
 ## Updates
 
@@ -138,6 +136,25 @@ Turn off **Auto Blocker** in Settings → Security and privacy while you install
 
 Turn on **Compatibility mode** in Settings → General, then reopen the app.
 </details>
+
+## Source code
+
+The engine is written in Rust with [Tauri 2](https://tauri.app), the interface in TypeScript with React. You need Rust, Node.js 22 or newer, and Tauri’s [system packages](https://tauri.app/start/prerequisites/).
+
+```bash
+git clone https://github.com/AnonReifr/Evanitor.git
+cd Evanitor
+npm install
+npm run dev
+```
+
+`npm test` checks the rules on both sides, and `npm run dist` builds the Linux packages. An app you build yourself doesn’t look for updates online.
+
+The comments and the documents are in French: [the guide](./docs/GUIDE.md) covers every feature, the tests and the Windows and Android builds, and [the architecture](./docs/ARCHITECTURE.md) explains how it works inside.
+
+## Licence
+
+Evanitor’s code is under the [GNU GPL, version 3](./LICENSE): you can use it, change it and share it, as long as the versions you share stay open source under the same licence. The icon and the pictures are not covered. Microsoft’s WebView2 loader keeps [its own licence](./src-tauri/windows/WebView2Loader.LICENSE.txt).
 
 ---
 

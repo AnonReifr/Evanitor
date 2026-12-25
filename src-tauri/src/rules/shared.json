@@ -1,0 +1,868 @@
+{
+ "themes": [
+  {
+   "id": "grimoire",
+   "accent": "#c9a45c",
+   "wrap": "<div style=\"background-color:#17110f;color:#d9ccb8;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.7;border:1px solid #abcdef;padding:7px\"><div style=\"border:3px double #abcdef;padding:26px 22px\">{{html}}</div></div>",
+   "heading": "<h2 style=\"font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-style:italic;font-size:28px;line-height:1.25;color:#abcdef;text-align:center;margin:34px 0 14px\">{{title}}</h2>",
+   "divider": "<div style=\"height:40px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 40%27 width=%27420%27 height=%2740%27%3E %3Cg fill=%27none%27 stroke=%27%23abcdef%27 stroke-width=%271.3%27 stroke-linecap=%27round%27%3E %3Cpath d=%27M10 20 H150%27/%3E%3Cpath d=%27M270 20 H410%27/%3E %3Cpath d=%27M150 20 C168 20 172 6 186 8 C196 10 192 22 184 19%27/%3E%3Cpath d=%27M270 20 C252 20 248 6 234 8 C224 10 228 22 236 19%27/%3E %3Cpath d=%27M150 20 C168 20 172 34 186 32%27/%3E%3Cpath d=%27M270 20 C252 20 248 34 234 32%27/%3E %3C/g%3E%3Cpath d=%27M210 6 L218 20 L210 34 L202 20 Z%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%271;.45;1%27 dur=%276s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;\"></div>",
+   "opener": "<div style=\"height:200px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 240 240%27 width=%27240%27 height=%27240%27%3E %3Cg fill=%27none%27 stroke=%27%23abcdef%27 stroke-width=%271.4%27%3E %3Ccircle cx=%27120%27 cy=%27120%27 r=%27112%27/%3E%3Ccircle cx=%27120%27 cy=%27120%27 r=%27104%27 stroke-width=%27.7%27/%3E %3Cg%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 from=%270 120 120%27 to=%27360 120 120%27 dur=%2760s%27 repeatCount=%27indefinite%27/%3E %3Cpath d=%27M120 22 L205 169 L35 169 Z%27/%3E%3Cpath d=%27M120 218 L35 71 L205 71 Z%27/%3E %3Cpath d=%27M120 10 v9%27 transform=%27rotate(0 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(30 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(60 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(90 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(120 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(150 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(180 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(210 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(240 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(270 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(300 120 120)%27/%3E%3Cpath d=%27M120 10 v9%27 transform=%27rotate(330 120 120)%27/%3E %3C/g%3E %3Cg%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 from=%27360 120 120%27 to=%270 120 120%27 dur=%2740s%27 repeatCount=%27indefinite%27/%3E %3Ccircle cx=%27120%27 cy=%27120%27 r=%2748%27/%3E%3Cpath d=%27M120 72 C140 100 140 140 120 168 C100 140 100 100 120 72 Z M72 120 C100 100 140 100 168 120 C140 140 100 140 72 120 Z%27/%3E %3C/g%3E %3C/g%3E%3Ccircle cx=%27120%27 cy=%27120%27 r=%276%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27r%27 values=%275;8;5%27 dur=%275s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;margin-top:4px;\"></div>",
+   "body": "<div style=\"max-width:620px;margin:0 auto\">{{html}}</div>",
+   "quote": "<div style=\"max-width:520px;margin:26px auto;padding:4px 0 4px 20px;border-left:3px double #abcdef;font-style:italic;font-size:19px;color:#efe4d0\">{{html}}</div>",
+   "card": [
+    "<div style=\"max-width:460px;margin:30px auto;border:1px solid #abcdef;padding:10px;background-color:#1f1714\"><h3 style=\"font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:22px;color:#abcdef;text-align:center;margin:16px 8px 6px\">{{title}}</h3><div style=\"padding:0 12px 8px;font-size:15px\">{{html}}</div></div>",
+    "<div style=\"max-width:460px;margin:30px auto;border:1px solid #abcdef;padding:10px;background-color:#1f1714\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:50% 50% 0 0 / 28% 28% 0 0;\"><h3 style=\"font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:22px;color:#abcdef;text-align:center;margin:16px 8px 6px\">{{title}}</h3><div style=\"padding:0 12px 8px;font-size:15px\">{{html}}</div></div>"
+   ],
+   "picture": [
+    "<div style=\"border:1px solid #abcdef;padding:6px;margin:12px 0\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:50% 50% 0 0 / 24% 24% 0 0;\"></div>",
+    "<div style=\"border:1px solid #abcdef;padding:6px;margin:12px 0\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>"
+   ],
+   "button": [
+    "<a href=\"{{href}}\" style=\"display:block;max-width:440px;margin:16px auto;border:1px solid #abcdef;padding:6px;color:#abcdef;text-align:center;text-decoration:none\"><span style=\"display:block;padding:8px 0 4px;font-style:italic\">{{label}}</span></a>",
+    "<a href=\"{{href}}\" style=\"display:block;max-width:440px;margin:16px auto;border:1px solid #abcdef;padding:6px;color:#abcdef;text-align:center;text-decoration:none\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"><span style=\"display:block;padding:8px 0 4px;font-style:italic\">{{label}}</span></a>"
+   ]
+  },
+  {
+   "id": "manga",
+   "accent": "#e4505f",
+   "wrap": "<div style=\"background-color:#1b1c22;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27%3E%3Ccircle cx=%273%27 cy=%273%27 r=%271.5%27 fill=%27%232d2f38%27/%3E%3Ccircle cx=%279%27 cy=%279%27 r=%271.5%27 fill=%27%232d2f38%27/%3E%3C/svg%3E');color:#e6e2da;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-size:16px;line-height:1.6;padding:16px\">{{html}}</div>",
+   "heading": "<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">{{title}}</h2>",
+   "divider": "<div style=\"height:26px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 500 26%27 width=%27500%27 height=%2726%27%3E%3Cpath d=%27M0 22 L500 4%27 stroke=%27%23e6e2da%27 stroke-width=%273%27/%3E%3Cpath d=%27M160 23 L340 10%27 stroke=%27%23abcdef%27 stroke-width=%277%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 200;200 0;200 0%27 keyTimes=%270;.2;1%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;background-size:100% 100%;\"></div>",
+   "opener": "<div style=\"height:130px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 600 130%27 width=%27600%27 height=%27130%27%3E%3Crect width=%27600%27 height=%27130%27 fill=%27%23e6e2da%27/%3E%3Cpath d=%27M155 107 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M84 14 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M197 104 H600%27 stroke=%27%2315161b%27 stroke-width=%273.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M132 82 H600%27 stroke=%27%2315161b%27 stroke-width=%273.1%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M15 101 H600%27 stroke=%27%2315161b%27 stroke-width=%272.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M28 73 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M173 128 H600%27 stroke=%27%2315161b%27 stroke-width=%272.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M79 119 H600%27 stroke=%27%2315161b%27 stroke-width=%273.1%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M109 107 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M161 123 H600%27 stroke=%27%2315161b%27 stroke-width=%273.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M124 97 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M90 84 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M259 27 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M226 122 H600%27 stroke=%27%2315161b%27 stroke-width=%273.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M0 16 H600%27 stroke=%27%2315161b%27 stroke-width=%271.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M150 108 H600%27 stroke=%27%2315161b%27 stroke-width=%270.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M187 23 H600%27 stroke=%27%2315161b%27 stroke-width=%272.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 9 H600%27 stroke=%27%2315161b%27 stroke-width=%270.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M162 123 H600%27 stroke=%27%2315161b%27 stroke-width=%272.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M167 26 H600%27 stroke=%27%2315161b%27 stroke-width=%273.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M246 95 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.4s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M200 14 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M229 51 H600%27 stroke=%27%2315161b%27 stroke-width=%271.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M224 111 H600%27 stroke=%27%2315161b%27 stroke-width=%273.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M91 30 H600%27 stroke=%27%2315161b%27 stroke-width=%272.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M245 69 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M231 76 H600%27 stroke=%27%2315161b%27 stroke-width=%271.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M170 64 H600%27 stroke=%27%2315161b%27 stroke-width=%273.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M77 7 H600%27 stroke=%27%2315161b%27 stroke-width=%271.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M91 7 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M118 38 H600%27 stroke=%27%2315161b%27 stroke-width=%272.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M238 82 H600%27 stroke=%27%2315161b%27 stroke-width=%273.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M106 5 H600%27 stroke=%27%2315161b%27 stroke-width=%272.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M221 47 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M157 97 H600%27 stroke=%27%2315161b%27 stroke-width=%272.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M98 5 H600%27 stroke=%27%2315161b%27 stroke-width=%272.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M40 128 H600%27 stroke=%27%2315161b%27 stroke-width=%271.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M9 7 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M247 40 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M150 115 H600%27 stroke=%27%2315161b%27 stroke-width=%272.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M83 17 H600%27 stroke=%27%2315161b%27 stroke-width=%271.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M117 73 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M71 38 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M53 72 H600%27 stroke=%27%2315161b%27 stroke-width=%273.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M246 62 H600%27 stroke=%27%2315161b%27 stroke-width=%270.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M161 95 H600%27 stroke=%27%2315161b%27 stroke-width=%273.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M0 0 H120 L60 130 H0 Z%27 fill=%27%23abcdef%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;border:4px solid #e6e2da;background-size:cover;margin-top:0;\"></div>",
+   "body": "<div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\">{{html}}</div>",
+   "quote": "<div style=\"background-color:#e6e2da;color:#15161b;border-radius:50% / 42%;padding:32px 48px;margin:24px auto;max-width:460px;text-align:center;font-weight:bold;font-size:18px\">{{html}}</div>",
+   "card": [
+    "<div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#abcdef;margin:0 0 4px\">{{title}}</h3>{{html}}</div></div>",
+    "<div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#abcdef;margin:0 0 4px\">{{title}}</h3>{{html}}</div></div>"
+   ],
+   "picture": [
+    "<div style=\"border:4px solid #e6e2da;margin:6px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>",
+    "<div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>"
+   ],
+   "button": [
+    "<a href=\"{{href}}\" style=\"display:block;border:4px solid #e6e2da;background-color:#abcdef;color:#15161b;margin:16px 0;text-decoration:none;font-weight:900\"><span style=\"display:block;padding:9px 16px\">{{label}}</span></a>",
+    "<a href=\"{{href}}\" style=\"display:block;border:4px solid #e6e2da;background-color:#abcdef;color:#15161b;margin:16px 0;text-decoration:none;font-weight:900\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><span style=\"display:block;padding:9px 16px\">{{label}}</span></a>"
+   ]
+  },
+  {
+   "id": "neon",
+   "accent": "#e9738f",
+   "wrap": "<div style=\"background-color:#121926;color:#c6cedb;font-family:'Segoe UI',Roboto,'Helvetica Neue',sans-serif;font-size:16px;line-height:1.65;padding:0 0 30px\">{{html}}</div>",
+   "heading": "<h2 style=\"font-family:'Segoe UI',Roboto,'Helvetica Neue',sans-serif;font-weight:600;font-size:26px;line-height:1.25;color:#f1eef0;margin:34px 24px 12px;padding-left:14px;border-left:4px solid #abcdef\">{{title}}</h2>",
+   "divider": "<div style=\"height:16px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 16%27 width=%27420%27 height=%2716%27%3E%3Cpath d=%27M10 8 H410%27 stroke=%27%232c384c%27 stroke-width=%275%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M10 8 H140%27 stroke=%27%23abcdef%27 stroke-width=%273%27 stroke-linecap=%27round%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.3;1%27 keyTimes=%270;.9;.93;1%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;\"></div>",
+   "opener": "<div style=\"height:190px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 190%27 width=%27640%27 height=%27190%27%3E%3Crect width=%27640%27 height=%27190%27 fill=%27%23151d2b%27/%3E%3Crect x=%27-6%27 y=%2744%27 width=%2754%27 height=%27116%27 fill=%27%230f1520%27/%3E%3Crect x=%2716%27 y=%2767%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2719s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%272%27 y=%2782%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2717s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%272%27 y=%27112%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2718s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%2744%27 y=%2781%27 width=%2754%27 height=%2779%27 fill=%27%230f1520%27/%3E%3Crect x=%2752%27 y=%2789%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2719s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%2766%27 y=%27104%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2717s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%2794%27 y=%2751%27 width=%2746%27 height=%27109%27 fill=%27%230f1520%27/%3E%3Crect x=%27116%27 y=%2774%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2721s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27102%27 y=%2789%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2718s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27102%27 y=%27119%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2719s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27144%27 y=%2746%27 width=%2742%27 height=%27114%27 fill=%27%230f1520%27/%3E%3Crect x=%27166%27 y=%2769%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2718s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27152%27 y=%27114%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2713s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27194%27 y=%2798%27 width=%2748%27 height=%2762%27 fill=%27%230f1520%27/%3E%3Crect x=%27202%27 y=%27136%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2719s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27216%27 y=%27151%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2713s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27244%27 y=%2791%27 width=%2754%27 height=%2769%27 fill=%27%230f1520%27/%3E%3Crect x=%27252%27 y=%2799%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2721s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27252%27 y=%27129%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2713s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27266%27 y=%27144%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2717s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27252%27 y=%27159%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2714s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27294%27 y=%2795%27 width=%2742%27 height=%2765%27 fill=%27%230f1520%27/%3E%3Crect x=%27302%27 y=%27103%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2719s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27316%27 y=%27118%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2713s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27316%27 y=%27148%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2714s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27344%27 y=%2784%27 width=%2755%27 height=%2776%27 fill=%27%230f1520%27/%3E%3Crect x=%27366%27 y=%27107%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2717s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27352%27 y=%27122%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2714s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27366%27 y=%27137%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2712s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27394%27 y=%2718%27 width=%2754%27 height=%27142%27 fill=%27%230f1520%27/%3E%3Crect x=%27416%27 y=%2771%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2718s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27402%27 y=%2786%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2721s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27444%27 y=%2768%27 width=%2746%27 height=%2792%27 fill=%27%230f1520%27/%3E%3Crect x=%27466%27 y=%2791%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2712s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27466%27 y=%27121%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2721s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27494%27 y=%2783%27 width=%2741%27 height=%2777%27 fill=%27%230f1520%27/%3E%3Crect x=%27502%27 y=%2791%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2712s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27516%27 y=%27106%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2718s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27502%27 y=%27121%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2721s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27516%27 y=%27136%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2711s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27544%27 y=%2779%27 width=%2755%27 height=%2781%27 fill=%27%230f1520%27/%3E%3Crect x=%27566%27 y=%27102%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2721s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27552%27 y=%27117%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2711s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27566%27 y=%27132%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2713s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27594%27 y=%2784%27 width=%2745%27 height=%2776%27 fill=%27%230f1520%27/%3E%3Crect x=%27616%27 y=%27107%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2711s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27616%27 y=%27137%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2719s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect x=%27602%27 y=%27152%27 width=%277%27 height=%278%27 fill=%27%23d9b878%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.12;.12;1%27 keyTimes=%270;.4;.42;.8;1%27 dur=%2711s%27 repeatCount=%27indefinite%27/%3E%3C/rect%3E%3Crect y=%27160%27 width=%27640%27 height=%2730%27 fill=%27%23111826%27/%3E %3Cg fill=%27none%27 stroke=%27%23abcdef%27 stroke-width=%274%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M262 60 h116 M276 60 v34 h88 v-34%27%3E%3Canimate attributeName=%27opacity%27 values=%271;1;.25;1;.4;1;1%27 keyTimes=%270;.82;.84;.87;.89;.91;1%27 dur=%278s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E %3Cpath d=%27M280 172 h80%27 stroke-width=%273%27 opacity=%27.35%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%2780 0;30 8;80 0%27 dur=%275s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/g%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;margin:0 0 12px;background-size:cover;\"></div>",
+   "body": "<div style=\"padding:0 24px;max-width:680px\">{{html}}</div>",
+   "quote": "<div style=\"margin:26px 24px;font-size:22px;line-height:1.4;font-weight:300;color:#f1eef0\">{{html}}</div>",
+   "card": [
+    "<div style=\"background-color:#1a2333;margin:20px 24px;border-radius:3px\"><div style=\"padding:16px 18px;border-top:2px solid #abcdef\"><h3 style=\"font-family:'Segoe UI',Roboto,'Helvetica Neue',sans-serif;font-weight:600;font-size:20px;color:#f1eef0;margin:0 0 6px\">{{title}}</h3>{{html}}</div></div>",
+    "<div style=\"background-color:#1a2333;margin:20px 24px;border-radius:3px\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:3px 3px 0 0;\"><div style=\"padding:16px 18px;border-top:2px solid #abcdef\"><h3 style=\"font-family:'Segoe UI',Roboto,'Helvetica Neue',sans-serif;font-weight:600;font-size:20px;color:#f1eef0;margin:0 0 6px\">{{title}}</h3>{{html}}</div></div>"
+   ],
+   "picture": [
+    "<div style=\"margin:6px\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:3px;\"></div>",
+    "<div style=\"margin:14px 24px\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:3px;\"></div>"
+   ],
+   "button": [
+    "<a href=\"{{href}}\" style=\"display:block;margin:16px 24px;border-radius:3px;background-color:#1a2333;color:#f1eef0;text-decoration:none\"><span style=\"display:block;padding:12px 18px;border-top:2px solid #abcdef\">{{label}}</span></a>",
+    "<a href=\"{{href}}\" style=\"display:block;margin:16px 24px;border-radius:3px;background-color:#1a2333;color:#f1eef0;text-decoration:none\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:3px 3px 0 0;\"><span style=\"display:block;padding:12px 18px;border-top:2px solid #abcdef\">{{label}}</span></a>"
+   ]
+  },
+  {
+   "id": "journal",
+   "accent": "#8e2b21",
+   "wrap": "<div style=\"background-color:#b9a27a;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 160 160%27 width=%27160%27 height=%27160%27%3E%3Cpath d=%27M131 14 l1.4 -1.2%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M17 77 l-1.1 0.2%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M128 125 l2.8 -1.4%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M101 118 l0.6 0.0%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M125 86 l-3.5 -0.3%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M90 137 l-3.0 1.4%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M157 101 l2.0 2.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M147 117 l-1.3 -1.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M132 96 l-0.2 1.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M152 127 l1.6 2.1%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M120 13 l0.3 -0.2%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M104 136 l-0.9 2.5%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M33 74 l4.9 1.3%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M150 124 l3.8 -0.8%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M19 33 l-4.0 2.4%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M133 1 l1.2 1.9%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M28 100 l2.5 1.5%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M11 8 l-3.2 2.4%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M151 85 l1.6 0.1%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M32 154 l1.8 0.0%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M117 75 l4.5 0.5%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M17 134 l2.9 -0.9%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M63 57 l3.9 -1.5%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M136 111 l3.8 -0.2%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M36 68 l-0.9 -1.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M85 53 l4.5 -1.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M93 17 l4.0 -0.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M78 131 l1.9 1.5%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M9 62 l-1.3 0.1%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M9 52 l-0.9 1.0%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M47 64 l0.1 1.4%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M101 149 l4.2 0.2%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M6 89 l-0.3 2.0%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M58 95 l3.6 2.2%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M119 80 l1.4 -0.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M6 97 l-0.6 0.1%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M158 38 l-2.6 1.1%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M8 15 l-3.7 1.4%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M49 51 l4.6 -1.5%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3Cpath d=%27M142 81 l1.2 1.7%27 stroke=%27%238d7650%27 stroke-width=%27.7%27 opacity=%27.55%27/%3E%3C/svg%3E');color:#271c12;font-family:'Palatino Linotype',Palatino,Georgia,serif;font-size:17px;line-height:1.6;padding:20px 22px 34px\">{{html}}</div>",
+   "heading": "<h2 style=\"font-family:'Courier New',Courier,monospace;font-weight:bold;font-size:25px;line-height:1.25;color:#271c12;margin:32px 0 10px\">{{title}}</h2>",
+   "divider": "<div style=\"height:22px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 22%27 width=%27420%27 height=%2722%27%3E%3Cpath d=%27M20 12 C120 4 220 18 400 8%27 fill=%27none%27 stroke=%27%23abcdef%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-dasharray=%27400%27 stroke-dashoffset=%27400%27%3E%3Canimate attributeName=%27stroke-dashoffset%27 values=%27400;0;0;400%27 keyTimes=%270;.15;.95;1%27 dur=%2710s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;\"></div>",
+   "opener": "<div style=\"height:110px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 460 110%27 width=%27460%27 height=%27110%27%3E%3Cg fill=%27none%27 stroke=%27%23abcdef%27 stroke-width=%273.2%27 stroke-linecap=%27round%27%3E %3Cpath d=%27M60 62 C70 22 250 6 370 30 C440 46 410 92 260 98 C130 102 44 88 66 52 C74 38 110 26 150 22%27 stroke-dasharray=%27900%27 stroke-dashoffset=%27900%27%3E%3Canimate attributeName=%27stroke-dashoffset%27 values=%27900;0;0;900%27 keyTimes=%270;.25;.94;1%27 dur=%2712s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/g%3E %3Cg fill=%27none%27 stroke=%27%233a2d1f%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M140 50 q8 -14 16 0 t16 0 t16 0 t16 0 t16 0 M146 70 q10 -12 20 0 t20 0 t20 0 t20 0 t20 0 t20 0%27/%3E%3C/g%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;margin-top:0;\"></div>",
+   "body": "<div style=\"max-width:640px\">{{html}}</div>",
+   "quote": "<div style=\"margin:22px 0 22px 26px;font-family:'Courier New',Courier,monospace;font-size:18px;color:#abcdef;transform:rotate(-.8deg)\">{{html}}</div>",
+   "card": [
+    "<div style=\"background-color:#cdb98f;margin:34px auto;max-width:500px;padding:0 14px 14px;box-shadow:2px 3px 0 #8d7650;transform:rotate(-.6deg)\"><div style=\"width:92px;height:22px;margin:-12px auto 0;background-color:#e0cf9f;opacity:.75;transform:rotate(-3deg)\"></div><h3 style=\"font-family:'Courier New',Courier,monospace;font-weight:bold;font-size:20px;margin:14px 0 4px;color:#abcdef\">{{title}}</h3>{{html}}</div>",
+    "<div style=\"background-color:#cdb98f;margin:34px auto;max-width:500px;padding:0 14px 14px;box-shadow:2px 3px 0 #8d7650;transform:rotate(-.6deg)\"><div style=\"width:92px;height:22px;margin:-12px auto 0;background-color:#e0cf9f;opacity:.75;transform:rotate(-3deg)\"></div><div style=\"padding-top:8px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div><h3 style=\"font-family:'Courier New',Courier,monospace;font-weight:bold;font-size:20px;margin:14px 0 4px;color:#abcdef\">{{title}}</h3>{{html}}</div>"
+   ],
+   "picture": [
+    "<div style=\"background-color:#cdb98f;padding:0 9px 26px;margin:20px 6px;box-shadow:2px 3px 0 #8d7650;transform:rotate(-1deg)\"><div style=\"width:92px;height:22px;margin:-12px auto 0;background-color:#e0cf9f;opacity:.75;transform:rotate(-3deg)\"></div><div style=\"padding-top:4px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div></div>",
+    "<div style=\"background-color:#cdb98f;padding:0 9px 26px;margin:26px 0;box-shadow:2px 3px 0 #8d7650;transform:rotate(.5deg)\"><div style=\"width:92px;height:22px;margin:-12px auto 0;background-color:#e0cf9f;opacity:.75;transform:rotate(-3deg)\"></div><div style=\"padding-top:4px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div></div>"
+   ],
+   "button": [
+    "<a href=\"{{href}}\" style=\"display:block;max-width:460px;margin:22px 0;padding:9px;background-color:#271c12;color:#e6d6b0;text-decoration:none;font-family:'Courier New',Courier,monospace\"><span style=\"display:block;padding:9px 4px 3px\">{{label}}</span></a>",
+    "<a href=\"{{href}}\" style=\"display:block;max-width:460px;margin:22px 0;padding:9px;background-color:#271c12;color:#e6d6b0;text-decoration:none;font-family:'Courier New',Courier,monospace\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"><span style=\"display:block;padding:9px 4px 3px\">{{label}}</span></a>"
+   ]
+  },
+  {
+   "id": "velours",
+   "accent": "#d8b27a",
+   "wrap": "<div style=\"background-color:#4a1520;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 20%27 width=%2780%27 height=%2720%27%3E%3Cdefs%3E%3ClinearGradient id=%27v%27%3E%3Cstop offset=%270%27 stop-color=%27%233a0f18%27/%3E%3Cstop offset=%27.45%27 stop-color=%27%235a1a27%27/%3E%3Cstop offset=%27.6%27 stop-color=%27%234a1520%27/%3E%3Cstop offset=%271%27 stop-color=%27%233a0f18%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2780%27 height=%2720%27 fill=%27url(%23v)%27/%3E%3C/svg%3E');background-size:80px 20px;color:#ecd9c9;font-family:'Book Antiqua','Palatino Linotype',Palatino,serif;font-size:17px;line-height:1.65;padding:0 20px 34px\">{{html}}</div>",
+   "heading": "<h2 style=\"font-family:'Book Antiqua','Palatino Linotype',Palatino,serif;font-weight:bold;font-size:29px;line-height:1.2;color:#abcdef;margin:32px 0 12px;text-align:center\">{{title}}</h2>",
+   "divider": "<div style=\"height:44px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 440 44%27 width=%27440%27 height=%2744%27%3E%3Cpath d=%27M20 8 Q220 62 420 8%27 fill=%27none%27 stroke=%27%23abcdef%27 stroke-width=%275%27/%3E%3Cpath d=%27M20 8 Q220 62 420 8%27 fill=%27none%27 stroke=%27%237d5c31%27 stroke-width=%275%27 stroke-dasharray=%275 7%27%3E%3Canimate attributeName=%27stroke-dashoffset%27 from=%270%27 to=%2724%27 dur=%276s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Ccircle cx=%2720%27 cy=%278%27 r=%277%27 fill=%27%23abcdef%27/%3E%3Ccircle cx=%27420%27 cy=%278%27 r=%277%27 fill=%27%23abcdef%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;\"></div>",
+   "opener": "<div style=\"height:210px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 210%27 width=%27640%27 height=%27210%27%3E%3Cdefs%3E%3ClinearGradient id=%27b%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23f3dfb4%27 stop-opacity=%27.75%27/%3E%3Cstop offset=%271%27 stop-color=%27%23f3dfb4%27 stop-opacity=%27.08%27/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d=%27M320 -10 L250 190 H390 Z%27 fill=%27url(%23b)%27%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 values=%27-24 320 -10;22 320 -10;-24 320 -10%27 keyTimes=%270;.5;1%27 calcMode=%27spline%27 keySplines=%27.45 0 .55 1;.45 0 .55 1%27 dur=%2714s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E %3Cpath d=%27M0 190 H640%27 stroke=%27%23abcdef%27 stroke-width=%273%27/%3E%3Cpath d=%27M0 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M40 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M80 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M120 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M160 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M200 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M240 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M280 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M320 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M360 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M400 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M440 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M480 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M520 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M560 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M600 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M640 0 q20 34 40 0%27 fill=%27%232c0a12%27 stroke=%27%23abcdef%27 stroke-width=%271.6%27/%3E %3Ccircle cx=%2720%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%270.00s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%2760%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%270.25s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27100%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%270.50s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27140%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%270.75s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27180%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%271.00s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27220%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%271.25s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27260%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%271.50s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27300%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%271.75s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27340%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%272.00s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27380%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%272.25s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27420%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%272.50s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27460%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%272.75s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27500%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%273.00s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27540%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%273.25s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27580%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%273.50s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle cx=%27620%27 cy=%27201%27 r=%273.4%27 fill=%27%23abcdef%27%3E%3Canimate attributeName=%27opacity%27 values=%27.35;1;.35%27 begin=%273.75s%27 dur=%274s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;margin:0 -20px 14px;background-size:cover;\"></div>",
+   "body": "<div style=\"background-color:#2c0a12;max-width:640px;margin:0 auto;padding:12px 24px;border-top:2px solid #abcdef;border-bottom:2px solid #abcdef\">{{html}}</div>",
+   "quote": "<div style=\"max-width:520px;margin:26px auto;text-align:center;font-style:italic;font-size:22px;line-height:1.4;color:#f6e8d4\">{{html}}</div>",
+   "card": [
+    "<div style=\"background-color:#e2c592;color:#31101a;max-width:480px;margin:26px auto;padding:12px;border-radius:14px\"><div style=\"border:2px dashed #7a3a35;border-radius:8px;padding:10px\"><h3 style=\"font-family:'Book Antiqua','Palatino Linotype',Palatino,serif;font-weight:bold;font-size:22px;line-height:1.25;margin:12px 6px 4px;color:#5a1a27\">{{title}}</h3><div style=\"padding:0 6px;font-size:16px\">{{html}}</div></div></div>",
+    "<div style=\"background-color:#e2c592;color:#31101a;max-width:480px;margin:26px auto;padding:12px;border-radius:14px\"><div style=\"border:2px dashed #7a3a35;border-radius:8px;padding:10px\"><img src=\"{{image}}\" style=\"display:block;width:100%;border-radius:4px;\"><h3 style=\"font-family:'Book Antiqua','Palatino Linotype',Palatino,serif;font-weight:bold;font-size:22px;line-height:1.25;margin:12px 6px 4px;color:#5a1a27\">{{title}}</h3><div style=\"padding:0 6px;font-size:16px\">{{html}}</div></div></div>"
+   ],
+   "picture": [
+    "<div style=\"border:5px solid #2c0a12;outline:1px solid #abcdef;margin:9px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>",
+    "<div style=\"border:5px solid #2c0a12;outline:1px solid #abcdef;margin:18px 0\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>"
+   ],
+   "button": [
+    "<a href=\"{{href}}\" style=\"display:block;max-width:460px;margin:20px auto;background-color:#2c0a12;border:2px solid #abcdef;color:#abcdef;text-align:center;text-decoration:none\"><span style=\"display:block;padding:10px\">{{label}}</span></a>",
+    "<a href=\"{{href}}\" style=\"display:block;max-width:460px;margin:20px auto;background-color:#2c0a12;border:2px solid #abcdef;color:#abcdef;text-align:center;text-decoration:none\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"><span style=\"display:block;padding:10px\">{{label}}</span></a>"
+   ]
+  },
+  {
+   "id": "herbier",
+   "accent": "#d6c26a",
+   "wrap": "<div style=\"background-color:#132720;color:#d5dccb;font-family:Garamond,'EB Garamond','Times New Roman',serif;font-size:18px;line-height:1.6;padding:0 22px 34px\">{{html}}</div>",
+   "heading": "<h2 style=\"font-family:Garamond,'EB Garamond','Times New Roman',serif;font-weight:normal;font-size:31px;line-height:1.2;color:#f0ecd2;margin:30px 0 10px;padding-bottom:8px;border-bottom:1px solid #4d7560\">{{title}}</h2>",
+   "divider": "<div style=\"height:46px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 360 46%27 width=%27360%27 height=%2746%27%3E%3Cg fill=%27%23315946%27 stroke=%27%237fa98a%27 stroke-width=%271%27%3E%3Cpath d=%27M30 24 H330%27 fill=%27none%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(50 24) rotate(-38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(80 24) rotate(38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(110 24) rotate(-38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(140 24) rotate(38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(170 24) rotate(-38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(200 24) rotate(38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(230 24) rotate(-38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(260 24) rotate(38) scale(0.55)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(290 24) rotate(-38) scale(0.55)%27/%3E%3C/g%3E%3Ccircle r=%272.6%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2713s%27 repeatCount=%27indefinite%27 path=%27M30 12 C120 -6 240 50 330 14 C240 54 120 0 30 12 Z%27/%3E%3C/circle%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;\"></div>",
+   "opener": "<div style=\"height:180px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 180%27 width=%27640%27 height=%27180%27%3E%3Cg fill=%27%2326473a%27 stroke=%27%236f9c7c%27 stroke-width=%271.1%27%3E%3Cpath d=%27M-10 150 C120 60 220 170 340 96 S560 40 660 110%27 fill=%27none%27 stroke-width=%272.2%27/%3E %3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(18 122) rotate(-77.66348152348655) scale(0.951688669466239)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(64 105.57276142194347) rotate(50.51237821223913) scale(1.1897270845856838)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(110 93.99534878772161) rotate(-77.20256997854449) scale(1.367981883995526)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(156 90.4872821750648) rotate(63.11285219300771) scale(1.3432096012853436)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(202 95.55550964222572) rotate(-76.68406788755237) scale(1.2207981287247094)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(248 106.82399278367743) rotate(61.49714963621227) scale(1.4139239136537072)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(294 119.8324301060614) rotate(-81.56671619073313) scale(1.2805053325297195)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(340 129.53562128856063) rotate(70.02851985034067) scale(1.338947279562126)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(386 131.99944963133277) rotate(-77.73542558879126) scale(1.2588954901541)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(432 125.72336529675829) rotate(70.77032158855582) scale(1.3754270039717085)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(478 112.14480654661145) rotate(-75.99222774957889) scale(0.947961942554889)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(524 95.15599394097124) rotate(63.58875510984217) scale(1.4099479357377276)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(570 79.79553080290702) rotate(-62.93709407799179) scale(1.1767668488457275)%27/%3E%3Cpath d=%27M0 0 C14 -10 30 -8 40 0 C30 8 14 10 0 0 Z M2 0 H36%27 transform=%27translate(616 70.55463840099776) rotate(70.45899713697145) scale(1.363380121452792)%27/%3E%3C/g%3E %3Ccircle r=%272.9%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2713s%27 repeatCount=%27indefinite%27 path=%27M377 145 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%275s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%272.4%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2716s%27 repeatCount=%27indefinite%27 path=%27M124 145 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%278s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%273.2%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2712s%27 repeatCount=%27indefinite%27 path=%27M324 82 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%272.7%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2716s%27 repeatCount=%27indefinite%27 path=%27M361 45 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%276s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%271.9%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2715s%27 repeatCount=%27indefinite%27 path=%27M13 102 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%279s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%272.0%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2719s%27 repeatCount=%27indefinite%27 path=%27M61 151 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%279s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%273.0%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2722s%27 repeatCount=%27indefinite%27 path=%27M33 46 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%272.3%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2712s%27 repeatCount=%27indefinite%27 path=%27M108 160 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%275s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3Ccircle r=%272.6%27 fill=%27%23abcdef%27%3E%3CanimateMotion dur=%2720s%27 repeatCount=%27indefinite%27 path=%27M549 151 q40 -50 80 -10 t-30 40 t-50 -30 Z%27/%3E%3Canimate attributeName=%27opacity%27 values=%270;1;.2;1;0%27 dur=%279s%27 repeatCount=%27indefinite%27/%3E%3C/circle%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;margin:0 -22px 10px;background-size:cover;\"></div>",
+   "body": "<div style=\"max-width:620px\">{{html}}</div>",
+   "quote": "<div style=\"margin:24px 0 24px 40px;font-style:italic;font-size:22px;line-height:1.4;color:#abcdef\">{{html}}</div>",
+   "card": [
+    "<div style=\"background-color:#1c382d;border:1px solid #4d7560;margin:26px 0;padding:14px\"><div style=\"background-color:#d9d3b4;color:#1d2b22;margin:0 18px 0;padding:10px 16px 12px;position:relative\"><h3 style=\"font-family:Garamond,'EB Garamond','Times New Roman',serif;font-weight:bold;font-style:italic;font-size:22px;line-height:1.2;margin:0 0 4px;color:#1d2b22\">{{title}}</h3><div style=\"font-size:16px;line-height:1.5\">{{html}}</div></div></div>",
+    "<div style=\"background-color:#1c382d;border:1px solid #4d7560;margin:26px 0;padding:14px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"><div style=\"background-color:#d9d3b4;color:#1d2b22;margin:-26px 18px 0;padding:10px 16px 12px;position:relative\"><h3 style=\"font-family:Garamond,'EB Garamond','Times New Roman',serif;font-weight:bold;font-style:italic;font-size:22px;line-height:1.2;margin:0 0 4px;color:#1d2b22\">{{title}}</h3><div style=\"font-size:16px;line-height:1.5\">{{html}}</div></div></div>"
+   ],
+   "picture": [
+    "<div style=\"background-color:#1c382d;border:1px solid #4d7560;padding:10px;margin:6px\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>",
+    "<div style=\"background-color:#1c382d;border:1px solid #4d7560;padding:10px;margin:18px 0\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"></div>"
+   ],
+   "button": [
+    "<a href=\"{{href}}\" style=\"display:block;max-width:460px;margin:18px 0;background-color:#1c382d;border:1px solid #4d7560;padding:8px;color:#f0ecd2;text-decoration:none\"><span style=\"display:block;padding:9px 6px 3px\">{{label}}</span></a>",
+    "<a href=\"{{href}}\" style=\"display:block;max-width:460px;margin:18px 0;background-color:#1c382d;border:1px solid #4d7560;padding:8px;color:#f0ecd2;text-decoration:none\"><img src=\"{{image}}\" style=\"display:block;width:100%;\"><span style=\"display:block;padding:9px 6px 3px\">{{label}}</span></a>"
+   ]
+  }
+ ],
+ "sectionKeys": [
+  "identity",
+  "appearance",
+  "personality",
+  "quirks",
+  "likes",
+  "secrets",
+  "speech",
+  "occupation",
+  "backstory",
+  "story",
+  "intimacy",
+  "npcs",
+  "systemnotes",
+  "rpg"
+ ],
+ "sections": {
+  "identity": {
+   "label": "Identity",
+   "group": "name",
+   "heading": "",
+   "placeholder": "Full name: …\nAge: 21\nSpecies: human\nHeight: 168 cm"
+  },
+  "appearance": {
+   "label": "Body and clothes",
+   "group": "name",
+   "heading": "Appearance",
+   "placeholder": "Body: …\nClothes: …"
+  },
+  "personality": {
+   "label": "Personality",
+   "group": "name",
+   "heading": "Personality",
+   "placeholder": "- Proud: never admits she cares"
+  },
+  "quirks": {
+   "label": "Quirks",
+   "group": "name",
+   "heading": "Quirks",
+   "placeholder": "- Taps her ring when she lies"
+  },
+  "likes": {
+   "label": "Likes / dislikes",
+   "group": "name",
+   "heading": "Likes and dislikes",
+   "placeholder": "Likes: …\nDislikes: …"
+  },
+  "secrets": {
+   "label": "Secrets",
+   "group": "name",
+   "heading": "Secrets",
+   "placeholder": "- …"
+  },
+  "speech": {
+   "label": "Speech",
+   "group": "name",
+   "heading": "Speech",
+   "placeholder": "Style: …\nExamples:\n\"…\""
+  },
+  "occupation": {
+   "label": "Occupation",
+   "group": "name",
+   "heading": "Occupation",
+   "placeholder": "Night-shift barista"
+  },
+  "backstory": {
+   "label": "Backstory",
+   "group": "name",
+   "heading": "Backstory",
+   "placeholder": "…"
+  },
+  "story": {
+   "label": "STORY",
+   "group": "STORY",
+   "heading": "",
+   "placeholder": "Current situation between her and {{user}}."
+  },
+  "intimacy": {
+   "label": "SEX AND INTIMACY",
+   "group": "SEX AND INTIMACY",
+   "heading": "",
+   "placeholder": "How she behaves when things get intimate."
+  },
+  "npcs": {
+   "label": "NPCs",
+   "group": "NPCs",
+   "heading": "",
+   "placeholder": "- Name (age 25): …"
+  },
+  "systemnotes": {
+   "label": "Systemnotes",
+   "group": "Systemnotes",
+   "heading": "",
+   "placeholder": ""
+  },
+  "rpg": {
+   "label": "RPG system / status bar (optional)",
+   "group": "Systemnotes",
+   "heading": "Status bar",
+   "placeholder": "Off by default. Leave empty to add nothing."
+  }
+ },
+ "emptySections": {
+  "identity": "",
+  "appearance": "",
+  "personality": "",
+  "quirks": "",
+  "likes": "",
+  "secrets": "",
+  "speech": "",
+  "occupation": "",
+  "backstory": "",
+  "story": "",
+  "intimacy": "",
+  "npcs": "",
+  "systemnotes": "- Never speak, think or act for {{user}}.\n- Write narration between *asterisks* and dialogue in \"quotation marks\".\n- Reply in 3 to 5 paragraphs, in third person.\n- Let the relationship move slowly and stay in character.",
+  "rpg": ""
+ },
+ "emptyScript": {
+  "timezone": "paris",
+  "offsetHours": 0,
+  "rules": []
+ },
+ "defaultBio": {
+  "theme": "grimoire",
+  "accent": null,
+  "manualHtml": null,
+  "blocks": [
+   {
+    "id": "top",
+    "type": "top"
+   },
+   {
+    "id": "about",
+    "type": "about",
+    "title": "About her",
+    "body": ""
+   },
+   {
+    "id": "quote",
+    "type": "quote",
+    "body": ""
+   },
+   {
+    "id": "scenarios",
+    "type": "scenarios",
+    "title": "Where it starts"
+   },
+   {
+    "id": "gallery",
+    "type": "gallery",
+    "title": "Gallery",
+    "columns": 2
+   },
+   {
+    "id": "div",
+    "type": "divider"
+   },
+   {
+    "id": "info",
+    "type": "info",
+    "title": "Good to know"
+   },
+   {
+    "id": "discord",
+    "type": "discord",
+    "title": "Join us",
+    "body": ""
+   }
+  ]
+ },
+ "slots": [
+  "design",
+  "avatar",
+  "avatar_white",
+  "top",
+  "about",
+  "scenario",
+  "custom",
+  "gallery",
+  "perso"
+ ],
+ "slotSpecs": {
+  "design": {
+   "label": "Design variants",
+   "goal": 10,
+   "width": 832,
+   "height": 1216,
+   "hint": "White background, simple design. Pick or mix.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, full body, character design, simple white background, flat lighting, {hint}"
+  },
+  "avatar": {
+   "label": "Avatar",
+   "goal": 1,
+   "width": 896,
+   "height": 1152,
+   "hint": "Dark and saturated, close-up, she stares at the viewer. SFW.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, close-up portrait, looking at viewer, dark saturated colors, dramatic rim light, {hint}"
+  },
+  "avatar_white": {
+   "label": "Avatar on white",
+   "goal": 1,
+   "width": 896,
+   "height": 1152,
+   "hint": "Flat light, for your Canva edits.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, close-up portrait, looking at viewer, simple white background, flat lighting, {hint}"
+  },
+  "top": {
+   "label": "Top image",
+   "goal": 1,
+   "width": 1216,
+   "height": 832,
+   "hint": "Preview in the feed. Different from the avatar.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, dynamic angle, detailed background, cinematic light, {hint}"
+  },
+  "about": {
+   "label": "About image 16:9",
+   "goal": 1,
+   "width": 1344,
+   "height": 768,
+   "hint": "Wide format, 16:9.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, wide shot, detailed environment, {hint}"
+  },
+  "scenario": {
+   "label": "Scenario cards",
+   "goal": 3,
+   "width": 1216,
+   "height": 832,
+   "hint": "One image per first message, in order.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, story scene, detailed background, {hint}"
+  },
+  "custom": {
+   "label": "Custom card",
+   "goal": 1,
+   "width": 1216,
+   "height": 832,
+   "hint": "For the free scenario.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, inviting gesture, detailed background, {hint}"
+  },
+  "gallery": {
+   "label": "Gallery",
+   "goal": 8,
+   "width": 832,
+   "height": 1216,
+   "hint": "Eight moments of the story.",
+   "prompt": "solo, 1girl, adult woman, fully clothed, {look}, expressive feminine face, blush, slight pout, story moment, detailed background, {hint}"
+  },
+  "perso": {
+   "label": "Perso folder",
+   "goal": 0,
+   "width": 832,
+   "height": 1216,
+   "hint": "Private: never in the bio, never in a public export. Local import only.",
+   "prompt": ""
+  }
+ },
+ "defaultNegative": "text, watermark, speech bubble, male, masculine face, abs, multiple girls, fused bodies, child, underage, nude, lowres, bad hands",
+ "presetTags": [
+  "Female",
+  "Male",
+  "Non-binary",
+  "AnyPOV",
+  "MalePOV",
+  "FemPOV",
+  "WLW",
+  "MLM",
+  "OC",
+  "Fictional",
+  "Anime",
+  "Game",
+  "Books",
+  "Movies & TV",
+  "Historical",
+  "Royalty",
+  "Detective",
+  "Hero",
+  "Villain",
+  "Magical",
+  "Non-human",
+  "Monster",
+  "Monster Girl",
+  "Demi-Human",
+  "Alien",
+  "Robot",
+  "Vampire",
+  "Giant",
+  "Elf",
+  "Multiple",
+  "VTuber",
+  "Dominant",
+  "Submissive",
+  "Scenario",
+  "RPG",
+  "Assistant",
+  "Non-English",
+  "Philosophy",
+  "Religion",
+  "Politics",
+  "Angst",
+  "Fluff",
+  "Smut",
+  "Romance",
+  "Enemies to Lovers",
+  "Slice of Life",
+  "Horror",
+  "Sci-Fi",
+  "Fantasy",
+  "Action",
+  "Comedy"
+ ],
+ "opSpecs": {
+  "profile": {
+   "label": "My profile",
+   "hint": "Open your profile page.",
+   "params": [],
+   "list": false,
+   "fields": {
+    "username": "Username *",
+    "avatar": "Avatar",
+    "id": "Account ID"
+   }
+  },
+  "myCharacters": {
+   "label": "My bots (My Characters)",
+   "hint": "Open My Characters and change page.",
+   "params": [
+    "page"
+   ],
+   "list": true,
+   "fields": {
+    "id": "UUID *",
+    "title": "Title *",
+    "chats": "Chat counter",
+    "avatar": "Avatar",
+    "tags": "Official tags",
+    "customTags": "Custom tags",
+    "tokens": "Tokens",
+    "isPublic": "Public",
+    "publishedAt": "Publication date",
+    "bio": "Bio (HTML)",
+    "creatorId": "Creator ID",
+    "total": "Total",
+    "nsfw": "Limitless (boolean)"
+   }
+  },
+  "getCharacter": {
+   "label": "Read a bot",
+   "hint": "Open one of your bots for editing.",
+   "params": [
+    "id"
+   ],
+   "list": false,
+   "fields": {
+    "title": "Title",
+    "chatName": "Chat name",
+    "bio": "Bio (HTML) *",
+    "tags": "Official tags",
+    "customTags": "Custom tags",
+    "personality": "Personality",
+    "scenario": "Scenario",
+    "initialMessage": "First message",
+    "greetings": "All initial messages",
+    "nsfw": "Limitless (boolean)",
+    "exampleDialogs": "Example dialogs",
+    "visibility": "Public (boolean)",
+    "showDefinition": "Show definition",
+    "allowProxy": "Proxy allowed",
+    "tokens": "Tokens",
+    "avatar": "Avatar"
+   }
+  },
+  "analytics": {
+   "label": "A bot’s Analytics",
+   "hint": "Open a bot’s Analytics tab, in 7d then all.",
+   "params": [
+    "id",
+    "range"
+   ],
+   "list": false,
+   "fields": {
+    "newChats": "New chats",
+    "pageViews": "Page views",
+    "chatRate": "Chat rate",
+    "messagesPerChatter": "Messages per chatter",
+    "sessionSeconds": "Session length (s)",
+    "favorites": "Favorites",
+    "quickSkips": "Quick skips",
+    "uniqueViewers": "Unique viewers",
+    "uniqueChatters": "Unique chatters",
+    "messages": "Messages",
+    "impressions": "Impressions",
+    "chatSessions": "Chat sessions",
+    "chatMs": "Chat time (ms)"
+   }
+  },
+  "trending": {
+   "label": "Trending",
+   "hint": "Show Trending 24h then Weekly on the home page.",
+   "params": [
+    "range"
+   ],
+   "list": true,
+   "fields": {
+    "id": "UUID",
+    "title": "Title *",
+    "tags": "Tags",
+    "customTags": "Custom tags",
+    "tokens": "Tokens",
+    "chats": "Chats",
+    "avatar": "Avatar",
+    "bio": "Bio (HTML)",
+    "creator": "Creator"
+   }
+  },
+  "searchTag": {
+   "label": "Tag search",
+   "hint": "Run a search with a custom tag.",
+   "params": [
+    "tag"
+   ],
+   "list": true,
+   "fields": {
+    "total": "Total bots *",
+    "title": "Title",
+    "chats": "Chats *"
+   }
+  },
+  "myLorebooks": {
+   "label": "My lorebooks",
+   "hint": "Open your lorebook list.",
+   "params": [
+    "page"
+   ],
+   "list": true,
+   "fields": {
+    "id": "ID *",
+    "name": "Name *",
+    "entries": "Entries",
+    "characters": "Linked bots",
+    "updatedAt": "Updated"
+   }
+  }
+ },
+ "knownFields": {
+  "profile": {
+   "id": "id"
+  },
+  "myCharacters": {
+   "creatorId": "creator_id",
+   "total": "$.total",
+   "nsfw": "is_nsfw",
+   "createdAt": "created_at",
+   "updatedAt": "updated_at"
+  },
+  "getCharacter": {
+   "greetings": "first_messages",
+   "nsfw": "is_nsfw"
+  },
+  "myLorebooks": {
+   "characterIds": "characters[].id",
+   "theme": "theme",
+   "imageUrl": "image_url",
+   "messages": "message_count",
+   "kind": "type"
+  }
+ },
+ "aliases": {
+  "id": [
+   "id",
+   "uuid",
+   "characterid"
+  ],
+  "title": [
+   "name",
+   "title",
+   "charactername"
+  ],
+  "chatName": [
+   "chatname"
+  ],
+  "bio": [
+   "description",
+   "bio"
+  ],
+  "tags": [
+   "tags",
+   "tagids"
+  ],
+  "customTags": [
+   "customtags"
+  ],
+  "personality": [
+   "personality",
+   "definition"
+  ],
+  "scenario": [
+   "scenario"
+  ],
+  "initialMessage": [
+   "firstmessage",
+   "initialmessage",
+   "greeting"
+  ],
+  "greetings": [
+   "firstmessages"
+  ],
+  "nsfw": [
+   "isnsfw"
+  ],
+  "creatorId": [
+   "creatorid"
+  ],
+  "exampleDialogs": [
+   "exampledialogs",
+   "exampledialogue",
+   "exampledialogues"
+  ],
+  "visibility": [
+   "ispublic",
+   "public"
+  ],
+  "isPublic": [
+   "ispublic",
+   "public"
+  ],
+  "showDefinition": [
+   "showdefinition"
+  ],
+  "allowProxy": [
+   "allowproxy",
+   "proxyallowed"
+  ],
+  "tokens": [
+   "totaltokens",
+   "tokencount",
+   "tokens",
+   "token"
+  ],
+  "avatar": [
+   "avatarurl",
+   "avatar",
+   "image"
+  ],
+  "chats": [
+   "chatcount",
+   "totalchat",
+   "totalchats",
+   "chats",
+   "chat"
+  ],
+  "publishedAt": [
+   "firstpublishedat",
+   "publishedat",
+   "createdat"
+  ],
+  "username": [
+   "username",
+   "displayname",
+   "name"
+  ],
+  "total": [
+   "total",
+   "totalcount",
+   "count"
+  ],
+  "name": [
+   "name",
+   "filename",
+   "title",
+   "alt"
+  ],
+  "url": [
+   "url",
+   "src",
+   "publicurl",
+   "imageurl"
+  ],
+  "newChats": [
+   "newchats",
+   "newchat",
+   "chats"
+  ],
+  "pageViews": [
+   "pageviews",
+   "views"
+  ],
+  "uniqueViewers": [
+   "uniqueviewers"
+  ],
+  "uniqueChatters": [
+   "uniquechatters"
+  ],
+  "messages": [
+   "messages",
+   "messagecount"
+  ],
+  "impressions": [
+   "impressions"
+  ],
+  "chatSessions": [
+   "chatsessions"
+  ],
+  "chatMs": [
+   "chatms"
+  ],
+  "createdAt": [
+   "createdat",
+   "uploadedat"
+  ],
+  "chatRate": [
+   "chatrate",
+   "conversionrate"
+  ],
+  "messagesPerChatter": [
+   "messagesperchatter",
+   "msgsperchatter",
+   "avgmessagesperchatter"
+  ],
+  "sessionSeconds": [
+   "avgchatsession",
+   "avgsession",
+   "sessionduration",
+   "avgsessionduration"
+  ],
+  "favorites": [
+   "favorites",
+   "favourites",
+   "favoritecount"
+  ],
+  "quickSkips": [
+   "quickskips",
+   "quickskiprate"
+  ],
+  "entries": [
+   "entries",
+   "entrycount",
+   "entriescount",
+   "numentries"
+  ],
+  "characters": [
+   "characters",
+   "characterids",
+   "linkedcharacters",
+   "bots"
+  ],
+  "updatedAt": [
+   "updatedat",
+   "modifiedat",
+   "lastupdated"
+  ],
+  "creator": [
+   "creatorname",
+   "creatorusername",
+   "authorname"
+  ]
+ },
+ "stepOps": {
+  "home": [
+   "profile"
+  ],
+  "trending": [
+   "trending"
+  ],
+  "myCharacters": [
+   "myCharacters",
+   "profile"
+  ],
+  "bot": [
+   "getCharacter"
+  ],
+  "analytics": [
+   "analytics"
+  ],
+  "search": [
+   "searchTag"
+  ],
+  "lorebooks": [
+   "myLorebooks"
+  ]
+ },
+ "urlHints": {
+  "profile": "(?i)profile|user|\\/me\\b|mine",
+  "myCharacters": "(?i)characters?\\/([\\w-]+\\/)*mine\\b",
+  "getCharacter": "(?i)character",
+  "analytics": "(?i)analytic|stat|insight",
+  "trending": "(?i)trend",
+  "searchTag": "(?i)tag|search",
+  "myLorebooks": "(?i)lore|script|world"
+ },
+ "lint": {
+  "ages": [
+   "(?i)\\b(\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[\\s-]*(?:years?|yrs?)[\\s-]*old\\b",
+   "(?i)\\b(\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\s*(?:y\\/?o)\\b",
+   "(?i)\\bage[ds]?\\s*[:=(]?\\s*(?:of\\s+)?(\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b(?!\\s*(?:ago|months?|weeks?|days?))",
+   "(?i)\\b(?:turned|turning|turns)\\s+(\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b"
+  ],
+  "units": [
+   "one",
+   "two",
+   "three",
+   "four",
+   "five",
+   "six",
+   "seven",
+   "eight",
+   "nine",
+   "ten",
+   "eleven",
+   "twelve",
+   "thirteen",
+   "fourteen",
+   "fifteen",
+   "sixteen",
+   "seventeen"
+  ],
+  "minor": "(?i)\\b(?:underage|under-age|minor\\s+(?:girl|boy)|loli(?:con|ta)?|shota(?:con)?|preteens?|pre-teens?|jailbait|child-?like\\s+body|middle[\\s-]school(?:er|girl|boy)?|elementary[\\s-]school(?:er|girl|boy)?)\\b",
+  "school": "(?i)\\b(?:high[\\s-]?school(?:er|girl|boy)?|schoolgirls?|schoolboys?|teen(?:ager|age|aged)?s?)\\b",
+  "acts": [
+   "(?i)\\{\\{user\\}\\}\\s+(?:(?:\\w+ly|just|then|also|finally|only|even|still|never)\\s+){0,2}(?:says|said|asks|asked|replies|replied|answers|answered|whispers|whispered|mutters|muttered|murmurs|murmured|shouts|shouted|yells|yelled|screams|screamed|laughs|laughed|sighs|sighed|nods|nodded|smiles|smiled|smirks|smirked|grins|grinned|blushes|blushed|walks|walked|runs|ran|steps|stepped|sits|sat|stands|stood|lies|lay|grabs|grabbed|takes|took|pulls|pulled|pushes|pushed|reaches|reached|touches|touched|kisses|kissed|hugs|hugged|holds|held|opens|opened|closes|closed|enters|entered|leaves|left|turns|turned|moves|moved|shrugs|shrugged|stares|stared|glances|glanced|watches|watched|gazes|gazed|groans|groaned|moans|moaned|gasps|gasped|gulps|gulped|swallows|swallowed|freezes|froze|flinches|flinched|stumbles|stumbled|speaks|spoke|tells|told|stammers|stammered|stutters|stuttered|agrees|agreed|refuses|refused|decides|decided|thinks|thought|feels|felt|realizes|realized|wonders|wondered|follows|followed|chuckles|chuckled|frowns|frowned|raises|raised|leans|leaned|drops|dropped|throws|threw|puts|put|places|placed|gives|gave|hands|handed|knocks|knocked|wakes|woke|tries|tried|begins|began|starts|started|continues|continued|hesitates|hesitated|apologizes|apologized|begs|begged|cries|cried|jumps|jumped|kneels|knelt|crawls|crawled|slides|slid|wraps|wraped|strokes|stroked|picks|picked|looks|looked)\\b",
+   "(?i)\\{\\{user\\}\\}\\s+(?:is|was|starts?|started|begins?|began|keeps?|kept)\\s+(?:(?:\\w+ly|just|then|also|finally|only|even|still|never)\\s+){0,2}(?:saying|asking|replying|answering|whispering|muttering|murmuring|shouting|yelling|screaming|laughing|sighing|nodding|smiling|smirking|grinning|blushing|walking|running|stepping|sitting|standing|lying|grabbing|taking|pulling|pushing|reaching|touching|kissing|hugging|holding|opening|closing|entering|leaving|turning|moving|shrugging|staring|glancing|watching|gazing|groaning|moaning|gasping|gulping|swallowing|freezing|flinching|stumbling|speaking|telling|stammering|stuttering|agreing|refusing|deciding|thinking|feeling|realizing|wondering|following|chuckling|frowning|raising|leaning|dropping|throwing|putting|placing|giving|handing|knocking|waking|trying|beginning|starting|continuing|hesitating|apologizing|begging|crying|jumping|kneeling|crawling|sliding|wraping|stroking|picking|looking)\\b",
+   "(?i)\\{\\{user\\}\\}['’]s\\s+(?:voice|lips|hands?|eyes)\\s+(?:says|said|asks|asked|replies|replied|answers|answered|whispers|whispered|mutters|muttered|murmurs|murmured|shouts|shouted|yells|yelled|screams|screamed|laughs|laughed|sighs|sighed|nods|nodded|smiles|smiled|smirks|smirked|grins|grinned|blushes|blushed|walks|walked|runs|ran|steps|stepped|sits|sat|stands|stood|lies|lay|grabs|grabbed|takes|took|pulls|pulled|pushes|pushed|reaches|reached|touches|touched|kisses|kissed|hugs|hugged|holds|held|opens|opened|closes|closed|enters|entered|leaves|left|turns|turned|moves|moved|shrugs|shrugged|stares|stared|glances|glanced|watches|watched|gazes|gazed|groans|groaned|moans|moaned|gasps|gasped|gulps|gulped|swallows|swallowed|freezes|froze|flinches|flinched|stumbles|stumbled|speaks|spoke|tells|told|stammers|stammered|stutters|stuttered|agrees|agreed|refuses|refused|decides|decided|thinks|thought|feels|felt|realizes|realized|wonders|wondered|follows|followed|chuckles|chuckled|frowns|frowned|raises|raised|leans|leaned|drops|dropped|throws|threw|puts|put|places|placed|gives|gave|hands|handed|knocks|knocked|wakes|woke|tries|tried|begins|began|starts|started|continues|continued|hesitates|hesitated|apologizes|apologized|begs|begged|cries|cried|jumps|jumped|kneels|knelt|crawls|crawled|slides|slid|wraps|wraped|strokes|stroked|picks|picked|looks|looked|trembles?|widens?|moves?|shakes?)\\b"
+  ],
+  "speaks": [
+   "(?i)(?:^|\\n)\\s*\\**\\{\\{user\\}\\}\\**\\s*:",
+   "(?i)[\"”][^\\S\\n]*\\**[^\\S\\n]*\\{\\{user\\}\\}\\s+(?:(?:\\w+ly|just|then|also|finally|only|even|still|never)\\s+){0,2}(?:says|said|asks|asked|replies|replied|answers|answered|whispers|whispered|mutters|muttered|murmurs|murmured|shouts|shouted|yells|yelled|screams|screamed)\\b"
+  ]
+ },
+ "script": {
+  "plain": "// Runs on every message, keeps no memory, reads only the user's last message.\nvar chat = context.chat;\nvar character = context.character;\nvar last = ' ' + String(chat.last_message || '').toLowerCase().replace(/[^a-z0-9\\u00c0-\\u024f']+/g, ' ') + ' ';\nvar count = Number(chat.message_count) || 0;\nvar hour = 0;\n\n// [keywords, min message, max message, hour from, hour to, chance %, target, text]\nvar rules = [\n{{rules}}\n];\n\nfunction heard(words) {\n  if (!words.length) return true;\n  for (var i = 0; i < words.length; i++) {\n    var word = words[i].replace(/[^a-z0-9\\u00c0-\\u024f']+/g, ' ');\n    if (last.indexOf(' ' + word + ' ') !== -1) return true;\n  }\n  return false;\n}\nfunction inHours(from, to) {\n  if (from < 0 || to < 0) return true;\n  return from <= to ? hour >= from && hour < to : hour >= from || hour < to;\n}\n\nfor (var i = 0; i < rules.length; i++) {\n  var r = rules[i];\n  if (!heard(r[0]) || count < r[1] || (r[2] >= 0 && count > r[2]) || !inHours(r[3], r[4])) continue;\n  if (r[5] < 100 && Math.random() * 100 >= r[5]) continue;\n  if (r[6]) character.personality = (character.personality || '') + '\\n' + r[7];\n  else character.scenario = (character.scenario || '') + '\\n' + r[7];\n}\n",
+  "paris": "// Runs on every message, keeps no memory, reads only the user's last message.\nvar chat = context.chat;\nvar character = context.character;\nvar last = ' ' + String(chat.last_message || '').toLowerCase().replace(/[^a-z0-9\\u00c0-\\u024f']+/g, ' ') + ' ';\nvar count = Number(chat.message_count) || 0;\n// Server clock is UTC. Europe/Paris: +1, or +2 from the last Sunday of March to the last Sunday of October.\nvar now = new Date();\nfunction lastSunday(month) {\n  var d = new Date(Date.UTC(now.getUTCFullYear(), month + 1, 0, 1));\n  return d.getTime() - d.getUTCDay() * 86400000;\n}\nvar summer = now.getTime() >= lastSunday(2) && now.getTime() < lastSunday(9);\nvar hour = (now.getUTCHours() + (summer ? 2 : 1)) % 24;\n\n// [keywords, min message, max message, hour from, hour to, chance %, target, text]\nvar rules = [\n{{rules}}\n];\n\nfunction heard(words) {\n  if (!words.length) return true;\n  for (var i = 0; i < words.length; i++) {\n    var word = words[i].replace(/[^a-z0-9\\u00c0-\\u024f']+/g, ' ');\n    if (last.indexOf(' ' + word + ' ') !== -1) return true;\n  }\n  return false;\n}\nfunction inHours(from, to) {\n  if (from < 0 || to < 0) return true;\n  return from <= to ? hour >= from && hour < to : hour >= from || hour < to;\n}\n\nfor (var i = 0; i < rules.length; i++) {\n  var r = rules[i];\n  if (!heard(r[0]) || count < r[1] || (r[2] >= 0 && count > r[2]) || !inHours(r[3], r[4])) continue;\n  if (r[5] < 100 && Math.random() * 100 >= r[5]) continue;\n  if (r[6]) character.personality = (character.personality || '') + '\\n' + r[7];\n  else character.scenario = (character.scenario || '') + '\\n' + r[7];\n}\n",
+  "fixed": "// Runs on every message, keeps no memory, reads only the user's last message.\nvar chat = context.chat;\nvar character = context.character;\nvar last = ' ' + String(chat.last_message || '').toLowerCase().replace(/[^a-z0-9\\u00c0-\\u024f']+/g, ' ') + ' ';\nvar count = Number(chat.message_count) || 0;\n// Server clock is UTC, shifted by a fixed offset.\nvar hour = (new Date().getUTCHours() + {{offset}} + 24) % 24;\n\n// [keywords, min message, max message, hour from, hour to, chance %, target, text]\nvar rules = [\n{{rules}}\n];\n\nfunction heard(words) {\n  if (!words.length) return true;\n  for (var i = 0; i < words.length; i++) {\n    var word = words[i].replace(/[^a-z0-9\\u00c0-\\u024f']+/g, ' ');\n    if (last.indexOf(' ' + word + ' ') !== -1) return true;\n  }\n  return false;\n}\nfunction inHours(from, to) {\n  if (from < 0 || to < 0) return true;\n  return from <= to ? hour >= from && hour < to : hour >= from || hour < to;\n}\n\nfor (var i = 0; i < rules.length; i++) {\n  var r = rules[i];\n  if (!heard(r[0]) || count < r[1] || (r[2] >= 0 && count > r[2]) || !inHours(r[3], r[4])) continue;\n  if (r[5] < 100 && Math.random() * 100 >= r[5]) continue;\n  if (r[6]) character.personality = (character.personality || '') + '\\n' + r[7];\n  else character.scenario = (character.scenario || '') + '\\n' + r[7];\n}\n"
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "bleh-image",
+  "name": "Bleh from an image",
+  "extends": "bleh",
+  "mode": "image",
+  "map": {"image": ["20", "image"], "denoise": ["12", "denoise"], "width": ["21", "width"], "height": ["21", "height"]},
+  "preset": {"denoise": 0.55},
+  "graph": {
+    "20": {"class_type": "LoadImage", "inputs": {"image": ""}},
+    "21": {"class_type": "ImageScale", "inputs": {"image": ["20", 0], "upscale_method": "lanczos", "width": ["17", 0], "height": ["17", 1], "crop": "center"}},
+    "22": {"class_type": "VAEEncode", "inputs": {"pixels": ["21", 0], "vae": ["3", 0]}},
+    "16": null,
+    "12": {"inputs": {"latent_image": ["22", 0]}}
+  }
+}
