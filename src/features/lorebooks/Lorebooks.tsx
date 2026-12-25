@@ -7,6 +7,7 @@ import { attempt, go, refresh, removeLater, useEveryMinute, useHidden, useLoreFo
 import { compact } from '@rules/analysis'
 import { dayOf, formatNumber } from '@/lib/format'
 import { useSmall } from '@/lib/screen'
+import { teamOf, useTeams } from '@/lib/team'
 import { ActionButton, Choice, Empty, More, Page, type MoreItem } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { PlusButton } from '@/components/PhoneHead'
@@ -19,7 +20,8 @@ import { dropped } from './useDraft'
 
 /** Sous le nom : l'essentiel, en court sur téléphone. */
 function facts(b: Lorebook, small: boolean): string {
-  const n = b.characters.length
+  const n = b.characters.length, host = teamOf(b.id)
+  if (host?.role === 'friend') return [`Shared by @${host.owner}`, b.entries !== null && `${b.entries} ${b.entries === 1 ? 'entry' : 'entries'}`].filter(Boolean).join(' · ')
   if (small) return [b.messages !== null && `${compact(b.messages)} ${b.messages === 1 ? 'msg' : 'msgs'}`, `${n} ${n === 1 ? 'char' : 'chars'}`, b.kind !== 'lorebook' ? 'code' : !b.janitorId ? 'not published' : b.draft && 'draft'].filter(Boolean).join(' · ')
   return [
     b.kind !== 'lorebook' && 'Code script', !b.janitorId && 'Not published yet', b.messages !== null && `${formatNumber(b.messages)} ${b.messages === 1 ? 'message' : 'messages'}`,
@@ -85,6 +87,7 @@ const ORDER: Record<Sort, (a: Lorebook, b: Lorebook) => number> = {
 }
 export function Lorebooks({ tabs, folder: inside }: { tabs: ReactNode; folder?: string }): ReactNode {
   const lorebooks = useLorebooks()
+  useTeams((s) => s.teams)
   const stored = useLoreFolders().data ?? []
   const known = useQuery({ queryKey: ['endpoints'], queryFn: () => api.endpoints.list() }).data?.some((e) => e.op === 'myLorebooks' && e.validated) ?? false
   const setup = useUi((s) => s.setup)

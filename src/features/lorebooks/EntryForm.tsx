@@ -75,10 +75,10 @@ function Chips({ id, label, values, onChange, placeholder, regex = false }: { id
   )
 }
 /** Zone de texte qui grandit avec ce qu'elle contient, sans jamais défiler dedans. */
-function Grow({ id, label, value, onChange, rows, mono, placeholder }: { id: string; label: string; value: string; onChange(v: string): void; rows: number; mono?: boolean; placeholder?: string }): ReactNode {
+function Grow({ id, label, value, onChange, rows, mono, placeholder, readOnly }: { id: string; label: string; value: string; onChange(v: string): void; rows: number; mono?: boolean; readOnly?: boolean; placeholder?: string }): ReactNode {
   return (
     <div className={cn('lore-grow', mono && 'font-mono text-[13px]')} data-text={`${value}\n`}>
-      <textarea id={id} aria-label={label} rows={rows} value={value} placeholder={placeholder} spellCheck={!mono} onChange={(e) => onChange(e.target.value)} />
+      <textarea id={id} aria-label={label} readOnly={readOnly} rows={rows} value={value} placeholder={placeholder} spellCheck={!mono} onChange={(e) => onChange(e.target.value)} />
     </div>
   )
 }
@@ -103,7 +103,7 @@ function Group({ title, children }: { title: string; children: ReactNode }): Rea
 }
 
 /** Une entrée : quatre choses visibles, le reste replié. */
-export function EntryForm({ entry, depth, late, onChange }: { entry: LoreEntry; depth: number; late: Late; onChange(patch: Partial<LoreEntry>): void }): ReactNode {
+export function EntryForm({ entry, depth, late, guest = '', onChange }: { entry: LoreEntry; depth: number; late: Late; /** Le propriétaire, si ce lorebook est à un ami : lui seul écrit du code. */ guest?: string; onChange(patch: Partial<LoreEntry>): void }): ReactNode {
   const v = view(entry)
   const [more, setMore] = useState(false)
   const tokens = useTokens(v.content)
@@ -147,10 +147,10 @@ export function EntryForm({ entry, depth, late, onChange }: { entry: LoreEntry; 
               <Num label="Min messages" help="The chat needs this many messages first." value={v.from} min={0} max={9999} onChange={(n) => onChange({ minMessages: n ?? 0 })} />
               <Num label="Depth" help={late.depth ? 'How many of the last messages are read for the keys.' : UNKNOWN} disabled={!late.depth} value={late.depth && lateValue(entry, late.depth) !== '' ? Number(lateValue(entry, late.depth)) : ''} min={1} max={10}
                 placeholder={`Uses lorebook default (${depth})`} onChange={(n) => onChange({ [late.depth!.field]: n ?? undefined })} />
-              <Item label="Mode" help="Advanced runs your own code on Janitor to decide. This app can’t run it: test it on the site." inline>
-                <Choice<string> label="Mode" className="w-52" value={v.advanced ? 'advanced' : 'standard'} onChange={(activationMode) => onChange({ activationMode })} options={[['standard', 'Standard'], ['advanced', 'Advanced (Script)']]} />
+              <Item label="Mode" help={guest ? `Advanced runs code on Janitor: only @${guest} can change it.` : 'Advanced runs your own code on Janitor to decide. This app can’t run it: test it on the site.'} inline>
+                <Choice<string> label="Mode" disabled={guest !== ''} className="w-52" value={v.advanced ? 'advanced' : 'standard'} onChange={(activationMode) => onChange({ activationMode })} options={[['standard', 'Standard'], ['advanced', 'Advanced (Script)']]} />
               </Item>
-              {v.advanced && <Grow id="lore-code" label="Activation script" mono rows={6} value={v.code} placeholder="return true" onChange={(activationScript) => onChange({ activationScript })} />}
+              {v.advanced && <Grow id="lore-code" label="Activation script" mono readOnly={guest !== ''} rows={6} value={v.code} placeholder="return true" onChange={(activationScript) => onChange({ activationScript })} />}
             </Group>
             <Group title="Where it goes">
               <Place label="Placement" late={late.placement} names={['Default', 'Personality', 'Scenario', 'Example Dialogs']} entry={entry} onChange={onChange} />

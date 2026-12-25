@@ -7,7 +7,7 @@ import { api } from '@/platform/api'
 import { attempt, refresh, useBot, useBotPart, useEditor, useOfficialTags, useSettings, useTags } from '@/lib/state'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { ActionButton, AddChoice, Hint, Panel } from '@/components/common'
+import { ActionButton, AddChoice, Panel } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -64,17 +64,12 @@ export const TagPicker = memo(function TagPicker(): ReactNode {
         <span className={cn('text-xs tabular-nums', full ? 'text-link' : 'text-faint')}>{chosen.length}/{MAX_TAGS}</span>
       </div>
       <div className="glass-2 mt-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-[22px] p-2">
-        {chosen.map((tag) => {
-          const warning = tagWarning(tag)
-          const chip = (
-            <span key={tag} className={cn('inline-flex h-8 items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm',
-              bot.customTags.includes(tag) ? 'border-dashed border-edge-strong text-white' : 'border-edge bg-white/10 text-white', warning && 'text-link')}>
-              {tag}
-              <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-hover" aria-label={`Remove ${tag}`} onClick={() => remove(tag)}><X className="size-3.5" /></button>
-            </span>
-          )
-          return warning ? <Hint key={tag} text={warning}>{chip}</Hint> : chip
-        })}
+        {chosen.map((tag) => (
+          <span key={tag} className={cn('inline-flex h-8 items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm text-white', bot.customTags.includes(tag) ? 'border-dashed border-edge-strong' : 'border-edge bg-white/10')}>
+            {tag}
+            <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-hover" aria-label={`Remove ${tag}`} onClick={() => remove(tag)}><X className="size-3.5" /></button>
+          </span>
+        ))}
         <input id="tag-input" value={query} maxLength={MAX_LEN} disabled={full}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {

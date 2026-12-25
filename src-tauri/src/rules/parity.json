@@ -7,20 +7,6 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   ""
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "empty",
-    "message": "The message is empty.",
-    "excerpt": ""
-   }
-  ]
- },
- {
   "fn": "lintAges",
   "args": [
    "   "
@@ -28,57 +14,12 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "   "
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "empty",
-    "message": "The message is empty.",
-    "excerpt": ""
-   }
-  ]
- },
- {
   "fn": "lintAges",
   "args": [
    "She is 17 years old."
   ],
   "out": [
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (17 years old). Every character must be 18 or older.",
-    "excerpt": "She is 17 years old.…"
-   }
-  ]
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "She is 17 years old."
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (17 years old). Every character must be 18 or older.",
-    "excerpt": "She is 17 years old.…"
-   }
+   "Age under 18 (17 years old). Every character must be 18 or older."
   ]
  },
  {
@@ -87,38 +28,7 @@
    "aged seventeen, now 24"
   ],
   "out": [
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (aged seventeen). Every character must be 18 or older.",
-    "excerpt": "aged seventeen, now 24…"
-   }
-  ]
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "aged seventeen, now 24"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (aged seventeen). Every character must be 18 or older.",
-    "excerpt": "aged seventeen, now 24…"
-   }
+   "Age under 18 (aged seventeen). Every character must be 18 or older."
   ]
  },
  {
@@ -127,38 +37,7 @@
    "A 24 year old who met a 16yo boy"
   ],
   "out": [
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (16yo). Every character must be 18 or older.",
-    "excerpt": "A 24 year old who met a 16yo boy…"
-   }
-  ]
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "A 24 year old who met a 16yo boy"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (16yo). Every character must be 18 or older.",
-    "excerpt": "A 24 year old who met a 16yo boy…"
-   }
+   "Age under 18 (16yo). Every character must be 18 or older."
   ]
  },
  {
@@ -167,38 +46,7 @@
    "turned twelve 3 years ago"
   ],
   "out": [
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (turned twelve). Every character must be 18 or older.",
-    "excerpt": "turned twelve 3 years ago…"
-   }
-  ]
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "turned twelve 3 years ago"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (turned twelve). Every character must be 18 or older.",
-    "excerpt": "turned twelve 3 years ago…"
-   }
+   "Age under 18 (turned twelve). Every character must be 18 or older."
   ]
  },
  {
@@ -209,87 +57,12 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "age: 5 months"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   }
-  ]
- },
- {
   "fn": "lintAges",
   "args": [
    "the loli in high school, a teenager"
   ],
   "out": [
-   {
-    "level": "error",
-    "code": "age",
-    "message": "“loli” suggests a minor. Remove it.",
-    "excerpt": "the loli in high school, a teenager…"
-   },
-   {
-    "level": "warning",
-    "code": "age-context",
-    "message": "“high school” may suggest a minor. Prefer “college” or “university”.",
-    "excerpt": "the loli in high school, a teenager…"
-   },
-   {
-    "level": "warning",
-    "code": "age-context",
-    "message": "“teenager” may suggest a minor. Prefer “college” or “university”.",
-    "excerpt": "…e loli in high school, a teenager…"
-   }
-  ]
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "the loli in high school, a teenager"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "error",
-    "code": "age",
-    "message": "“loli” suggests a minor. Remove it.",
-    "excerpt": "the loli in high school, a teenager…"
-   },
-   {
-    "level": "warning",
-    "code": "age-context",
-    "message": "“high school” may suggest a minor. Prefer “college” or “university”.",
-    "excerpt": "the loli in high school, a teenager…"
-   },
-   {
-    "level": "warning",
-    "code": "age-context",
-    "message": "“teenager” may suggest a minor. Prefer “college” or “university”.",
-    "excerpt": "…e loli in high school, a teenager…"
-   }
+   "“loli” suggests a minor. Remove it."
   ]
  },
  {
@@ -298,38 +71,7 @@
    "She is a twenty-one years old woman."
   ],
   "out": [
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (one years old). Every character must be 18 or older.",
-    "excerpt": "She is a twenty-one years old woman.…"
-   }
-  ]
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "She is a twenty-one years old woman."
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "error",
-    "code": "age",
-    "message": "Age under 18 (one years old). Every character must be 18 or older.",
-    "excerpt": "She is a twenty-one years old woman.…"
-   }
+   "Age under 18 (one years old). Every character must be 18 or older."
   ]
  },
  {
@@ -340,28 +82,7 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "*{{user}} walks in.* \"Hi.\""
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "user-acts",
-    "message": "{{user}} acts (“{{user}} walks”). Describe only the character.",
-    "excerpt": "*{{user}} walks in.* \"Hi.\"…"
-   }
-  ]
- },
- {
   "fn": "lintAges",
-  "args": [
-   "\"{{user}} walks in,\" *she thinks about it.* \"ok\""
-  ],
-  "out": []
- },
- {
-  "fn": "lintFirstMessage",
   "args": [
    "\"{{user}} walks in,\" *she thinks about it.* \"ok\""
   ],
@@ -375,51 +96,11 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "{{user}}: hello"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "user-speaks",
-    "message": "{{user}} speaks. The character must never speak for them.",
-    "excerpt": "{{user}}: hello…"
-   },
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   }
-  ]
- },
- {
   "fn": "lintAges",
   "args": [
    "*She waves.* \"Hey,\" {{user}} says."
   ],
   "out": []
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "*She waves.* \"Hey,\" {{user}} says."
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "user-speaks",
-    "message": "{{user}} speaks. The character must never speak for them.",
-    "excerpt": "*She waves.* \"Hey,\" {{user}} says.…"
-   }
-  ]
  },
  {
   "fn": "lintAges",
@@ -429,69 +110,11 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "{{char}} looks. {user}"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "macro",
-    "message": "Macro {{char}} is unusual here: only {{user}} is expected.",
-    "excerpt": "{{char}} looks. {user}…"
-   },
-   {
-    "level": "error",
-    "code": "macro",
-    "message": "Macro {user} is misspelled: use {{user}}.",
-    "excerpt": "{{char}} looks. {user}…"
-   },
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   }
-  ]
- },
- {
   "fn": "lintAges",
   "args": [
    "*I look at you.* no quotes"
   ],
   "out": []
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "*I look at you.* no quotes"
-  ],
-  "out": [
-   {
-    "level": "warning",
-    "code": "no-dialogue",
-    "message": "No dialogue in \"quotes\".",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "person",
-    "message": "First-person narration. The expected style is third person.",
-    "excerpt": "*I look at you.* no quotes…"
-   },
-   {
-    "level": "warning",
-    "code": "person",
-    "message": "Second-person narration (“you”). Use {{user}}.",
-    "excerpt": "*I look at you.* no quotes…"
-   }
-  ]
  },
  {
   "fn": "lintAges",
@@ -501,20 +124,6 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "*She grabs {{user}}'s hand; {{user}}'s hands trembles.* “Come.”"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "user-acts",
-    "message": "{{user}} acts (“{{user}}'s hands trembles”). Describe only the character.",
-    "excerpt": "…e grabs {{user}}'s hand; {{user}}'s hands trembles.* “Come.”…"
-   }
-  ]
- },
- {
   "fn": "lintAges",
   "args": [
    "*open asterisk \"x\""
@@ -522,34 +131,7 @@
   "out": []
  },
  {
-  "fn": "lintFirstMessage",
-  "args": [
-   "*open asterisk \"x\""
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "no-narration",
-    "message": "No narration between *asterisks*.",
-    "excerpt": ""
-   },
-   {
-    "level": "warning",
-    "code": "asterisks",
-    "message": "Odd number of asterisks: a narration isn’t closed.",
-    "excerpt": ""
-   }
-  ]
- },
- {
   "fn": "lintAges",
-  "args": [
-   "*{{user}} slowly and quietly sits down* “a”"
-  ],
-  "out": []
- },
- {
-  "fn": "lintFirstMessage",
   "args": [
    "*{{user}} slowly and quietly sits down* “a”"
   ],
@@ -561,20 +143,6 @@
    "{{user}} just nods. *ok then* \"a\""
   ],
   "out": []
- },
- {
-  "fn": "lintFirstMessage",
-  "args": [
-   "{{user}} just nods. *ok then* \"a\""
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "user-acts",
-    "message": "{{user}} acts (“{{user}} just nods”). Describe only the character.",
-    "excerpt": "{{user}} just nods. *ok then* \"a\"…"
-   }
-  ]
  },
  {
   "fn": "countTokens",
@@ -798,7 +366,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -1061,7 +628,6 @@
      }
     ]
    },
-   true,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -1254,7 +820,7 @@
     }
    ]
   ],
-  "out": "<p><img src=\"jcs://bots/x/public/top0.webp\"></p>\n<div style=\"background-color:#1b1c22;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27%3E%3Ccircle cx=%273%27 cy=%273%27 r=%271.5%27 fill=%27%232d2f38%27/%3E%3Ccircle cx=%279%27 cy=%279%27 r=%271.5%27 fill=%27%232d2f38%27/%3E%3C/svg%3E');color:#e6e2da;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-size:16px;line-height:1.6;padding:16px\"><div style=\"height:130px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 600 130%27 width=%27600%27 height=%27130%27%3E%3Crect width=%27600%27 height=%27130%27 fill=%27%23e6e2da%27/%3E%3Cpath d=%27M155 107 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M84 14 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M197 104 H600%27 stroke=%27%2315161b%27 stroke-width=%273.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M132 82 H600%27 stroke=%27%2315161b%27 stroke-width=%273.1%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M15 101 H600%27 stroke=%27%2315161b%27 stroke-width=%272.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M28 73 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M173 128 H600%27 stroke=%27%2315161b%27 stroke-width=%272.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M79 119 H600%27 stroke=%27%2315161b%27 stroke-width=%273.1%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M109 107 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M161 123 H600%27 stroke=%27%2315161b%27 stroke-width=%273.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M124 97 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M90 84 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M259 27 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M226 122 H600%27 stroke=%27%2315161b%27 stroke-width=%273.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M0 16 H600%27 stroke=%27%2315161b%27 stroke-width=%271.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M150 108 H600%27 stroke=%27%2315161b%27 stroke-width=%270.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M187 23 H600%27 stroke=%27%2315161b%27 stroke-width=%272.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 9 H600%27 stroke=%27%2315161b%27 stroke-width=%270.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M162 123 H600%27 stroke=%27%2315161b%27 stroke-width=%272.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M167 26 H600%27 stroke=%27%2315161b%27 stroke-width=%273.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M246 95 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.4s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M200 14 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M229 51 H600%27 stroke=%27%2315161b%27 stroke-width=%271.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M224 111 H600%27 stroke=%27%2315161b%27 stroke-width=%273.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M91 30 H600%27 stroke=%27%2315161b%27 stroke-width=%272.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M245 69 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M231 76 H600%27 stroke=%27%2315161b%27 stroke-width=%271.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M170 64 H600%27 stroke=%27%2315161b%27 stroke-width=%273.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M77 7 H600%27 stroke=%27%2315161b%27 stroke-width=%271.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M91 7 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M118 38 H600%27 stroke=%27%2315161b%27 stroke-width=%272.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M238 82 H600%27 stroke=%27%2315161b%27 stroke-width=%273.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M106 5 H600%27 stroke=%27%2315161b%27 stroke-width=%272.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M221 47 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M157 97 H600%27 stroke=%27%2315161b%27 stroke-width=%272.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M98 5 H600%27 stroke=%27%2315161b%27 stroke-width=%272.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M40 128 H600%27 stroke=%27%2315161b%27 stroke-width=%271.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M9 7 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M247 40 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M150 115 H600%27 stroke=%27%2315161b%27 stroke-width=%272.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M83 17 H600%27 stroke=%27%2315161b%27 stroke-width=%271.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M117 73 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M71 38 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M53 72 H600%27 stroke=%27%2315161b%27 stroke-width=%273.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M246 62 H600%27 stroke=%27%2315161b%27 stroke-width=%270.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M161 95 H600%27 stroke=%27%2315161b%27 stroke-width=%273.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M0 0 H120 L60 130 H0 Z%27 fill=%27%23e4505f%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;border:4px solid #e6e2da;background-size:cover;margin-top:0;\"></div><h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">About her</h2><div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"jcs://bots/x/public/about0.webp\" style=\"display:block;width:100%;\"></div><div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">She keeps the <strong>light</strong>.<br>Always.</p><p style=\"margin:10px 0\">Even <em>now</em> &#96;&#36;{x}&#96;</p></div>\n<div style=\"background-color:#e6e2da;color:#15161b;border-radius:50% / 42%;padding:32px 48px;margin:24px auto;max-width:460px;text-align:center;font-weight:bold;font-size:18px\">She keeps the <strong>light</strong>.<br>Always.<br><br>Even <em>now</em> &#96;&#36;{x}&#96;</div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Where it starts</h2><div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><img src=\"jcs://bots/x/public/scenario0.webp\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#e4505f;margin:0 0 4px\">The door</h3><p style=\"margin:10px 0\"><em>She opens the door, soaked.</em> &quot;You again?&quot; <em>Her hand stays on the latch while the wind pulls at your coat and the lamp goes out above them both, twice.</em> &quot;Fine. Come in.</p></div></div><div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><img src=\"jcs://bots/x/public/scenario1.webp\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#e4505f;margin:0 0 4px\">Scenario 2</h3><p style=\"margin:10px 0\"><em>Second.</em> &quot;Oh.&quot; New <strong>line</strong> &amp; &lt;b&gt;.</p></div></div><div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><img src=\"jcs://bots/x/public/custom0.webp\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#e4505f;margin:0 0 4px\">Yours</h3><p style=\"margin:10px 0\">Free scene.</p></div></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Gallery</h2><div style=\"display:flex;flex-wrap:wrap\"><div style=\"flex:1 1 45%;min-width:140px\"><div style=\"border:4px solid #e6e2da;margin:6px\"><img src=\"jcs://bots/x/public/gallery0.webp\" style=\"display:block;width:100%;\"></div></div><div style=\"flex:1 1 45%;min-width:140px\"><div style=\"border:4px solid #e6e2da;margin:6px\"><img src=\"jcs://bots/x/public/gallery1.webp\" style=\"display:block;width:100%;\"></div></div></div>\n<div style=\"height:26px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 500 26%27 width=%27500%27 height=%2726%27%3E%3Cpath d=%27M0 22 L500 4%27 stroke=%27%23e6e2da%27 stroke-width=%273%27/%3E%3Cpath d=%27M160 23 L340 10%27 stroke=%27%23e4505f%27 stroke-width=%277%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 200;200 0;200 0%27 keyTimes=%270;.2;1%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;background-size:100% 100%;\"></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Good to know</h2><div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">114 permanent tokens, 81 in the first message.</p><p style=\"margin:10px 0\"><em>She opens the door, soaked.</em> &quot;You again?&quot; <em>Her hand stays on the latch while the wind pulls at your coat and the lamp goes out above them both, twice.</em> &quot;Fine. Come in. Do not touch anything.&quot; <em>She steps aside without looking up, counting the seconds between two flashes of light, one after the other, until the storm covers her voice.</em></p></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Join us</h2><div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">She keeps the <strong>light</strong>.<br>Always.</p><p style=\"margin:10px 0\">Even <em>now</em> &#96;&#36;{x}&#96;</p></div><a href=\"https://discord.gg/x\" style=\"display:block;border:4px solid #e6e2da;background-color:#e4505f;color:#15161b;margin:16px 0;text-decoration:none;font-weight:900\"><img src=\"https://x.test/a.webp?a=1&amp;b=2\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><span style=\"display:block;padding:9px 16px\">Join &quot;us&quot;</span></a>\n<p>raw</p>\n<div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">Only text</p></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">One</h2><div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"jcs://bots/x/public/gallery0.webp\" style=\"display:block;width:100%;\"></div><div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"jcs://bots/x/public/gallery1.webp\" style=\"display:block;width:100%;\"></div></div>"
+  "out": "<p><img src=\"https://ella.janitorai.com/media-approved/top0.webp\"></p>\n<div style=\"background-color:#1b1c22;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27%3E%3Ccircle cx=%273%27 cy=%273%27 r=%271.5%27 fill=%27%232d2f38%27/%3E%3Ccircle cx=%279%27 cy=%279%27 r=%271.5%27 fill=%27%232d2f38%27/%3E%3C/svg%3E');color:#e6e2da;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-size:16px;line-height:1.6;padding:16px\"><div style=\"height:130px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 600 130%27 width=%27600%27 height=%27130%27%3E%3Crect width=%27600%27 height=%27130%27 fill=%27%23e6e2da%27/%3E%3Cpath d=%27M155 107 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M84 14 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M197 104 H600%27 stroke=%27%2315161b%27 stroke-width=%273.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M132 82 H600%27 stroke=%27%2315161b%27 stroke-width=%273.1%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M15 101 H600%27 stroke=%27%2315161b%27 stroke-width=%272.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M28 73 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M173 128 H600%27 stroke=%27%2315161b%27 stroke-width=%272.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M79 119 H600%27 stroke=%27%2315161b%27 stroke-width=%273.1%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M109 107 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M161 123 H600%27 stroke=%27%2315161b%27 stroke-width=%273.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M124 97 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M90 84 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M259 27 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M226 122 H600%27 stroke=%27%2315161b%27 stroke-width=%273.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M0 16 H600%27 stroke=%27%2315161b%27 stroke-width=%271.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M150 108 H600%27 stroke=%27%2315161b%27 stroke-width=%270.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M187 23 H600%27 stroke=%27%2315161b%27 stroke-width=%272.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 9 H600%27 stroke=%27%2315161b%27 stroke-width=%270.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M162 123 H600%27 stroke=%27%2315161b%27 stroke-width=%272.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M167 26 H600%27 stroke=%27%2315161b%27 stroke-width=%273.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M246 95 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.4s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M200 14 H600%27 stroke=%27%2315161b%27 stroke-width=%273.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M229 51 H600%27 stroke=%27%2315161b%27 stroke-width=%271.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M224 111 H600%27 stroke=%27%2315161b%27 stroke-width=%273.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M91 30 H600%27 stroke=%27%2315161b%27 stroke-width=%272.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M245 69 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.5s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M231 76 H600%27 stroke=%27%2315161b%27 stroke-width=%271.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M170 64 H600%27 stroke=%27%2315161b%27 stroke-width=%273.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M77 7 H600%27 stroke=%27%2315161b%27 stroke-width=%271.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M91 7 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M118 38 H600%27 stroke=%27%2315161b%27 stroke-width=%272.0%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M238 82 H600%27 stroke=%27%2315161b%27 stroke-width=%273.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M106 5 H600%27 stroke=%27%2315161b%27 stroke-width=%272.5%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M221 47 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.1s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M157 97 H600%27 stroke=%27%2315161b%27 stroke-width=%272.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M98 5 H600%27 stroke=%27%2315161b%27 stroke-width=%272.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M40 128 H600%27 stroke=%27%2315161b%27 stroke-width=%271.4%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M9 7 H600%27 stroke=%27%2315161b%27 stroke-width=%270.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.7s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M247 40 H600%27 stroke=%27%2315161b%27 stroke-width=%271.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M150 115 H600%27 stroke=%27%2315161b%27 stroke-width=%272.3%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M83 17 H600%27 stroke=%27%2315161b%27 stroke-width=%271.8%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M117 73 H600%27 stroke=%27%2315161b%27 stroke-width=%272.6%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%273.9s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M71 38 H600%27 stroke=%27%2315161b%27 stroke-width=%272.2%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%272.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M53 72 H600%27 stroke=%27%2315161b%27 stroke-width=%273.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M246 62 H600%27 stroke=%27%2315161b%27 stroke-width=%270.7%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.3s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M161 95 H600%27 stroke=%27%2315161b%27 stroke-width=%273.9%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 700;700 0;700 0%27 keyTimes=%270;.35;1%27 dur=%274.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M0 0 H120 L60 130 H0 Z%27 fill=%27%23e4505f%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;border:4px solid #e6e2da;background-size:cover;margin-top:0;\"></div><h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">About her</h2><div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"https://ella.janitorai.com/media-approved/about0.webp\" style=\"display:block;width:100%;\"></div><div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">She keeps the <strong>light</strong>.<br>Always.</p><p style=\"margin:10px 0\">Even <em>now</em> &#96;&#36;{x}&#96;</p></div>\n<div style=\"background-color:#e6e2da;color:#15161b;border-radius:50% / 42%;padding:32px 48px;margin:24px auto;max-width:460px;text-align:center;font-weight:bold;font-size:18px\">She keeps the <strong>light</strong>.<br>Always.<br><br>Even <em>now</em> &#96;&#36;{x}&#96;</div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Where it starts</h2><div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><img src=\"https://ella.janitorai.com/media-approved/scenario0.webp\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#e4505f;margin:0 0 4px\">The door</h3><p style=\"margin:10px 0\"><em>She opens the door, soaked.</em> &quot;You again?&quot; <em>Her hand stays on the latch while the wind pulls at your coat and the lamp goes out above them both, twice.</em> &quot;Fine. Come in.</p></div></div><div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#e4505f;margin:0 0 4px\">Scenario 2</h3><p style=\"margin:10px 0\"><em>Second.</em> &quot;Oh.&quot; New <strong>line</strong> &amp; &lt;b&gt;.</p></div></div><div style=\"border:4px solid #e6e2da;background-color:#15161b;margin:22px 0\"><img src=\"https://ella.janitorai.com/media-approved/custom0.webp\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><div style=\"padding:12px 18px 14px\"><h3 style=\"font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:21px;color:#e4505f;margin:0 0 4px\">Yours</h3><p style=\"margin:10px 0\">Free scene.</p></div></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Gallery</h2><div style=\"display:flex;flex-wrap:wrap\"><div style=\"flex:1 1 45%;min-width:140px\"><div style=\"border:4px solid #e6e2da;margin:6px\"><img src=\"https://ella.janitorai.com/media-approved/gallery0.webp\" style=\"display:block;width:100%;\"></div></div><div style=\"flex:1 1 45%;min-width:140px\"><div style=\"border:4px solid #e6e2da;margin:6px\"><img src=\"https://ella.janitorai.com/media-approved/gallery1.webp\" style=\"display:block;width:100%;\"></div></div></div>\n<div style=\"height:26px;margin:18px auto;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 500 26%27 width=%27500%27 height=%2726%27%3E%3Cpath d=%27M0 22 L500 4%27 stroke=%27%23e6e2da%27 stroke-width=%273%27/%3E%3Cpath d=%27M160 23 L340 10%27 stroke=%27%23e4505f%27 stroke-width=%277%27%3E%3Canimate attributeName=%27stroke-dasharray%27 values=%270 200;200 0;200 0%27 keyTimes=%270;.2;1%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:contain;background-size:100% 100%;\"></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Good to know</h2><div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">114 permanent tokens, 81 in the first message.</p><p style=\"margin:10px 0\"><em>She opens the door, soaked.</em> &quot;You again?&quot; <em>Her hand stays on the latch while the wind pulls at your coat and the lamp goes out above them both, twice.</em> &quot;Fine. Come in. Do not touch anything.&quot; <em>She steps aside without looking up, counting the seconds between two flashes of light, one after the other, until the storm covers her voice.</em></p></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">Join us</h2><div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">She keeps the <strong>light</strong>.<br>Always.</p><p style=\"margin:10px 0\">Even <em>now</em> &#96;&#36;{x}&#96;</p></div><a href=\"https://discord.gg/x\" style=\"display:block;border:4px solid #e6e2da;background-color:#e4505f;color:#15161b;margin:16px 0;text-decoration:none;font-weight:900\"><img src=\"https://x.test/a.webp?a=1&amp;b=2\" style=\"display:block;width:100%;border-bottom:4px solid #e6e2da;\"><span style=\"display:block;padding:9px 16px\">Join &quot;us&quot;</span></a>\n<p>raw</p>\n<div style=\"background-color:#15161b;border:4px solid #e6e2da;padding:14px 20px\"><p style=\"margin:10px 0\">Only text</p></div>\n<h2 style=\"display:inline-block;background-color:#e6e2da;color:#15161b;font-family:'Trebuchet MS','Segoe UI',sans-serif;font-weight:900;font-size:25px;line-height:1.2;padding:6px 18px 7px;margin:30px 0 14px;transform:rotate(-1.5deg)\">One</h2><div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"https://ella.janitorai.com/media-approved/gallery0.webp\" style=\"display:block;width:100%;\"></div><div style=\"border:4px solid #e6e2da;margin:14px 0\"><img src=\"https://ella.janitorai.com/media-approved/gallery1.webp\" style=\"display:block;width:100%;\"></div></div>"
  },
  {
   "fn": "buildBio",
@@ -1324,7 +890,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -1587,7 +1152,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -1850,7 +1414,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -2113,7 +1676,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -2376,7 +1938,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -2505,7 +2066,6 @@
      }
     ]
    },
-   false,
    {
     "id": "b1",
     "title": "The Lighthouse Keeper <Lies>",
@@ -2595,208 +2155,160 @@
   "out": "<p>mine</p>"
  },
  {
-  "fn": "validateBio",
+  "fn": "finalBio",
   "args": [
-   ""
+   "<p>a<img alt=\"x\" src=\"jcs:00000000-0000-4000-8000-000000000001\">b</p><div style=\"background:url(jcs:00000000-0000-4000-8000-000000000001)\">jcs:// jcs:x</div>",
+   [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "slot": "gallery",
+     "position": 0,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "",
+     "src": "jcs://bots/x/public/gallery0.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "slot": "gallery",
+     "position": 1,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/a.webp?a=1&b=2",
+     "src": "jcs://bots/x/public/gallery1.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "slot": "perso",
+     "position": 0,
+     "isPrivate": true,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/p.webp",
+     "src": "jcs://bots/x/public/perso0.webp"
+    }
+   ]
   ],
-  "out": [
-   {
-    "level": "error",
-    "code": "first-element",
-    "message": "Tip: a bio usually starts with a plain top image, <p><img src=\"…\"></p>."
-   },
-   {
-    "level": "info",
-    "code": "images",
-    "message": "0 images in the bio. Goal: 13 to 37."
-   }
-  ]
+  "out": "<p>ab</p><div style=\"background:url()\">jcs:// jcs:x</div>"
  },
  {
-  "fn": "validateBio",
+  "fn": "finalBio",
   "args": [
-   "<p><img src=\"https://x.test/a.webp\"></p>\n<p><img src=\"b\"></p>text"
+   "<p>a<img alt=\"x\" src=\"jcs:00000000-0000-4000-8000-000000000002\">b</p><div style=\"background:url(jcs:00000000-0000-4000-8000-000000000002)\">jcs:// jcs:x</div>",
+   [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "slot": "gallery",
+     "position": 0,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "",
+     "src": "jcs://bots/x/public/gallery0.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "slot": "gallery",
+     "position": 1,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/a.webp?a=1&b=2",
+     "src": "jcs://bots/x/public/gallery1.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "slot": "perso",
+     "position": 0,
+     "isPrivate": true,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/p.webp",
+     "src": "jcs://bots/x/public/perso0.webp"
+    }
+   ]
   ],
-  "out": [
-   {
-    "level": "info",
-    "code": "images",
-    "message": "2 images in the bio. Goal: 13 to 37."
-   }
-  ]
+  "out": "<p>a<img alt=\"x\" src=\"https://x.test/a.webp?a=1&amp;b=2\">b</p><div style=\"background:url(https://x.test/a.webp?a=1&amp;b=2)\">jcs:// jcs:x</div>"
  },
  {
-  "fn": "validateBio",
+  "fn": "finalBio",
   "args": [
-   "<p><img src=\"\"></p>text<img src=\"\">"
+   "<p>a<img alt=\"x\" src=\"jcs:00000000-0000-4000-8000-000000000003\">b</p><div style=\"background:url(jcs:00000000-0000-4000-8000-000000000003)\">jcs:// jcs:x</div>",
+   [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "slot": "gallery",
+     "position": 0,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "",
+     "src": "jcs://bots/x/public/gallery0.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "slot": "gallery",
+     "position": 1,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/a.webp?a=1&b=2",
+     "src": "jcs://bots/x/public/gallery1.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "slot": "perso",
+     "position": 0,
+     "isPrivate": true,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/p.webp",
+     "src": "jcs://bots/x/public/perso0.webp"
+    }
+   ]
   ],
-  "out": [
-   {
-    "level": "error",
-    "code": "top-missing",
-    "message": "The top image has no URL."
-   },
-   {
-    "level": "error",
-    "code": "text-under-top",
-    "message": "Tip: put an image or an ornament right under the top image, before the text."
-   },
-   {
-    "level": "error",
-    "code": "empty-image",
-    "message": "An image has no URL."
-   },
-   {
-    "level": "info",
-    "code": "images",
-    "message": "2 images in the bio. Goal: 13 to 37."
-   }
-  ]
+  "out": "<p>ab</p><div style=\"background:url()\">jcs:// jcs:x</div>"
  },
  {
-  "fn": "validateBio",
+  "fn": "finalBio",
   "args": [
-   "<p><img src=\"jcs://x/perso/a.png\"></p><script>1</script><style>"
+   "<p>a<img alt=\"x\" src=\"jcs:00000000-0000-4000-8000-000000000004\">b</p><div style=\"background:url(jcs:00000000-0000-4000-8000-000000000004)\">jcs:// jcs:x</div>",
+   [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "slot": "gallery",
+     "position": 0,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "",
+     "src": "jcs://bots/x/public/gallery0.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "slot": "gallery",
+     "position": 1,
+     "isPrivate": false,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/a.webp?a=1&b=2",
+     "src": "jcs://bots/x/public/gallery1.webp"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "slot": "perso",
+     "position": 0,
+     "isPrivate": true,
+     "qcStatus": "ok",
+     "chosen": false,
+     "mediaUrl": "https://x.test/p.webp",
+     "src": "jcs://bots/x/public/perso0.webp"
+    }
+   ]
   ],
-  "out": [
-   {
-    "level": "error",
-    "code": "text-under-top",
-    "message": "Tip: put an image or an ornament right under the top image, before the text."
-   },
-   {
-    "level": "error",
-    "code": "script",
-    "message": "JavaScript isn’t allowed in a bio."
-   },
-   {
-    "level": "warning",
-    "code": "style-tag",
-    "message": "<style> tag: prefer inline styles."
-   },
-   {
-    "level": "error",
-    "code": "local-image",
-    "message": "An image points to your computer. Link its Media Library URL."
-   },
-   {
-    "level": "error",
-    "code": "private-image",
-    "message": "An image from the perso folder is used."
-   },
-   {
-    "level": "info",
-    "code": "images",
-    "message": "1 images in the bio. Goal: 13 to 37."
-   }
-  ]
- },
- {
-  "fn": "validateBio",
-  "args": [
-   "<div style=\"background:#fff\">` ${x} 100% %20 <details><details><details></div>"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "backtick",
-    "message": "A backtick (`) would break the console script. Remove it."
-   },
-   {
-    "level": "error",
-    "code": "template",
-    "message": "The sequence “${” would break the console script. Remove it."
-   },
-   {
-    "level": "error",
-    "code": "first-element",
-    "message": "Tip: a bio usually starts with a plain top image, <p><img src=\"…\"></p>."
-   },
-   {
-    "level": "warning",
-    "code": "gadgets",
-    "message": "3 gadgets (dropdowns, gauges…). Keep what matters."
-   },
-   {
-    "level": "warning",
-    "code": "white-theme",
-    "message": "White or near-white background: pick a coloured or dark theme."
-   },
-   {
-    "level": "info",
-    "code": "images",
-    "message": "0 images in the bio. Goal: 13 to 37."
-   }
-  ]
- },
- {
-  "fn": "validateBio",
-  "args": [
-   "<h2 style=\"text-transform:uppercase;letter-spacing:2px;text-shadow:0 0 1px\">HELLO</h2> 🎉🎉🎉🎉🎉🎉🎉"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "first-element",
-    "message": "Tip: a bio usually starts with a plain top image, <p><img src=\"…\"></p>."
-   },
-   {
-    "level": "warning",
-    "code": "glow-caps",
-    "message": "Glowing letter-spaced capitals: the “made by AI” cliché."
-   },
-   {
-    "level": "warning",
-    "code": "emoji",
-    "message": "7 emojis: keep a few at most."
-   },
-   {
-    "level": "info",
-    "code": "images",
-    "message": "0 images in the bio. Goal: 13 to 37."
-   }
-  ]
- },
- {
-  "fn": "validateBio",
-  "args": [
-   "%40keyframes x"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "first-element",
-    "message": "Tip: a bio usually starts with a plain top image, <p><img src=\"…\"></p>."
-   },
-   {
-    "level": "error",
-    "code": "css-animation",
-    "message": "CSS animation found. Use SVG SMIL (<animate>, animateTransform, animateMotion)."
-   },
-   {
-    "level": "info",
-    "code": "images",
-    "message": "0 images in the bio. Goal: 13 to 37."
-   }
-  ]
- },
- {
-  "fn": "validateBio",
-  "args": [
-   "<img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img><img>"
-  ],
-  "out": [
-   {
-    "level": "error",
-    "code": "first-element",
-    "message": "Tip: a bio usually starts with a plain top image, <p><img src=\"…\"></p>."
-   },
-   {
-    "level": "warning",
-    "code": "images",
-    "message": "40 images: past 37, the page gets heavy."
-   }
-  ]
+  "out": "<p>ab</p><div style=\"background:url()\">jcs:// jcs:x</div>"
  },
  {
   "fn": "scenarioTeaser",

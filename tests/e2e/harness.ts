@@ -170,14 +170,17 @@ export async function launch(dir: string, keyring = false, real = false): Promis
   if (!real) ({ browser, page } = await openInterface(port))
 }
 /** Une deuxième app, sur un autre ordinateur : ses données, son trousseau et son écran à elle. */
-export interface Second { page: Page; dir: string; call<T = unknown>(ns: string, method: string, ...args: unknown[]): Promise<T>; ask<T = unknown>(op: string, body?: object): Promise<T>; quit(): Promise<void> }
+export interface Second { page: Page; dir: string; call<T = unknown>(ns: string, method: string, ...args: unknown[]): Promise<T>; ask<T = unknown>(op: string, body?: object): Promise<T>; quit(): Promise<void>; /** La rouvre avec ses données. */ again(): Promise<void> }
 export async function second(name: string): Promise<Second> {
   const dir = join(work, name)
   mkdirSync(dir, { recursive: true })
-  const { engine, port } = await run(dir, !WINDOWS_PAL, false, `session-${name}`, WINDOWS_PAL)
-  const { browser, page } = await openInterface(port)
+  const open = async (): Promise<{ engine: ChildProcess; port: number; browser: Browser; page: Page }> => {
+    const { engine, port } = await run(dir, !WINDOWS_PAL, false, `session-${name}`, WINDOWS_PAL)
+    return { engine, port, ...await openInterface(port) }
+  }
+  let { engine, port, browser, page } = await open()
   return {
-    page, dir, ask: (op, body) => askAt(port, op, body),
+    get page() { return page }, dir, again: async () => { ({ engine, port, browser, page } = await open()) }, ask: (op, body) => askAt(port, op, body),
     call: async <T>(ns: string, method: string, ...args: unknown[]) => {
       const res = await askAt<Envelope>(port, 'bridge', { ns, method, args })
       if (!res.ok) throw new Error(`${ns}.${method} → ${res.error.code} ${res.error.message}`)

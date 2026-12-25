@@ -214,3 +214,31 @@
 .segments button:disabled {
   opacity: 0.5;
 }
+
+/* La barre de l'éditeur de bio. */
+.bio-tool {
+  display: grid;
+  min-width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--muted-foreground);
+}
+.bio-tool:hover {
+  background: var(--hover);
+  color: #fff;
+}
+.bio-tool[aria-pressed='true'] {
+  background: rgba(242, 100, 90, 0.14);
+  color: #ff8a7a;
+}
+.bio-tool:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.bio-gap {
+  width: 1px;
+  height: 20px;
+  margin: 0 5px;
+  background: var(--edge);
+}

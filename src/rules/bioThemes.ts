@@ -16,8 +16,6 @@ export interface ThemeParts {
 }
 export interface Theme {
   id: string
-  name: string
-  description: string
   accent: string
   build(accent: string): ThemeParts
 }
@@ -49,8 +47,6 @@ const noise = (i: number, salt = 1): number => {
 // ───────────── Grimoire gothique ─────────────
 const grimoire: Theme = {
   id: 'grimoire',
-  name: 'Gothic grimoire',
-  description: 'Gold double frame, arched images, fleurons and a turning sigil.',
   accent: '#c9a45c',
   build(a) {
     const serif = "Georgia,'Times New Roman',serif"
@@ -88,8 +84,6 @@ const grimoire: Theme = {
 // ───────────── Manga ─────────────
 const manga: Theme = {
   id: 'manga',
-  name: 'Manga page',
-  description: 'Ink, halftone dots, offset panels and speed lines.',
   accent: '#e4505f',
   build(a) {
     const sans = "'Trebuchet MS','Segoe UI',sans-serif"
@@ -119,8 +113,6 @@ const manga: Theme = {
 // ───────────── Néon urbain ─────────────
 const neon: Theme = {
   id: 'neon',
-  name: 'Urban neon',
-  description: 'A wet street at night, one lit sign, windows going dark.',
   accent: '#e9738f',
   build(a) {
     const sans = "'Segoe UI',Roboto,'Helvetica Neue',sans-serif"
@@ -150,8 +142,6 @@ const neon: Theme = {
 // ───────────── Journal kraft ─────────────
 const journal: Theme = {
   id: 'journal',
-  name: 'Annotated journal',
-  description: 'Kraft paper, taped photos and pen notes that draw themselves.',
   accent: '#8e2b21',
   build(a) {
     const type = "'Courier New',Courier,monospace"
@@ -179,8 +169,6 @@ const journal: Theme = {
 // ───────────── Velours ─────────────
 const velours: Theme = {
   id: 'velours',
-  name: 'Velvet curtain',
-  description: 'A closed theatre: burgundy folds, a sweeping spotlight, ticket-shaped cards.',
   accent: '#d8b27a',
   build(a) {
     const serif = "'Book Antiqua','Palatino Linotype',Palatino,serif"
@@ -207,8 +195,6 @@ const velours: Theme = {
 // ───────────── Herbier nocturne ─────────────
 const herbier: Theme = {
   id: 'herbier',
-  name: 'Night herbarium',
-  description: 'Dark green botanical plates, drifting fireflies, specimen labels.',
   accent: '#d6c26a',
   build(a) {
     const serif = "Garamond,'EB Garamond','Times New Roman',serif"

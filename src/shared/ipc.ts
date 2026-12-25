@@ -175,20 +175,32 @@ export interface Api {
     snapshot(id: string, note: string): Promise<void>
     restoreLocal(versionId: string): Promise<void>
   }
-  /** Bots faits à plusieurs, avec un lien d'invitation. */
+  /** Bots, lorebooks et prompts à plusieurs, avec un lien d'invitation. */
   team: {
     list(): Promise<T.Team[]>
     /** Rend le lien ; le même tant que le partage dure. */
-    share(botId: string): Promise<T.Team>
-    /** Rend l'identifiant de ma copie du bot. */
-    join(link: string): Promise<string>
+    share(kind: T.TeamKind, id: string): Promise<T.Team>
+    /** Rend ce que c'est, et l'identifiant de ma copie. */
+    join(link: string): Promise<{ id: string; kind: T.TeamKind }>
     /** L'invitation que je viens de cliquer hors de l'app, une seule fois. */
     invited(): Promise<string | null>
-    stop(botId: string): Promise<void>
-    read(botId: string): Promise<T.TeamDoc>
+    stop(id: string): Promise<void>
+    read(id: string): Promise<T.TeamDoc>
     /** base : ce que je voyais avant ; mine : ce que j'ai écrit. Seulement les champs changés. */
-    edit(botId: string, seq: number, base: Partial<T.SharedDoc>, mine: Partial<T.SharedDoc>): Promise<T.TeamDoc>
-    at(botId: string, field: string | null): Promise<void>
+    edit(id: string, seq: number, base: object, mine: object): Promise<T.TeamDoc>
+    at(id: string, field: string | null): Promise<void>
+    /** L'app passe derrière une autre : ce qui attend un ami part maintenant. */
+    post(): Promise<void>
+  }
+  /** Les prompts qu'on se passe entre amis : un groupe par lien. */
+  prompts: {
+    list(): Promise<T.PromptBoard[]>
+    /** Rend mon groupe, neuf s'il n'existe pas. */
+    mine(): Promise<string>
+    add(board: string, prompt: T.StudioRead): Promise<void>
+    remove(board: string, id: string): Promise<void>
+    /** Quitte le groupe d'un ami. */
+    leave(board: string): Promise<void>
   }
   /** L'activité Discord, sur ordinateur. ready : l'app est connue de Discord ; open : il est ouvert et la montre. */
   discord: {
@@ -341,7 +353,8 @@ export const API_SHAPE = {
   personas: ['list', 'create', 'update', 'remove'],
   media: ['list', 'pick', 'download', 'read'],
   write: ['prepare', 'commit', 'cancel'],
-  team: ['list', 'share', 'join', 'invited', 'stop', 'read', 'edit', 'at'],
+  team: ['list', 'share', 'join', 'invited', 'stop', 'read', 'edit', 'at', 'post'],
+  prompts: ['list', 'mine', 'add', 'remove', 'leave'],
   discord: ['state', 'doing'],
   bots: ['list', 'get', 'create', 'update', 'remove', 'versions', 'snapshot', 'restoreLocal'],
   messages: ['list', 'save'],

@@ -8,12 +8,12 @@ use crate::exports::{ask_files, save_download};
 use crate::janitor::ops::sync_lorebooks;
 use crate::janitor::protocol::{self, as_json};
 use crate::rules::lorebook::{lorebook_problem, read_entries, write_entries};
-use crate::store;
+use crate::{store, team};
 use crate::util::{Js, merge, new_id, number, to_list};
 
 const SETTINGS: [&str; 5] = ["title", "description", "depth", "theme", "imageUrl"];
 
-fn blank() -> Value {
+pub fn blank() -> Value {
     json!({
         "id": new_id(), "janitorId": null, "title": "", "description": "", "depth": 3, "theme": "purple", "imageUrl": "", "isPublic": false, "isCodePublic": false, "isCommentAllowed": false, "characters": [],
         // La même entrée vide que celle du site.
@@ -129,6 +129,7 @@ pub fn save(id: &str, entries: &Value, dirty: bool) -> Res<()> {
 }
 /// Nom, description, profondeur, couleur, image : tout de suite sur Janitor, comme sur le site.
 pub async fn settings(id: &str, patch: &Value) -> Res<Value> {
+    team::may_set(id)?;
     let mut wanted = patch.object();
     wanted.retain(|k, _| SETTINGS.contains(&k.as_str()));
     let wanted = Value::Object(wanted);
@@ -169,6 +170,7 @@ fn refresh_list(doc: &Value) {
     }
 }
 pub async fn characters(id: &str, uuids: &Value) -> Res<()> {
+    team::may_set(id)?;
     let doc = draft(id)?;
     let list = json!(to_list(uuids));
     if let Some(online) = doc["janitorId"].opt_text() {
@@ -205,6 +207,7 @@ pub async fn set_cloning(id: &str, on: bool) -> Res<()> {
     sent
 }
 pub async fn publish(id: &str) -> Res<Value> {
+    team::may_publish(id)?;
     let doc = draft(id)?;
     if let Some((_, message)) = lorebook_problem(&doc) {
         return Err(AppError::new(message, "LINT"));
@@ -253,6 +256,9 @@ pub async fn remove(id: &str) -> Res<()> {
         protocol::delete_script(&online).await?;
         store::add_log(json!({ "botId": null, "botTitle": name, "action": "Delete a lorebook", "field": "Lorebook", "before": name, "after": "", "ok": true, "detail": "Accepted by Janitor" }))?;
         store::remove_lorebook_mirror(&online)?;
+    }
+    if let Some(mine) = store::lorebook_draft(id)? {
+        team::stop(mine["id"].str()).await?;
     }
     store::remove_lorebook_draft(id)?;
     changed(&["lorebooks", "log"]);

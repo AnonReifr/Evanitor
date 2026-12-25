@@ -40,7 +40,7 @@ pub fn read_code(text: &str) -> Option<String> {
     let valid = |t: &str| t.len() == LENGTH && t.bytes().all(|b| LETTERS.contains(&b));
     std::iter::once(plain(upper.trim())).chain(upper.split(|c: char| c.is_whitespace() || matches!(c, '/' | '#')).map(|w| plain(w.trim_matches(|c: char| !c.is_ascii_alphanumeric())))).find(|t| valid(t)).map(|t| show(&t))
 }
-fn derive(what: &str, code: &str) -> [u8; 32] {
+pub fn derive(what: &str, code: &str) -> [u8; 32] {
     Sha256::digest(format!("app.janitorcreator.studio team/1 {what} {code}")).into()
 }
 /// Ce que l'ami montre pour prouver qu'il a le code. Il ne part que vers l'hôte, dans le tuyau chiffré.
@@ -86,7 +86,7 @@ fn host_addr(code: &str) -> EndpointAddr {
     EndpointAddr::new(id)
 }
 pub async fn call(endpoint: &Endpoint, code: &str) -> Res<Connection> {
-    let nobody = || fault("Nobody answers this invitation. Ask your friend to keep the app open.");
+    let nobody = || fault("Nobody answers this invitation. Check the link, or ask your friend to open Evanitor for a moment.");
     timeout(Duration::from_secs(25), endpoint.connect(host_addr(code), ALPN)).await.map_err(|_| nobody())?.map_err(|_| nobody())
 }
 

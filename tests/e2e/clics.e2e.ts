@@ -6,7 +6,7 @@ import { appendFileSync, copyFileSync, existsSync, readFileSync, writeFileSync }
 import { join } from 'node:path'
 import type { Locator } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { BotImage, Lorebook, Settings, Team } from '../../src/shared/types'
+import type { BotImage, Lorebook, PromptBoard, Settings, Team } from '../../src/shared/types'
 import { fakeComfy } from './fakeComfy.mjs'
 import { ids, STRANGER } from './fakeJanitor'
 import { choices, choose as pickIn, chosen, bots, byTitle, call, clickSave, clipboard as clip, fake, formReady, hideJanitor, idle, inJanitor, janitorUrl, janitorVisible, janitorWindow, page, pick, ROOT, signIn, start, stop, until, wait, work, writes, raw } from './harness'
@@ -206,8 +206,8 @@ describe('Characters', () => {
     await call('images', 'import', blank.id, 'avatar')
     await page.locator('#title').fill('The Night Ferry Waits')
     await page.locator('#personality').fill('A 28 year old ferry pilot.')
-    // Bio et message hors des règles de style : l'app prévient, et laisse poster.
-    await page.locator('#bio').fill('<div style="color:red">No top image, `free` style.</div>')
+    // La bio s'écrit telle qu'on la verra ; aucun avis de style nulle part, et l'app laisse poster.
+    await page.frameLocator('#bio').getByRole('textbox', { name: 'Bio' }).fill('No top image, `free` style.')
     await page.locator('#messages textarea').first().fill('{{char}} waves. Boarding?')
     await until(async () => (await byTitle('The Night Ferry Waits'))?.personalityRaw?.includes('ferry') ?? false, 'enregistrement seul')
     await page.getByAltText('Bot avatar').waitFor()
@@ -542,6 +542,14 @@ describe('Lorebooks', () => {
     expect(await placed()).toBeNull()
     expect(writes()).toEqual([])
   })
+  path('Écrire un lorebook à deux', 'Studio → le lorebook → Invite a friend', 3, async () => { await menu('Studio'); await press('Open Harbour lore'); await press('Invite a friend') }, async () => {
+    await saw('Work on this together')
+    const link = (await call<Team[]>('team', 'list'))[0]!.link!
+    await saw(link)
+    await until(async () => await clip() === link, 'lien copié')
+    await button('Stop sharing').click()
+    await until(async () => (await call<Team[]>('team', 'list')).length === 0, 'partage arrêté')
+  })
   path('Supprimer un lorebook', 'Studio → ⋯ du lorebook → Delete', 3, async () => { await menu('Studio'); await more('Actions for Lamp lore', 'Delete') }, async () => {
     expect(fake.scripts.some((s) => s.title === 'Lamp lore')).toBe(true)
     await until(() => !fake.scripts.some((s) => s.title === 'Lamp lore'), 'supprimé après 10 secondes', 25_000)
@@ -554,6 +562,17 @@ describe('Studio', () => {
   const typed = (): Promise<void> => page.locator('#studio-prompt').fill('a keeper on the stairs')
   const newest = (): Locator => page.getByRole('region', { name: 'Results' }).getByRole('article').first()
   path('Générer une image', 'Studio → Generate', 2, async () => { await menu('Studio'); await typed(); await press('Generate') }, () => newest().getByText('a keeper on the stairs').waitFor({ timeout: 20_000 }))
+  const passed = async (): Promise<string[]> => (await call<PromptBoard[]>('prompts', 'list')).flatMap((b) => b.prompts.map((p) => p.prompt))
+  path('Passer mon prompt à mes amis', 'Studio → Shared → Share my prompt', 3, async () => { await menu('Studio'); await press('Shared prompts'); await press('Share my prompt') }, async () => { await until(async () => (await passed()).length === 1, 'prompt partagé'); await page.keyboard.press('Escape') })
+  path('Passer le prompt d’une image', 'Studio → ⋯ → Share prompt', 3, async () => { await menu('Studio'); await press('More actions', newest()); await tap(page.getByRole('menuitem', { name: 'Share prompt', exact: true })) }, () => until(async () => (await passed()).length === 2, 'prompt partagé'))
+  path('Reprendre un prompt partagé', 'Studio → Shared → le prompt', 3, async () => { await menu('Studio'); await page.locator('#studio-prompt').fill('something else'); await press('Shared prompts'); await press(/^a keeper on the stairs/, page.getByRole('dialog')) }, () => until(async () => await page.locator('#studio-prompt').inputValue() === 'a keeper on the stairs', 'prompt repris'))
+  path('Inviter un ami à mes prompts', 'Studio → Shared → Invite a friend', 3, async () => { await menu('Studio'); await press('Shared prompts'); await press('Invite a friend') }, async () => {
+    await saw('Work on this together')
+    await saw((await call<Team[]>('team', 'list'))[0]!.link!)
+    await button('Stop sharing').click()
+    await until(async () => (await call<Team[]>('team', 'list')).length === 0, 'partage arrêté')
+    await page.keyboard.press('Escape')
+  })
   let before = 0
   path('Refaire une image', 'Studio → Reuse → Generate', 3, async () => { before = comfy.state.prompts.length; await menu('Studio'); await press('Reuse', newest()); await press('Generate') }, async () => {
     await until(() => comfy.state.prompts.length > before, 'refaite')
@@ -588,15 +607,14 @@ describe('Studio', () => {
 describe('Compte', () => {
   const section = account
   path('Tester ComfyUI', 'Avatar → ComfyUI → Test the connection', 3, async () => { await section('ComfyUI'); await press('Test the connection') }, () => saw('ComfyUI 0.49.2 is answering.'))
-  path('Changer un réglage', 'Avatar → General (enregistré seul)', 2, async () => { await section('General'); await page.getByLabel('Time zone').fill('Europe/London'); await page.getByLabel('Janitor’s official tags').focus() }, () => until(async () => (await settings()).timezone === 'Europe/London', 'réglage'))
+  path('Changer un réglage', 'Avatar → General (enregistré seul)', 2, async () => { await section('General'); await page.getByLabel('Time zone').fill('Europe/London'); await page.getByLabel('Sync at launch').focus() }, () => until(async () => (await settings()).timezone === 'Europe/London', 'réglage'))
   path('Régler toutes mes conversations', 'Avatar → Replies (enregistré seul)', 2, async () => { fake.hits = []; await section('Replies'); await page.getByLabel('Temperature, exact value').fill('1.2'); await page.getByLabel('Context size, exact value').focus() }, async () => {
     await saw('Saved for every chat.')
     // Seul le réglage changé part : ni clé, ni proxy.
     expect(fake.hits.filter((h) => h.method === 'PATCH' && h.path === '/hampter/profiles/mine').map((h) => JSON.parse(h.body))).toEqual([{ config: { generation_settings: { temperature: 1.2 } } }])
     await until(async () => (await page.getByLabel('Temperature', { exact: true }).inputValue()) === '1.2', 'valeur relue')
   })
-  path('Mémoriser ma connexion', 'Avatar → Janitor account → Remember my sign-in', 3, async () => { await section('Janitor account'); await page.locator('#cred-email').fill('moi@exemple.test'); await page.locator('#cred-password').fill('motdepasse-de-test'); await press('Remember my sign-in') }, () => button('Forget my sign-in').waitFor())
-  path('Oublier ma connexion', 'Avatar → Janitor account → Forget my sign-in', 3, async () => { await section('Janitor account'); await press('Forget my sign-in') }, () => until(async () => !(await call<{ saved: boolean }>('auth', 'credentialStatus')).saved, 'connexion oubliée après 10 secondes', 20_000))
+  path('Oublier ma connexion', 'Avatar → Janitor account → Forget my sign-in', 3, async () => { await call('auth', 'saveCredentials', 'moi@exemple.test', 'motdepasse-de-test'); await section('Janitor account'); await press('Forget my sign-in') }, () => until(async () => !(await call<{ saved: boolean }>('auth', 'credentialStatus')).saved, 'connexion oubliée après 10 secondes', 20_000))
   path('Sauvegarder tout', 'Avatar → Backup → Back up everything', 3, async () => { await section('Backup'); await press('Back up everything') }, () => saw(/^Backup saved: /))
   path('Tout synchroniser', 'Avatar → Advanced → Workers → Sync everything', 4, async () => { fake.hits = []; await workers(); await press('Sync everything') }, () => until(() => fake.hits.some((h) => h.path.includes('/characters/v2/mine')), 'synchronisation'))
   path('Vider la file', 'Avatar → Advanced → Workers → Clear the queue', 4, async () => { for (let i = 0; i < 150; i++) void raw('browse', 'bots', { page: i + 1, sort: 'latest', search: '' }); await workers(); await press('Clear the queue') }, async () => { await saw('Queue cleared.'); await idle() })

@@ -1,7 +1,8 @@
-import { Braces, ExternalLink, FileInput, FileText, FolderInput, FolderMinus, FolderPlus, Settings2, Trash2, Users } from 'lucide-react'
+import { Braces, ExternalLink, FileInput, FileText, FolderInput, FolderMinus, FolderPlus, LogOut, Settings2, Trash2, Users } from 'lucide-react'
 import { api } from '@/platform/api'
 import type { LoreFolder } from '@shared/types'
 import { attempt, offerUndo, refresh, removeLater, type LorePanel } from '@/lib/state'
+import { teamOf } from '@/lib/team'
 import type { MoreItem } from '@/components/common'
 
 /** Les couleurs que Janitor propose pour un lorebook. Il n'en donne que le nom : les teintes d'ici sont proches. */
@@ -12,9 +13,10 @@ export const themeColour = (theme: string): string => THEMES[theme] ?? '#8d8a9c'
 
 /** Les actions d'un lorebook : la même liste dans My Lorebooks et sur sa page. */
 export function loreMenu(book: { id: string; janitorId: string | null; name: string }, open: (panel: LorePanel) => void, left?: () => void, folders: MoreItem[] = []): MoreItem[] {
+  // Le lorebook d'un ami : ses réglages et ses personnages sont à lui.
+  const guest = teamOf(book.id)?.role === 'friend'
   return [
-    { label: 'Settings', icon: Settings2, run: () => open('settings') },
-    { label: 'Characters', icon: Users, run: () => open('characters') },
+    ...(guest ? [] : [{ label: 'Settings', icon: Settings2, run: () => open('settings') }, { label: 'Characters', icon: Users, run: () => open('characters') }]),
     { label: 'Import JSON', icon: FileInput, run: () => open('import') },
     { label: 'Upload text', icon: FileText, run: () => open('text') },
     { label: 'JSON view', icon: Braces, run: () => open('json') },
@@ -23,15 +25,15 @@ export function loreMenu(book: { id: string; janitorId: string | null; name: str
   ]
 }
 /** Un script écrit en code ne se modifie que sur Janitor. */
-export const lastItems = (book: { id: string; janitorId: string | null; name: string }, left?: () => void): MoreItem[] => [
-  { label: 'Script page', icon: ExternalLink, disabled: !book.janitorId, run: () => attempt(() => api.janitor.openPage('script', book.janitorId!)) },
-  {
-    label: 'Delete', icon: Trash2, danger: true, run: () => {
-      removeLater([book.id], `“${book.name || 'Untitled'}” deleted${book.janitorId ? ', here and on Janitor' : ''}.`, async () => { await api.lorebooks.remove(book.id); refresh('lorebooks') })
+export const lastItems = (book: { id: string; janitorId: string | null; name: string }, left?: () => void): MoreItem[] => {
+  const guest = teamOf(book.id)?.role === 'friend', name = book.name || 'Untitled'
+  return [...(guest ? [] : [{ label: 'Script page', icon: ExternalLink, disabled: !book.janitorId, run: () => attempt(() => api.janitor.openPage('script', book.janitorId!)) }]), {
+    label: guest ? 'Leave' : 'Delete', icon: guest ? LogOut : Trash2, danger: true, run: () => {
+      removeLater([book.id], guest ? `You left “${name}”. The owner keeps it.` : `“${name}” deleted${book.janitorId ? ', here and on Janitor' : ''}.`, async () => { await api.lorebooks.remove(book.id); refresh('lorebooks') })
       left?.()
     }
-  }
-]
+  }]
+}
 
 type Placed = { id: string; name: string; folderId: string | null }
 /** Change un lorebook de dossier. Rien ne part sur Janitor. */

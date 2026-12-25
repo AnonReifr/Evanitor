@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import type { Page } from 'playwright-core'
+import type { Locator, Page } from 'playwright-core'
 import type { Bot, BotImage, FirstMessage, Team } from '../../src/shared/types'
 import { bots, call, clipboard, data, filesUnder, freePort, launch, leaks, page as mine, palPath, pick, quit, ROOT, second, settings, signIn, start, stop, until, wait, writes, type Second } from './harness'
 
@@ -23,6 +23,8 @@ let link = ''
 let relay = ''
 const team = async (of: { call: typeof call } = { call }): Promise<Team | undefined> => (await of.call<Team[]>('team', 'list'))[0]
 const value = (page: Page, field: string): Promise<string> => page.locator(`#${field}`).inputValue()
+/** La bio s'écrit dans un cadre. */
+const bio = (page: Page): Locator => page.frameLocator('iframe#bio').getByRole('textbox', { name: 'Bio' })
 const both = async (field: string, wanted: string): Promise<void> => {
   await until(async () => await value(mine, field) === wanted && await value(pal.page, field) === wanted, `${field} pareil des deux côtés`).catch(async (e: unknown) => { throw new Error(`${String(e)}\nmoi : ${await value(mine, field)}\nami : ${await value(pal.page, field)}\nattendu : ${wanted}`) })
 }
@@ -113,7 +115,7 @@ it('l’ami colle le lien et arrive sur la fiche', async () => {
   await pal.page.locator('#title').waitFor({ timeout: 40_000 })
   copy = (await pal.call<Bot[]>('bots', 'list'))[0]!.id
   expect(await value(pal.page, 'title')).toBe('Mika of the pier')
-  expect(await value(pal.page, 'bio')).toBe('<p>Neon.</p>')
+  await bio(pal.page).getByText('Neon.').waitFor()
   await expect.poll(() => value(pal.page, 'personality')).toBe('She runs the last bar on the pier.')
   // De quoi revenir en arrière.
   expect((await call<{ note: string }[]>('bots', 'versions', id)).map((v) => v.note)).toContain('Before Robin joined')
@@ -147,6 +149,19 @@ it('à deux dans le même champ, en même temps : rien ne se perd et le curseur 
   await both('scenario', 'Rain on the windows.')
 })
 
+it('à deux dans la bio : chacun voit l’autre écrire, sans perdre sa place', async () => {
+  await bio(pal.page).click()
+  await mine.getByText('Robin is here').waitFor()
+  await bio(mine).click()
+  await pal.page.keyboard.press('Control+Home')
+  await mine.keyboard.press('Control+End')
+  await Promise.all([pal.page.keyboard.type('Pink ', { delay: 40 }), mine.keyboard.type(' Smoke.', { delay: 40 })])
+  await until(async () => await bio(mine).innerText() === 'Pink Neon. Smoke.' && await bio(pal.page).innerText() === 'Pink Neon. Smoke.', 'bio pareille des deux côtés')
+    .catch(async (e: unknown) => { throw new Error(`${String(e)}\nmoi : ${await bio(mine).innerHTML()}\nami : ${await bio(pal.page).innerHTML()}`) })
+  await pal.page.keyboard.type('and blue ')
+  await until(async () => (await call<Bot>('bots', 'get', id)).bio.manualHtml === '<p>Pink and blue Neon. Smoke.</p>', 'curseur de l’ami resté à sa place')
+})
+
 it('messages, tags et images voyagent dans les deux sens', async () => {
   await pal.page.getByRole('button', { name: 'Add a message' }).click()
   const rows = (): Promise<FirstMessage[]> => call<FirstMessage[]>('messages', 'list', id)
@@ -175,7 +190,7 @@ it('l’ami ne peut ni publier, ni inviter, ni effacer mes images', async () => 
   expect(await pal.page.getByRole('button', { name: 'Publish', exact: true }).count()).toBe(0)
   const before = writes().length
   await expect(pal.call('write', 'prepare', { kind: 'fields', botId: copy, fields: ['title'] })).rejects.toThrow('Only @Anon_test can publish')
-  await expect(pal.call('team', 'share', copy)).rejects.toThrow('Only @Anon_test can invite')
+  await expect(pal.call('team', 'share', 'bot', copy)).rejects.toThrow('Only @Anon_test can invite')
   const theirs = await pal.call<BotImage[]>('images', 'list', copy)
   await expect(pal.call('images', 'remove', theirs[0]!.id)).rejects.toThrow('can delete')
   expect(writes()).toHaveLength(before)

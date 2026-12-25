@@ -4,14 +4,13 @@ import { toast } from 'sonner'
 import { Bell, ChevronRight, Cloud, Cpu, DatabaseBackup, Heart, Image, Info, LogOut, MessageCircle, Palette, ScrollText, Search, SlidersHorizontal, Trash2, Upload, UserRound, Wrench, type LucideIcon } from 'lucide-react'
 import type { Settings, StudioSite } from '@shared/types'
 import { SITES } from '@rules/create'
-import { DEFAULT_NEGATIVE, SLOT_SPECS } from '@rules/images'
-import { SLOTS } from '@shared/types'
+import { DEFAULT_NEGATIVE } from '@rules/images'
 import { api } from '@/platform/api'
 import { attempt, copyText, go, goBack, installUpdate, patchSettings, queryClient, refresh, removeLater, useHidden, useSettings, useUi, useUpdate } from '@/lib/state'
 import { byPage, heard, HERE, useFlows, useLiveState } from '@/features/images/store'
 import { MOBILE, WINDOWS } from '@/platform'
 import { ActionButton, Page, SettingGroup, SettingRow, SettingSwitch } from '@/components/common'
-import { Credentials, GoogleHint } from '@/components/Credentials'
+import { GoogleHint, SavedSignIn } from '@/components/Credentials'
 import { dayOf } from '@/lib/format'
 import { RichText } from '@/components/RichText'
 import { useSmall } from '@/lib/screen'
@@ -45,9 +44,8 @@ function Account({ settings }: { settings: Settings }): ReactNode {
           <div className="sm:text-right">{connected ? <ActionButton size="sm" variant="secondary" action={() => attempt(() => api.auth.logout(), 'Signed out.')}><LogOut />Log out</ActionButton> : <ActionButton action={() => attempt(() => api.auth.openLogin())}>Sign in</ActionButton>}</div>
         </SettingRow>
         {!connected && MOBILE && <div className="pb-4"><GoogleHint /></div>}
-        <Bound settings={settings} name="manualUsername" label="Display name" hint="Used until your profile has been read." />
+        <SavedSignIn />
       </SettingGroup>
-      <SettingGroup title="Saved sign-in"><div className="py-4"><Credentials /></div></SettingGroup>
       <details className="group">
         <summary className="cursor-pointer px-1 text-sm text-muted-foreground hover:text-white">Page addresses, only if Janitor moves its pages</summary>
         <div className="mt-3"><SettingGroup hint={<>{'{param}'} becomes the UUID or the tag.</>}>
@@ -136,16 +134,8 @@ function Comfy({ settings }: { settings: Settings }): ReactNode {
         <Bound settings={settings} name="comfyNegative" label="Negative prompt" hint="For the face, eyes and hands fixes of PhotoCraft." rows={2} placeholder={DEFAULT_NEGATIVE} />
       </SettingGroup>
       {!MOBILE && !WINDOWS && <Sharing />}
-      <SettingGroup title="Image prompts" hint={<>For the images made from a character. {'{look}'} becomes the character’s look and {'{hint}'} the scene you describe. Empty means the built-in prompt.</>}>
-        {SLOTS.filter((s) => s !== 'perso').map((slot) => <SlotPrompt key={slot} settings={settings} slot={slot} />)}
-      </SettingGroup>
     </>
   )
-}
-function SlotPrompt({ settings, slot }: { settings: Settings; slot: keyof typeof SLOT_SPECS }): ReactNode {
-  const stored = settings.slotPrompts[slot] ?? ''
-  const [value, setValue] = useState(stored)
-  return <SettingRow stack label={SLOT_SPECS[slot].label} htmlFor={`slot-${slot}`}><Textarea id={`slot-${slot}`} rows={2} value={value} placeholder={SLOT_SPECS[slot].prompt} onChange={(e) => setValue(e.target.value)} onBlur={() => value !== stored && void patchSettings({ slotPrompts: { ...settings.slotPrompts, [slot]: value } })} /></SettingRow>
 }
 
 /** La version, et la seule source des nouvelles : les Releases du dépôt GitHub. Rien ne s'installe sans mon clic. */
@@ -183,7 +173,6 @@ const useInfo = () => useQuery({ queryKey: ['info'], queryFn: () => api.app.info
 function General({ settings }: { settings: Settings }): ReactNode {
   const info = useInfo()
   const discord = useQuery({ queryKey: ['discord'], queryFn: () => api.discord.state(), refetchInterval: 3000 }).data
-  const [tags, setTags] = useState(settings.presetTags.join(', '))
   return (
     <SettingGroup>
       <SettingSwitch label="Sync at launch" hint="Reads my bots and their stats when the app opens." checked={settings.autoSync} onChange={(autoSync) => void patchSettings({ autoSync })} />
@@ -193,12 +182,6 @@ function General({ settings }: { settings: Settings }): ReactNode {
         await info.refetch()
       })} />}
       <Bound settings={settings} name="timezone" label="Time zone" hint="For new scripts, written like Europe/Paris." />
-      <SettingRow stack label="Janitor’s official tags" htmlFor="preset-tags" hint="Comma-separated. Fix the list if Janitor adds or renames one.">
-        <Textarea id="preset-tags" rows={4} value={tags} onChange={(e) => setTags(e.target.value)} onBlur={() => {
-          const next = [...new Set(tags.split(',').map((t) => t.trim()).filter(Boolean))]
-          if (next.join() !== settings.presetTags.join()) void patchSettings({ presetTags: next })
-        }} />
-      </SettingRow>
     </SettingGroup>
   )
 }

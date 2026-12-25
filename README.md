@@ -74,7 +74,7 @@ The same app, laid out for a small screen. Only background removal, redraw and u
 **Also inside**
 
 - **Discover**: Trending, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
-- **Make a character with a friend**: send a link, or invite them from Discord, then write on the same page at the same time. Only the owner can publish.
+- **Create with a friend**: send a link, or invite them from Discord, then write the same character or lorebook at the same time, or each on your own time. Pass each other prompts with their settings, too. Only the owner can publish.
 - **Gallery**: your Janitor Media Library, with its folders.
 - **Backup**: one ZIP with everything, which opens on any of your devices.
 
@@ -94,7 +94,7 @@ The same app, laid out for a small screen. Only background removal, redraw and u
 
 - **It stays on your device.** There is no Evanitor account and no Evanitor server.
 - **Your Janitor session and your keys** are encrypted by your system’s own vault.
-- **The app talks only to what you use**: Janitor, this page for updates, and the services you choose yourself (ComfyUI, PixAI, Tensor.Art, SoundCloud on bots that have music, a proxy from your Janitor settings). Sharing a character with a friend goes through public relays that can’t read it.
+- **The app talks only to what you use**: Janitor, this page for updates, and the services you choose yourself (ComfyUI, PixAI, Tensor.Art, SoundCloud on bots that have music, a proxy from your Janitor settings). What you share with a friend goes through public relays that can’t read it: some pass it on live, others keep it for up to 60 days for when your friend isn’t there.
 - **Discord, if it is open on your computer**, shows your friends what you are doing, with the character’s name. While you share a character, Discord also carries the invitation. Turn it off in Settings → General.
 - **It never solves or bypasses a captcha.** When Janitor wants to check that you are human, you do it yourself.
 - **You press the final button.** To create or update a character, Janitor’s own page opens filled in, and the last click is yours.

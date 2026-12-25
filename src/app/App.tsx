@@ -7,7 +7,7 @@ import { attempt, chatOpen, closeChat, craftOpen, go, hearDoc, onUpdate, pushNot
 import { useSmall } from '@/lib/screen'
 import { useTeams } from '@/lib/team'
 import { useDiscord } from '@/lib/doing'
-import { joinFriend } from '@/features/characters/Together'
+import { joinFriend } from '@/components/Together'
 import { Palette } from './Palette'
 import { Backdrop } from './Backdrop'
 import { BlockedBanner, Rail } from './Rail'
@@ -114,6 +114,15 @@ export function App(): ReactNode {
     }
     void enter()
     return onEvent('invited', () => void enter())
+  }, [])
+  // Derrière une autre app, un téléphone peut fermer celle-ci : ce que j'ai écrit part d'abord.
+  useEffect(() => {
+    const leave = (): void => {
+      if (document.visibilityState !== 'hidden' || useTeams.getState().teams.length === 0) return
+      void useEditor.getState().flush().then(() => new Promise((done) => setTimeout(done, 150))).then(() => api.team.post()).catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', leave)
+    return () => document.removeEventListener('visibilitychange', leave)
   }, [])
   useDiscord()
 

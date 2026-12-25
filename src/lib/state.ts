@@ -7,7 +7,7 @@ import type {
   AuthState, Bot, BotCard, BrowseBot, BotImage, BotPatch, FirstMessage, LoreFolder, Lorebook, MediaFolder, QueueItem, Settings, SetupState, StatSnapshot, TagStat, TeamDoc, TrendingNote, UpdateState, WriteRequest
 } from '@shared/types'
 import { api, ApiError } from '@/platform/api'
-import { hear, isLive, isSharedField, leaveLine, openLine, sendEdit, teamOf, type Sheet } from './team'
+import { hearSheet, isLive, isSharedField, leaveLine, openLine, sendEdit, teamOf, type Sheet } from './team'
 
 // ───────────── Navigation ─────────────
 export const BOT_TOOLS = ['images', 'stats', 'tags', 'comments', 'export', 'planning'] as const
@@ -375,7 +375,7 @@ export const useEditor = create<EditorState>((set, get) => {
 /** Une version partagée arrive du moteur : elle se pose sous ma frappe. */
 export function hearDoc(next: TeamDoc): Promise<void> {
   const read = (): Sheet | null => { const { bot, messages } = useEditor.getState(); return bot && { bot, messages } }
-  return hear(next, read, (sheet) => useEditor.setState(sheet))
+  return hearSheet(next, read, (sheet) => useEditor.setState(sheet))
 }
 /** Commence ou arrête de partager le bot ouvert : l'éditeur change de voie sans perdre une lettre. */
 export async function switchTeam(run: () => Promise<unknown>): Promise<void> {

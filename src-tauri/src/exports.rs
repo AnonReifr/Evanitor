@@ -14,7 +14,7 @@ use crate::janitor::client::download_image;
 use crate::janitor::ops::read_remote;
 use crate::picture;
 use crate::re;
-use crate::rules::bio::{Context, build_bio};
+use crate::rules::bio::{self, Context, build_bio};
 use crate::rules::endpoints::janitor_image;
 use crate::rules::script::generate_script;
 use crate::rules::sheet::paste_sheet;
@@ -94,7 +94,8 @@ fn save(name: &str, bytes: impl AsRef<[u8]>) -> Res<String> {
 pub fn final_bio(bot_id: &str) -> Res<String> {
     let bot = store::get_bot(bot_id)?;
     let (messages, images, settings) = (store::list_messages(bot_id)?, store::list_images(bot_id)?, settings::get());
-    Ok(build_bio(&bot["bio"], &bot, &Context { messages: &messages, images: &images, links: &settings["discordLinks"], local: false }))
+    let html = build_bio(&bot["bio"], &bot, &Context { messages: &messages, images: &images, links: &settings["discordLinks"] });
+    Ok(bio::final_bio(&html, &images))
 }
 fn public_images(bot_id: &str) -> Res<Vec<Value>> {
     Ok(store::list_images(bot_id)?.into_iter().filter(|i| !i["isPrivate"].is_true() && i["slot"] != "perso").collect())

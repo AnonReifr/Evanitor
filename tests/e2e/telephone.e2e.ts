@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import type { Locator } from 'playwright-core'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import type { Team } from '../../src/shared/types'
 import { flaws } from './doigt'
 import { fakeComfy } from './fakeComfy.mjs'
 import { choose, call, page, signIn, start, stop, until, wait, work } from './harness'
@@ -136,6 +137,12 @@ it('un lorebook au doigt : liste, entrée en plein écran, test par le bas, appu
   await button('Open Harbour lore').click()
   await page.locator('.lore-row').first().waitFor()
   await look('entrees')
+  await button('Invite a friend').click()
+  await page.getByRole('dialog').getByText('Work on this together').waitFor()
+  await look('inviter')
+  expect(await back()).toBe(true)
+  await look('a-deux')
+  await call('team', 'stop', (await call<Team[]>('team', 'list')).find((t) => t.kind === 'lorebook')!.id)
   expect(await page.getByLabel('Content', { exact: true }).count(), 'la liste d’abord').toBe(0)
 
   // Appui long, puis glisser : la troisième passe en tête.
@@ -209,6 +216,14 @@ it('Create au doigt : prompt en haut, images dessous, Generate en bas, réglages
     await wait(600)
     await shot('create')
     expect(await flaws()).toEqual([])
+    await page.getByRole('button', { name: 'Shared prompts', exact: true }).click()
+    await page.getByRole('button', { name: 'Share my prompt' }).click()
+    await page.getByRole('dialog').getByText('1girl, red coat, lighthouse').waitFor()
+    await wait(600)
+    await shot('create-partage')
+    expect(await flaws()).toEqual([])
+    expect(await back()).toBe(true)
+    await until(async () => await page.getByRole('dialog').count() === 0, 'panneau fermé')
     const [top, bottom] = [(await page.locator('#studio-prompt').boundingBox())!, (await go.boundingBox())!]
     expect(top.y).toBeLessThan(250)
     expect(bottom.y).toBeGreaterThan(600)

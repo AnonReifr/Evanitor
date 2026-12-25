@@ -1,128 +1,163 @@
-import { memo, useMemo, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
-import { newId } from '@rules/id'
-import type { BioBlock, BioBlockType, BioDoc } from '@shared/types'
-import { countImages, IMAGE_GOAL, validateBio } from '@rules/bio'
-import { stopsPosting } from '@rules/lint'
-import { themeById, THEMES } from '@rules/bioThemes'
-import { offerUndo, useBot, useBotPart, useBots, useEditor } from '@/lib/state'
-import { AddChoice, Choice, Issue, WhenSeen } from '@/components/common'
-import { TextField } from './TextField'
-import { ColourField } from '@/components/Pickers'
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Copy, Highlighter, Image, ImagePlus, Italic, Link, Palette, Underline, type LucideIcon } from 'lucide-react'
+import type { BotImage } from '@shared/types'
+import { imageRef, keptBio, shownBio } from '@rules/bio'
+import { api } from '@/platform/api'
+import { thumb } from '@/platform'
+import { attempt, copyText, queryClient, refresh, useBotPart, useEditor, useImages } from '@/lib/state'
+import { useTeam } from '@/lib/team'
+import { AppSelect } from '@/components/AppSelect'
+import { Mixer, Opens } from '@/components/Pickers'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { BioPreview } from './BioPreview'
+import { CANVAS_PAGE, NO_MARKS, openCanvas, type Canvas, type Marks } from './bioCanvas'
+import { Writers } from '@/components/Together'
 import { useBioHtml } from './useBioHtml'
 
-const BLOCK_LABEL: Record<BioBlockType, string> = {
-  top: 'Top image', about: 'About (16:9 image)', text: 'Text', quote: 'Quote', scenarios: 'Scenario cards', gallery: 'Gallery',
-  info: 'Tokens and first message', discord: 'Discord servers', divider: 'Animated divider', html: 'Free HTML'
+const EMPTY = 'What people read on the character’s page.'
+const NONE: BotImage[] = []
+const imagesOf = (botId: string): BotImage[] => queryClient.getQueryData<BotImage[]>(['images', botId]) ?? NONE
+
+/** Un bouton de la barre. Il ne prend jamais la main : la sélection reste dans le texte. */
+function Tool({ label, icon: Icon, on, children, ...props }: { label: string; icon?: LucideIcon; on?: boolean; disabled?: boolean; onClick(): void; children?: ReactNode }): ReactNode {
+  return <button type="button" data-bare title={label} aria-label={label} aria-pressed={on} onMouseDown={(e) => e.preventDefault()} className="bio-tool" {...props}>{Icon && <Icon aria-hidden className="size-[18px]" />}{children}</button>
 }
-function makeBlock(type: BioBlockType): BioBlock {
-  const id = newId()
-  switch (type) {
-    case 'about': case 'text': case 'discord': return { id, type, title: '', body: '' }
-    case 'quote': return { id, type, body: '' }
-    case 'scenarios': case 'info': return { id, type, title: '' }
-    case 'gallery': return { id, type, title: '', columns: 2 }
-    case 'html': return { id, type, html: '' }
-    case 'top': case 'divider': return { id, type }
+
+const TEXT = ['#ffffff', '#ff8a7a', '#ffb454', '#ffe66d', '#7ee0a1', '#6cc7ff', '#b79cff', '#ff8ad4']
+// Assez sombres pour que le texte clair de Janitor se lise dessus.
+const PENS = ['#7a3b33', '#7a5a1e', '#5f5f1c', '#2f6044', '#27566f', '#4c3f7a', '#703a5a', '#44444f']
+/** Couleur du texte ou du surligneur : une toute prête, ou n'importe laquelle. */
+function ColourTool({ label, swatches, icon, disabled, onPick, back }: { label: string; swatches: string[]; icon: LucideIcon; disabled: boolean; onPick(colour: string | null): void; back(): void }): ReactNode {
+  const [open, setOpen] = useState(false)
+  const [value, setValue] = useState(swatches[1]!)
+  const timer = useRef<number | undefined>(undefined)
+  const pick = (colour: string | null): void => { window.clearTimeout(timer.current); if (colour) setValue(colour); onPick(colour); setOpen(false) }
+  return (
+    <Opens title={label} open={open} setOpen={setOpen} onClosed={back} button={<Tool label={label} icon={icon} disabled={disabled} onClick={() => setOpen(!open)} />}>
+      <div className="mb-3 flex justify-between gap-1">
+        {swatches.map((c) => <button key={c} type="button" data-bare aria-label={`${label} ${c}`} className="size-6 rounded-full border border-edge-strong small:size-8" style={{ background: c }} onClick={() => pick(c)} />)}
+      </div>
+      {/* Le doigt glisse : la couleur se pose quand il s'arrête, en une seule étape à annuler. */}
+      <Mixer value={value} onChange={(colour) => { setValue(colour); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => onPick(colour), 200) }} />
+      <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={() => pick(null)}>No colour</Button>
+    </Opens>
+  )
+}
+
+const web = (text: string): string | null => {
+  const url = /^[a-z][a-z0-9+.-]*:/i.test(text.trim()) ? text.trim() : `https://${text.trim()}`
+  return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) ? url : null
+}
+/** Une adresse à taper, puis Entrée. */
+function Address({ label, action, start = '', onDone }: { label: string; action: string; start?: string; onDone(url: string): void }): ReactNode {
+  const [text, setText] = useState(start)
+  const url = web(text)
+  return (
+    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); if (url) onDone(url) }}>
+      <Input aria-label={label} placeholder="https://…" inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck={false} className="h-9 min-w-0 flex-1" value={text} onChange={(e) => setText(e.target.value)} />
+      <Button type="submit" size="sm" className="h-9" variant="secondary" disabled={!url}>{action}</Button>
+    </form>
+  )
+}
+function LinkTool({ link, disabled, onLink, back }: { link: string; disabled: boolean; onLink(url: string | null): void; back(): void }): ReactNode {
+  const [open, setOpen] = useState(false)
+  const done = (url: string | null): void => { onLink(url); setOpen(false) }
+  return (
+    <Opens title="Link" open={open} setOpen={setOpen} onClosed={back} button={<Tool label="Link" icon={Link} on={link !== ''} disabled={disabled} onClick={() => setOpen(!open)} />}>
+      <Address label="Link address" action={link ? 'Change' : 'Add'} start={link} onDone={done} />
+      {link && <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={() => done(null)}>Remove the link</Button>}
+    </Opens>
+  )
+}
+/** Les images du personnage, un fichier de l'ordinateur, ou une adresse. Une image pas encore en ligne part avec la bio. */
+function ImageTool({ botId, disabled, onImage, back }: { botId: string; disabled: boolean; onImage(src: string): void; back(): void }): ReactNode {
+  const [open, setOpen] = useState(false)
+  const guest = useTeam(botId)?.role === 'friend'
+  const images = (useImages(botId).data ?? NONE).filter((i) => !i.isPrivate && i.slot !== 'perso' && i.qcStatus !== 'rejected')
+  const done = (srcs: string[]): void => { for (const src of srcs) onImage(src); setOpen(false) }
+  const add = async (): Promise<void> => {
+    const known = new Set(imagesOf(botId).map((i) => i.id))
+    if (!(await attempt(() => api.images.import(botId, 'gallery')))) return
+    const list = await attempt(() => api.images.list(botId))
+    if (!list) return
+    queryClient.setQueryData(['images', botId], list)
+    refresh('bots')
+    done(list.filter((i) => i.slot === 'gallery' && !known.has(i.id)).map(imageRef))
   }
-}
-
-function BlockCard({ block, index, count, onChange, onMove, onRemove }: { block: BioBlock; index: number; count: number; onChange(b: BioBlock): void; onMove(by: number): void; onRemove(): void }): ReactNode {
-  const name = BLOCK_LABEL[block.type]
   return (
-    <li className="glass-2 rounded-[18px] p-3">
-      <div className="flex items-center gap-1">
-        <h3 className="flex-1 text-[15px] text-white">{name}</h3>
-        {block.type === 'gallery' && <Choice label="Gallery columns" value={block.columns === 1 ? '1' : '2'} onChange={(v) => onChange({ ...block, columns: v === '1' ? 1 : 2 })} options={[['1', 'One column'], ['2', 'Two columns']]} />}
-        {block.type === 'top' ? <span className="text-xs text-muted-foreground">Always first</span> : <>
-          <Button variant="ghost" size="icon-xs" aria-label={`Move ${name} up`} disabled={index <= 1} onClick={() => onMove(-1)}><ArrowUp /></Button>
-          <Button variant="ghost" size="icon-xs" aria-label={`Move ${name} down`} disabled={index === count - 1} onClick={() => onMove(1)}><ArrowDown /></Button>
-          <Button variant="ghost" size="icon-xs" aria-label={`Remove ${name}`} onClick={onRemove}><Trash2 /></Button>
-        </>}
-      </div>
-      <div className="mt-2 grid gap-2 empty:hidden">
-        {'title' in block && <Input aria-label={`Title, ${name}`} placeholder="Title (optional)" value={block.title} onChange={(e) => onChange({ ...block, title: e.target.value })} />}
-        {'body' in block && <TextField id={`block-${block.id}`} label="Text" rows={block.type === 'quote' ? 2 : 4} value={block.body} onChange={(body) => onChange({ ...block, body })} />}
-        {block.type === 'html' && <Textarea aria-label="HTML code" rows={6} className="font-mono text-[13px]" value={block.html} onChange={(e) => onChange({ ...block, html: e.target.value })} />}
-        {block.type === 'scenarios' && <p className="text-sm text-muted-foreground">One card per initial message of the character.</p>}
-      </div>
-    </li>
+    <Opens title="Image" open={open} setOpen={setOpen} onClosed={back} button={<Tool label="Image" icon={Image} disabled={disabled} onClick={() => setOpen(!open)} />}>
+      {images.length > 0 && (
+        <div role="group" aria-label="This character’s images" className="mb-3 grid max-h-56 grid-cols-4 gap-1.5 overflow-y-auto small:max-h-72">
+          {images.map((i) => <button key={i.id} type="button" data-bare aria-label={`Insert ${i.file}`} className="aspect-square overflow-hidden rounded-[10px] bg-well" onClick={() => done([imageRef(i)])}><img src={thumb(i.src, 160)} alt="" loading="lazy" className="size-full object-cover" /></button>)}
+        </div>
+      )}
+      {!guest && <Button variant="secondary" size="sm" className="mb-3 w-full" onClick={() => void add()}><ImagePlus />Choose a file</Button>}
+      <Address label="Image address" action="Add" onDone={(url) => done([url])} />
+    </Opens>
   )
 }
 
-/** Les blocs et leur thème, dans la fiche. */
-function Blocks({ bio, set }: { bio: BioDoc; set(next: Partial<BioDoc>): void }): ReactNode {
-  const bot = useBot()
-  const bots = useBots().data ?? []
-  const usedBy = (theme: string): string => bots.filter((b) => b.id !== bot.id && b.bio.manualHtml === null && b.bio.theme === theme && b.status !== 'idee').map((b) => b.chatName || b.title).slice(0, 2).join(', ')
-  const theme = themeById(bio.theme)
-  const used = usedBy(bio.theme)
-  const latest = (): BioDoc => useEditor.getState().bot?.bio ?? bio
-  return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Choice label="Theme" showLabel value={bio.theme} onChange={(id) => set({ theme: id, accent: null })} options={THEMES.map((t) => [t.id, t.name] as const)} />
-        <span className="glass-2 flex h-9 items-center gap-2 rounded-full pr-1.5 pl-4 text-sm text-muted-foreground">Accent<ColourField label="Accent" className="size-6" value={bio.accent ?? theme.accent} onChange={(accent) => set({ accent })} /></span>
-        {bio.accent && <Button size="sm" variant="ghost" onClick={() => set({ accent: null })}>Theme colour</Button>}
-      </div>
-      <p className="mt-1.5 text-sm text-muted-foreground">{theme.description}{used && <span className="text-link"> Already used by {used}.</span>}</p>
-      <ol className="mt-3 grid gap-2">
-        {bio.blocks.map((block, i) => (
-          <BlockCard key={block.id} block={block} index={i} count={bio.blocks.length} onChange={(b) => set({ blocks: bio.blocks.map((x) => (x.id === b.id ? b : x)) })}
-            onMove={(by) => {
-              const next = bio.blocks.filter((b) => b.id !== block.id)
-              next.splice(i + by, 0, block)
-              set({ blocks: next })
-            }}
-            onRemove={() => {
-              set({ blocks: bio.blocks.filter((b) => b.id !== block.id) })
-              offerUndo(`“${BLOCK_LABEL[block.type]}” removed from the bio.`, () => {
-                if (useEditor.getState().bot?.id === bot.id) useEditor.getState().patch({ bio: { ...latest(), blocks: latest().blocks.toSpliced(i, 0, block) } })
-              })
-            }} />
-        ))}
-      </ol>
-      <AddChoice label="Add a block" className="mt-3" options={(Object.keys(BLOCK_LABEL) as BioBlockType[]).filter((t) => t !== 'top').map((t) => [t, BLOCK_LABEL[t]] as const)} onPick={(t) => set({ blocks: [...bio.blocks, makeBlock(t as BioBlockType)] })} />
-    </div>
-  )
-}
+const BLOCKS = [['p', 'Paragraph'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']] as const
+const STYLES = [['bold', 'Bold', Bold], ['italic', 'Italic', Italic], ['underline', 'Underline', Underline]] as const
+const ALIGN = [['left', 'justifyLeft', 'Align left', AlignLeft], ['center', 'justifyCenter', 'Align centre', AlignCenter], ['right', 'justifyRight', 'Align right', AlignRight], ['justify', 'justifyFull', 'Justify', AlignJustify]] as const
+const quoted = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
-/** La bio, écrite en texte ou HTML, ou montée avec des blocs. L'aperçu suit la frappe. */
+/** La bio, écrite comme sur Janitor : ce que je vois est ce que les gens verront. « HTML » montre son code. */
 export const BioField = memo(function BioField(): ReactNode {
-  const bot = useBotPart((b) => ({ id: b.id, bio: b.bio }))
-  const patch = useEditor((s) => s.patch)
-  const local = useBioHtml(true)
-  const final = useBioHtml(false)
-  const bio = bot.bio
-  const built = bio.manualHtml === null
-  const set = (next: Partial<BioDoc>): void => patch({ bio: { ...bio, ...next } })
-  const issues = useMemo(() => (final.html.trim() ? validateBio(final.html).filter((i) => !(built && i.code === 'top-missing')) : []), [final.html, built])
-  const count = countImages(local.html)
-  const change = (mode: 'text' | 'blocks'): void => {
-    const before = bio
-    set({ manualHtml: mode === 'blocks' ? null : final.html })
-    offerUndo(mode === 'blocks' ? 'The bio is now made of blocks.' : 'The blocks became HTML.', () => {
-      if (useEditor.getState().bot?.id === bot.id) useEditor.getState().patch({ bio: before })
-    })
+  const { id } = useBotPart((b) => ({ id: b.id }))
+  const draft = useBioHtml(true), final = useBioHtml(false)
+  const images = useImages(id).data ?? NONE
+  const shown = useMemo(() => shownBio(draft, images), [draft, images])
+  const [code, setCode] = useState(false)
+  const [marks, setMarks] = useState<Marks>(NO_MARKS)
+  const [height, setHeight] = useState(240)
+  const [ready, setReady] = useState(0)
+  const frame = useRef<HTMLIFrameElement>(null)
+  const canvas = useRef<Canvas | null>(null)
+
+  const write = (manualHtml: string): void => {
+    const { bot, patch } = useEditor.getState()
+    if (bot?.id === id) patch({ bio: { ...bot.bio, manualHtml } })
   }
+  useEffect(() => {
+    // Le cadre qui revient après le code n'a pas encore sa page.
+    if (!frame.current?.contentDocument?.getElementById('bio')) return
+    const open = openCanvas(frame.current, { input: (html) => write(keptBio(html, imagesOf(id))), marks: setMarks, height: setHeight }, EMPTY)
+    canvas.current = open
+    return () => { canvas.current = null; open.close() }
+  }, [ready, id, code])
+  useEffect(() => { canvas.current?.show(shown) }, [ready, id, code, shown])
+
+  const run = (command: string, value?: string): void => canvas.current?.run(command, value)
+  // Un menu qui se ferme rend la main au texte.
+  const back = (): void => canvas.current?.focus()
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-medium text-white">Bio</h2>
-        <span className="text-xs text-faint">{count} images, goal {IMAGE_GOAL.min} to {IMAGE_GOAL.max}</span>
-        <Choice label="Write the bio with" className="ml-auto" value={built ? 'blocks' : 'text'} onChange={change} options={[['text', 'Text or HTML'], ['blocks', 'Blocks']]} />
+      <div className="mb-1.5 flex min-h-8 items-center gap-2">
+        <h2 className="text-sm font-medium text-white">Bio<span className="font-normal text-muted-foreground"> (optional)</span></h2>
+        <Writers field="bio" />
+        {final.trim() !== '' && <Button variant="ghost" size="icon-sm" className="ml-auto" title="Copy the HTML" aria-label="Copy: Bio" onClick={() => void copyText(final)}><Copy /></Button>}
       </div>
-      {built ? <Blocks bio={bio} set={set} />
-        : <TextField id="bio" label="Text or HTML" optional rows={9} value={bio.manualHtml ?? ''} onChange={(manualHtml) => set({ manualHtml })} placeholder="What people read on the character’s page. HTML works." />}
-      {(built || final.html.trim()) && <WhenSeen className="mt-3 h-[420px] overflow-hidden rounded-[18px] border border-edge"><BioPreview html={built ? local.html : final.html} /></WhenSeen>}
-      <ul className="mt-1">
-        {issues.map((i) => <Issue key={i.code + i.message} level={i.level === 'error' && !stopsPosting(i) ? 'warning' : i.level}>{i.message}</Issue>)}
-        {built && final.missing.length > 0 && <Issue level="info">Not on Janitor yet: {final.missing.slice(0, 4).join(', ')}{final.missing.length > 4 && ` and ${final.missing.length - 4} more`}. Accepted images are uploaded when you save.</Issue>}
-      </ul>
+      <div className="overflow-hidden rounded-[18px] border border-input bg-card focus-within:border-edge-strong">
+        <div role="toolbar" aria-label="Bio" className="flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-edge p-1.5">
+          <AppSelect label="Text style" className="app-select mr-1" disabled={code} value={marks.block} options={BLOCKS} onChange={(block) => run('formatBlock', `<${block}>`)} onClosed={back} />
+          {STYLES.map(([command, label, icon]) => <Tool key={command} label={label} icon={icon} on={!code && marks[command]} disabled={code} onClick={() => run(command)} />)}
+          <span aria-hidden className="bio-gap" />
+          <ColourTool label="Highlight" swatches={PENS} icon={Highlighter} disabled={code} back={back} onPick={(c) => canvas.current?.colour('hiliteColor', c)} />
+          <ColourTool label="Text colour" swatches={TEXT} icon={Palette} disabled={code} back={back} onPick={(c) => canvas.current?.colour('foreColor', c)} />
+          <span aria-hidden className="bio-gap" />
+          <ImageTool botId={id} disabled={code} back={back} onImage={(src) => canvas.current?.insert(shownBio(`<img src="${quoted(src)}">`, imagesOf(id)))} />
+          <LinkTool link={code ? '' : marks.link} disabled={code} back={back} onLink={(url) => canvas.current?.link(url)} />
+          <span aria-hidden className="bio-gap" />
+          {ALIGN.map(([align, command, label, icon]) => <Tool key={align} label={label} icon={icon} on={!code && marks.align === align} disabled={code} onClick={() => run(command)} />)}
+          <span aria-hidden className="bio-gap" />
+          <Tool label="Show the HTML" on={code} onClick={() => setCode(!code)}><span className="px-1.5 text-[13px] font-semibold">HTML</span></Tool>
+        </div>
+        {code
+          ? <Textarea id="bio" aria-label="Bio HTML" spellCheck={false} value={draft} placeholder="<p>…</p>" onChange={(e) => write(e.target.value)} className="max-h-[70vh] min-h-60 rounded-none border-0 bg-transparent font-mono text-[13px] leading-relaxed" />
+          : <iframe id="bio" ref={frame} title="Bio" sandbox="allow-same-origin allow-scripts" srcDoc={CANVAS_PAGE} onLoad={() => setReady((n) => n + 1)} style={{ height }} className="block max-h-[70vh] min-h-60 w-full border-0" />}
+      </div>
     </div>
   )
 })

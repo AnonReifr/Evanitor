@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useInfiniteQuery, useQuery, type UseInfiniteQueryResult, type InfiniteData } from '@tanstack/react-query'
-import type { SlotId, StudioCatalog, StudioEngine, StudioFile, StudioFlow, StudioGroup, StudioImage, StudioLora, StudioPage, StudioRead, StudioSettings, StudioSite, StudioState } from '@shared/types'
+import type { PromptBoard, SharedPrompt, SlotId, StudioCatalog, StudioEngine, StudioFile, StudioFlow, StudioGroup, StudioImage, StudioLora, StudioPage, StudioRead, StudioSettings, StudioSite, StudioState } from '@shared/types'
 import { EMPTY, engineOf, fitted, forModel, fromPreset, reuse, SITES, siteOf, titleOf } from '@rules/create'
 import { MOBILE, WINDOWS } from '@/platform'
 import { api, onEvent } from '@/platform/api'
 import { attempt, offerUndo, queryClient, refresh, useLive } from '@/lib/state'
+import { teamOf } from '@/lib/team'
+import { useShared } from '@/components/Together'
 import { toast } from 'sonner'
 
 export interface Preset { name: string; settings: StudioSettings; tags: string; tagsOn: boolean }
@@ -195,6 +197,35 @@ export async function toImg2Img(i: StudioImage): Promise<void> {
   if (!flow) return
   if (i.meta.prompt) await bring({ ...i.meta, flow: flow.id, seed: undefined }, 'Ready for Img2Img.')
   await pickFlow(flow.id, { image: i.src, seed: null })
+}
+
+// ───────────── Prompts partagés ─────────────
+const boards = (): Promise<PromptBoard[]> => queryClient.fetchQuery({ queryKey: ['prompts'], queryFn: () => api.prompts.list() })
+export const useBoards = (): PromptBoard[] => useQuery({ queryKey: ['prompts'], queryFn: () => api.prompts.list() }).data ?? []
+/** Un prompt rejoint le groupe montré en dernier ; le premier crée le mien. L'image de départ et les prix restent ici. */
+export async function sharePrompt(read: StudioRead): Promise<void> {
+  const { image: _i, price: _p, ask: _a, seconds: _s, credits: _c, unknown: _u, ...clean } = read
+  const done = await attempt(async () => {
+    const all = await boards(), last = useShared.getState().board
+    const board = all.some((b) => b.id === last && teamOf(b.id)?.status !== 'ended') ? last : await api.prompts.mine()
+    await api.prompts.add(board, clean)
+    return board
+  })
+  if (!done) return
+  useShared.setState({ board: done })
+  refresh('prompts')
+  toast.success(teamOf(done) ? 'Prompt shared.' : 'Prompt added. Invite a friend to share it.')
+}
+/** Reprend un prompt partagé. Sans ComfyUI, ses mots viennent déjà ; ses réglages demandent de connaître mes modèles. */
+export async function takePrompt(p: SharedPrompt): Promise<void> {
+  if (catalogNow()) return void await bring(p, p.own ? 'Your prompt is back.' : `${p.by}’s prompt is in.`)
+  change(p.prompt)
+  toast('The words are in. For the settings too, start ComfyUI and click it again.')
+}
+/** Ce qui est à l'écran, avec ses réglages. */
+export function shareMine(): Promise<void> {
+  const { settings, tags, tagsOn } = get(), c = catalogNow(), { seed, ...rest } = named({ ...settings, tags: tagsOn ? tagsOf(c, tags) : '' }, c)
+  return sharePrompt(seed === null ? rest : { ...rest, seed })
 }
 
 // ───────────── LoRA ─────────────

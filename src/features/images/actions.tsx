@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Brush, Copy, FolderOpen, ImagePlus, ImageUp, Play, Trash2 } from 'lucide-react'
+import { Brush, Copy, FolderOpen, ImagePlus, ImageUp, Play, Trash2, Users } from 'lucide-react'
 import { PUBLIC_SLOTS, type PublicSlot, type StudioImage } from '@shared/types'
 import { SLOT_SPECS } from '@rules/images'
 import { api } from '@/platform/api'
@@ -8,7 +8,7 @@ import { MOBILE, thumb } from '@/platform'
 import { editImage } from '@/features/photocraft/store'
 import { Choice, More } from '@/components/common'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { toImg2Img, useFlows } from './store'
+import { sharePrompt, toImg2Img, useFlows } from './store'
 
 const LAST = 'jcs.studio.slot'
 /** Cliquer un personnage suffit : le type d'image choisi la dernière fois reste. */
@@ -47,6 +47,7 @@ export function ImageMore({ image, className, onGone }: { image: StudioImage; cl
         image.kind === 'video' && { label: 'Play', icon: Play, run: () => attempt(() => api.studio.play(image.id)) },
         still && flows.some((f) => f.mode === 'image') && { label: 'Send to Img2Img', icon: ImageUp, run: () => { onGone?.(); void toImg2Img(image) } },
         words !== '' && { label: 'Copy prompt', icon: Copy, run: () => copyText(words, 'Prompt copied.') },
+        !image.perso && Boolean(image.meta.prompt) && { label: 'Share prompt', icon: Users, run: () => sharePrompt(image.meta) },
         still && { label: 'Use as bot image', icon: ImagePlus, run: () => setUsing(true) },
         still && { label: 'Edit in PhotoCraft', icon: Brush, run: () => { onGone?.(); void editImage({ src: image.src, name: image.file, botId: null, title: '' }) } },
         !MOBILE && { label: 'Open folder', icon: FolderOpen, run: () => attempt(() => api.studio.openFolder(image.id)) },

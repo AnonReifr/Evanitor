@@ -11,13 +11,13 @@ import { API_SHAPE } from '@shared/ipc'
 import { SECTION_KEYS, SLOTS, type Bot, type BioDoc, type BotImage, type DiscoveryRecord, type FirstMessage, type LorebookDoc, type ScriptDoc, type ScriptRule } from '@shared/types'
 import { PRESET_TAGS } from '@rules/analysis'
 import { countTokens } from './tokens'
-import { buildBio, makeBioContext, scenarioTeaser, validateBio } from '@rules/bio'
+import { buildBio, finalBio, makeBioContext, scenarioTeaser } from '@rules/bio'
 import { THEMES } from '@rules/bioThemes'
 import { customOf } from '@rules/creatorPage'
 import * as chat from '@rules/chat'
 import { ALIASES, analyticsValues, autoMappings, cleanTag, extract, fillBody, fillUrl, janitorImage, KNOWN_FIELDS, OP_SPECS, readPath, STEP_OPS, suggestEndpoints, URL_HINTS } from '@rules/endpoints'
 import { DEFAULT_NEGATIVE, prepareWorkflow, SLOT_SPECS, workflowInfo } from '@rules/images'
-import { AGE_PATTERNS, lintAges, lintFirstMessage, MINOR_WORDS, SCHOOL, UNITS, USER_ACTS, USER_SPEAKS } from '@rules/lint'
+import { AGE_PATTERNS, lintAges, MINOR_WORDS, UNITS } from '@rules/lint'
 import { lorebookProblem } from '@rules/lorebook'
 import { merge3, mergeText } from '@rules/merge'
 import { generateScript, ruleProblem } from '@rules/script'
@@ -60,7 +60,7 @@ it('données partagées avec le moteur', () => {
     sectionKeys: SECTION_KEYS, sections: SECTION_SPECS, emptySections: emptySections(), emptyScript: emptyScript(), defaultBio: defaultBio(),
     slots: SLOTS, slotSpecs: SLOT_SPECS, defaultNegative: DEFAULT_NEGATIVE, presetTags: PRESET_TAGS,
     opSpecs: OP_SPECS, knownFields: KNOWN_FIELDS, aliases: ALIASES, stepOps: STEP_OPS, urlHints: Object.fromEntries(Object.entries(URL_HINTS).map(([k, r]) => [k, source(r)])),
-    lint: { ages: AGE_PATTERNS.map(source), units: UNITS, minor: source(MINOR_WORDS), school: source(SCHOOL), acts: USER_ACTS.map(source), speaks: USER_SPEAKS.map(source) },
+    lint: { ages: AGE_PATTERNS.map(source), units: UNITS, minor: source(MINOR_WORDS) },
     script: {
       plain: scriptShell({ timezone: 'paris', offsetHours: 0, rules: [rule({})] }), paris: scriptShell({ timezone: 'paris', offsetHours: 0, rules: [timed] }),
       fixed: scriptShell({ timezone: 'fixed', offsetHours: 77, rules: [timed] }).replace('getUTCHours() + 77 ', `getUTCHours() + ${hole('offset')} `)
@@ -106,16 +106,14 @@ const texts = [
   '', '   ', 'She is 17 years old.', 'aged seventeen, now 24', 'A 24 year old who met a 16yo boy', 'turned twelve 3 years ago', 'age: 5 months', 'the loli in high school, a teenager', 'She is a twenty-one years old woman.',
   '*{{user}} walks in.* "Hi."', '"{{user}} walks in," *she thinks about it.* "ok"', '{{user}}: hello', '*She waves.* "Hey," {{user}} says.', '{{char}} looks. {user}', '*I look at you.* no quotes', "*She grabs {{user}}'s hand; {{user}}'s hands trembles.* “Come.”", '*open asterisk "x"', '*{{user}} slowly and quietly sits down* “a”', '{{user}} just nods. *ok then* "a"'
 ]
-for (const t of texts) {
-  add('lintAges', lintAges, t)
-  add('lintFirstMessage', lintFirstMessage, t)
-}
+for (const t of texts) add('lintAges', lintAges, t)
 for (const t of [...texts, 'hello world', '<|endoftext|>', 'Ça coûte 12,50 € — “d’accord” 🎉 日本語']) add('countTokens', countTokens, t)
-const bio = (doc: BioDoc, local: boolean, b: Bot, m: FirstMessage[], i: BotImage[], l: typeof links): string => buildBio(doc, makeBioContext(b, m, i, l, local, countTokens)).html
-for (const t of THEMES) add('buildBio', bio, blocks(t.id, t.id === 'neon' ? '#12AB34' : null), t.id === 'manga', bot, messages, images, links)
-add('buildBio', bio, blocks('nope', 'red'), false, bot, [], [], [])
-add('buildBio', bio, { ...blocks('nope', 'red'), manualHtml: '<p>mine</p>' }, false, bot, messages, [], [])
-for (const html of ['', '<p><img src="https://x.test/a.webp"></p>\n<p><img src="b"></p>text', '<p><img src=""></p>text<img src="">', '<p><img src="jcs://x/perso/a.png"></p><script>1</script><style>', '<div style="background:#fff">` $' + '{x} 100% %20 <details><details><details></div>', '<h2 style="text-transform:uppercase;letter-spacing:2px;text-shadow:0 0 1px">HELLO</h2> 🎉🎉🎉🎉🎉🎉🎉', '%40keyframes x', '<img>'.repeat(40)]) add('validateBio', validateBio, html)
+const bio = (doc: BioDoc, b: Bot, m: FirstMessage[], i: BotImage[], l: typeof links): string => buildBio(doc, makeBioContext(b, m, i, l, false, countTokens))
+for (const t of THEMES) add('buildBio', bio, blocks(t.id, t.id === 'neon' ? '#12AB34' : null), bot, messages, images, links)
+add('buildBio', bio, blocks('nope', 'red'), bot, [], [], [])
+add('buildBio', bio, { ...blocks('nope', 'red'), manualHtml: '<p>mine</p>' }, bot, messages, [], [])
+const pictures = [image('gallery', 0, { id: '00000000-0000-4000-8000-000000000001', mediaUrl: '' }), image('gallery', 1, { id: '00000000-0000-4000-8000-000000000002', mediaUrl: 'https://x.test/a.webp?a=1&b=2' }), image('perso', 0, { id: '00000000-0000-4000-8000-000000000003', mediaUrl: 'https://x.test/p.webp' })]
+for (const n of [1, 2, 3, 4]) add('finalBio', finalBio, `<p>a<img alt="x" src="jcs:00000000-0000-4000-8000-00000000000${n}">b</p><div style="background:url(jcs:00000000-0000-4000-8000-00000000000${n})">jcs:// jcs:x</div>`, pictures)
 for (const m of messages) add('scenarioTeaser', scenarioTeaser, m.content, 260)
 add('composePersonality', composePersonality, bot)
 add('composePersonality', composePersonality, { ...bot, personalityRaw: 'Raw text\nAll characters are 18+.' })

@@ -7,13 +7,17 @@ use reqwest::{Client, ClientBuilder, redirect::Policy};
 /// Nom honnête : l'app ne se fait passer pour aucun navigateur.
 const AGENT: &str = concat!("Evanitor/", env!("CARGO_PKG_VERSION"));
 
-fn builder() -> ClientBuilder {
+/// À appeler avant toute connexion chiffrée.
+pub fn crypto() {
     static CRYPTO: LazyLock<()> = LazyLock::new(|| {
         // ring se compile partout, Android compris ; il ne lui manque que l’échange de clés post-quantique.
         #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     });
     LazyLock::force(&CRYPTO);
+}
+fn builder() -> ClientBuilder {
+    crypto();
     let builder = Client::builder().user_agent(AGENT).connect_timeout(Duration::from_secs(20));
     // Le vérificateur du système demande du code Java en plus : l'app apporte la liste de certificats de Mozilla.
     #[cfg(target_os = "android")]

@@ -17,14 +17,22 @@ export interface BioContext {
   permanentTokens(): number
   discordLinks: DiscordLink[]
 }
-export interface BioResult {
-  html: string
-  /** Emplacements demandés par les blocs mais sans URL. */
-  missing: string[]
-}
 
-/** `local` = aperçu avec les fichiers du disque ; sinon seules les URLs Media Library comptent. */
-export function makeBioContext(bot: Bot, messages: FirstMessage[], images: BotImage[], links: DiscordLink[], local: boolean, count: (text: string) => number): BioContext {
+/** Une image du bot pas encore en ligne : la bio la cite par son numéro, et son adresse arrive à l'envoi. */
+const REF = /jcs:([0-9a-f-]{36})/g
+export const imageRef = (image: BotImage): string => image.mediaUrl || `jcs:${image.id}`
+/** La bio telle qu'elle part : chaque numéro devient l'adresse en ligne, et une image sans adresse n'y est pas. */
+export function finalBio(html: string, images: BotImage[]): string {
+  const urls = new Map(images.filter((i) => i.mediaUrl && !i.isPrivate && i.slot !== 'perso').map((i) => [i.id, escapeHtml(i.mediaUrl)]))
+  return html.replace(/<img\b[^>]*\bjcs:([0-9a-f-]{36})[^>]*>/gi, (tag, id: string) => (urls.has(id) ? tag : '')).replace(REF, (_, id: string) => urls.get(id) ?? '')
+}
+/** La même, pour l'écran : chaque numéro devient le fichier du disque. */
+export const shownBio = (html: string, images: BotImage[]): string => html.replace(REF, (ref, id: string) => images.find((i) => i.id === id)?.src ?? ref)
+/** L'inverse : ce que l'éditeur montre redevient ce qui se garde. */
+export const keptBio = (html: string, images: BotImage[]): string => images.reduce((out, i) => (out.includes(i.src) ? out.replaceAll(i.src, `jcs:${i.id}`) : out), html)
+
+/** draft : une image pas encore en ligne est citée par son numéro ; sinon elle est laissée de côté. */
+export function makeBioContext(bot: Bot, messages: FirstMessage[], images: BotImage[], links: DiscordLink[], draft: boolean, count: (text: string) => number): BioContext {
   const usable = images.filter((i) => !i.isPrivate && i.slot !== 'perso' && i.qcStatus !== 'rejected')
   const inSlot = (slot: SlotId): BotImage[] =>
     usable.filter((i) => i.slot === slot).sort((a, b) => Number(b.chosen) - Number(a.chosen) || a.position - b.position)
@@ -35,7 +43,7 @@ export function makeBioContext(bot: Bot, messages: FirstMessage[], images: BotIm
       count: (slot) => inSlot(slot).length,
       get: (slot, position) => {
         const image = inSlot(slot)[position]
-        return image ? (local ? image.src : image.mediaUrl) || null : null
+        return image ? (draft ? imageRef(image) : image.mediaUrl) || null : null
       }
     }
   }
@@ -70,19 +78,15 @@ export function scenarioTeaser(content: string, max = 260): string {
   return teaser
 }
 
-function renderBlock(block: BioBlock, t: ThemeParts, ctx: BioContext, missing: string[]): string {
-  const image = (slot: SlotId, position: number, label: string): string => {
-    const url = ctx.images.get(slot, position)
-    if (!url) missing.push(label)
-    return url ? safeUrl(url) : ''
-  }
+function renderBlock(block: BioBlock, t: ThemeParts, ctx: BioContext): string {
+  const image = (slot: SlotId, position: number): string => safeUrl(ctx.images.get(slot, position) ?? '')
   const heading = (title: string): string => (title.trim() ? t.heading(inline(title)) : '')
 
   switch (block.type) {
     case 'top':
       return ''
     case 'about': {
-      const src = image('about', 0, 'About image')
+      const src = image('about', 0)
       // Un titre sans rien dessous donnerait une section vide sur la page publique.
       if (!src && !block.body.trim()) return ''
       return heading(block.title) + (src ? t.picture(src, true) : '') + (block.body.trim() ? t.body(paragraphs(block.body)) : '')
@@ -100,9 +104,7 @@ function renderBlock(block: BioBlock, t: ThemeParts, ctx: BioContext, missing: s
       const cards = [...ctx.messages].sort((x, y) => x.position - y.position).map((m) => {
         const position = m.isCustom ? 0 : index++
         if (!m.content.trim() && !m.cardTitle.trim()) return ''
-        const src = m.isCustom
-          ? image('custom', 0, 'Custom card')
-          : image('scenario', position, `Scenario card ${position + 1}`)
+        const src = m.isCustom ? image('custom', 0) : image('scenario', position)
         return t.card({
           image: src,
           title: inline(m.cardTitle || (m.isCustom ? 'Your own story' : `Scenario ${position + 1}`)),
@@ -113,8 +115,7 @@ function renderBlock(block: BioBlock, t: ThemeParts, ctx: BioContext, missing: s
     }
     case 'gallery': {
       const total = ctx.images.count('gallery')
-      if (total === 0) missing.push('Gallery (no image)')
-      const urls = Array.from({ length: total }, (_, i) => image('gallery', i, `Galerie ${i + 1}`)).filter(Boolean)
+      const urls = Array.from({ length: total }, (_, i) => image('gallery', i)).filter(Boolean)
       if (urls.length === 0) return ''
       const items = block.columns === 1
         ? urls.map((u) => t.picture(u, true)).join('')
@@ -135,106 +136,16 @@ function renderBlock(block: BioBlock, t: ThemeParts, ctx: BioContext, missing: s
   }
 }
 
-export function buildBio(doc: BioDoc, ctx: BioContext): BioResult {
-  const missing: string[] = []
-  const top = ctx.images.get('top', 0)
-  if (!top) missing.unshift('Top image')
-  if (doc.manualHtml !== null) return { html: doc.manualHtml, missing: [] }
+/** Une bio gardée en blocs, d'avant l'éditeur : elle reste entière tant que je n'y touche pas. */
+export function buildBio(doc: BioDoc, ctx: BioContext): string {
+  if (doc.manualHtml !== null) return doc.manualHtml
   const theme = themeById(doc.theme)
   const accent = doc.accent && /^#[0-9a-f]{6}$/i.test(doc.accent) ? doc.accent : theme.accent
   const parts = theme.build(accent)
-  const body = doc.blocks.map((b) => renderBlock(b, parts, ctx, missing)).filter(Boolean).join('\n')
-  const first = `<p><img src="${top ? safeUrl(top) : ''}"></p>`
-  return { html: `${first}\n${parts.wrap(parts.opener() + body)}`, missing }
-}
-
-// ───────────── Validation ─────────────
-export interface BioIssue {
-  level: 'error' | 'warning' | 'info'
-  code: string
-  message: string
+  const body = doc.blocks.map((b) => renderBlock(b, parts, ctx)).filter(Boolean).join('\n')
+  return `<p><img src="${safeUrl(ctx.images.get('top', 0) ?? '')}"></p>\n${parts.wrap(parts.opener() + body)}`
 }
 
 export const countImages = (html: string): number => html.match(/<img\b/gi)?.length ?? 0
 export const IMAGE_GOAL = { min: 13, max: 37 }
-
-function luminance(color: string): number | null {
-  if (/^white$/i.test(color)) return 1
-  let hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1]
-  let rgb: number[]
-  if (hex) {
-    if (hex.length === 3) hex = [...hex].map((c) => c + c).join('')
-    rgb = [0, 2, 4].map((i) => parseInt(hex!.slice(i, i + 2), 16))
-  } else {
-    const m = color.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i)
-    if (!m) return null
-    rgb = m.slice(1, 4).map(Number)
-  }
-  return (0.2126 * rgb[0]! + 0.7152 * rgb[1]! + 0.0722 * rgb[2]!) / 255
-}
-
-export function validateBio(html: string): BioIssue[] {
-  const issues: BioIssue[] = []
-  const add = (level: BioIssue['level'], code: string, message: string): void => {
-    issues.push({ level, code, message })
-  }
-  let decoded = html
-  try {
-    decoded += '\n' + decodeURIComponent(html.replace(/%(?![0-9a-f]{2})/gi, '%25'))
-  } catch {
-    // HTML avec des séquences % invalides : on valide le texte brut.
-  }
-
-  if (html.includes('`')) add('error', 'backtick', 'A backtick (`) would break the console script. Remove it.')
-  if (html.includes('${')) add('error', 'template', 'The sequence “${” would break the console script. Remove it.')
-
-  const first = html.match(/^\s*<p>\s*<img\s+src="([^"]*)"\s*\/?>\s*<\/p>/i)
-  if (!first) {
-    add('error', 'first-element', 'Tip: a bio usually starts with a plain top image, <p><img src="…"></p>.')
-  } else {
-    if (!first[1]) add('error', 'top-missing', 'The top image has no URL.')
-    const rest = html.slice(first[0].length)
-    const text = rest.replace(/<[^>]*>/g, (tag) => ' '.repeat(tag.length)).search(/\S/)
-    const visual = rest.search(/<img\b|height:\s*\d+px[^>]*background-image/i)
-    if (text !== -1 && (visual === -1 || text < visual)) {
-      add('error', 'text-under-top', 'Tip: put an image or an ornament right under the top image, before the text.')
-    }
-  }
-  if (/@keyframes|\banimation(?:-name|-duration)?\s*:/i.test(decoded)) {
-    add('error', 'css-animation', 'CSS animation found. Use SVG SMIL (<animate>, animateTransform, animateMotion).')
-  }
-  if (/<script\b|\son\w+\s*=|javascript:/i.test(html)) add('error', 'script', 'JavaScript isn’t allowed in a bio.')
-  if (/<style\b/i.test(html)) add('warning', 'style-tag', '<style> tag: prefer inline styles.')
-  if (/jcs:|file:\/\/|localhost|127\.0\.0\.1|blob:/i.test(html)) {
-    add('error', 'local-image', 'An image points to your computer. Link its Media Library URL.')
-  }
-  if (/src="[^"]*\/perso\//i.test(html)) add('error', 'private-image', 'An image from the perso folder is used.')
-  if (/<img\b[^>]*\bsrc=""/i.test(first ? html.slice(first[0].length) : html)) {
-    add('error', 'empty-image', 'An image has no URL.')
-  }
-
-  // Anti-look IA
-  for (const m of html.matchAll(/<(h[1-6]|div|p|span)\b[^>]*style="([^"]*)"[^>]*>([^<]*)/gi)) {
-    const style = m[2]!
-    const text = m[3]!.trim()
-    const caps = /text-transform:\s*uppercase/i.test(style) || (text.length > 4 && text === text.toUpperCase() && /[A-Z]/.test(text))
-    if (caps && /letter-spacing:\s*(?!0|-)[\d.]/i.test(style) && /text-shadow/i.test(style)) {
-      add('warning', 'glow-caps', 'Glowing letter-spaced capitals: the “made by AI” cliché.')
-      break
-    }
-  }
-  const emojis = html.replace(/[©®™]/g, '').match(/\p{Extended_Pictographic}/gu)?.length ?? 0
-  if (emojis > 6) add('warning', 'emoji', `${emojis} emojis: keep a few at most.`)
-  const gadgets = (html.match(/<details\b|<marquee\b|<progress\b|<meter\b/gi)?.length ?? 0)
-  if (gadgets > 2) add('warning', 'gadgets', `${gadgets} gadgets (dropdowns, gauges…). Keep what matters.`)
-  const page = html.match(/<div\b[^>]*style="[^"]*background(?:-color)?:\s*(#[0-9a-f]{3,6}|white|rgba?\([^)]*\))/i)
-  const lum = page ? luminance(page[1]!) : null
-  if (lum !== null && lum > 0.8) add('warning', 'white-theme', 'White or near-white background: pick a coloured or dark theme.')
-
-  const images = countImages(html)
-  if (images < IMAGE_GOAL.min) add('info', 'images', `${images} images in the bio. Goal: ${IMAGE_GOAL.min} to ${IMAGE_GOAL.max}.`)
-  if (images > IMAGE_GOAL.max) add('warning', 'images', `${images} images: past ${IMAGE_GOAL.max}, the page gets heavy.`)
-  return issues
-}
-
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

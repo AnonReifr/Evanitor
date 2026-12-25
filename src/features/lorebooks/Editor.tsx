@@ -8,6 +8,8 @@ import type { LorebookVersion, LoreEntry, TextFile } from '@shared/types'
 import { api } from '@/platform/api'
 import { attempt, go, offerUndo, useUi, type LorePanel } from '@/lib/state'
 import { formatDate } from '@/lib/format'
+import { tellPlace, useTeam } from '@/lib/team'
+import { Together, Writers } from '@/components/Together'
 import { cn } from '@/lib/utils'
 import { ActionButton, keepTyping, More } from '@/components/common'
 import { Button } from '@/components/ui/button'
@@ -15,7 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
 import { EntryForm } from './EntryForm'
-import { EntryList } from './EntryList'
+import { EntryList, entryPlace } from './EntryList'
 import { loreMenu } from './menu'
 import { LorePanels, readFile, type Broken } from './Panels'
 import { TestPanel } from './TestPanel'
@@ -63,6 +65,15 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
   const verdicts = useMemo(() => (doc && testing && messages.length ? new Map(tryMessages(doc, messages, late).map((v) => [v.id, v])) : null), [doc, testing, messages, late])
   const open = narrow ? entry : chosen
   const shown = entries?.find((e) => e.id === open) ?? (narrow ? undefined : entries?.find((e) => e.id === lastOf(id)) ?? entries?.[0])
+
+  // À plusieurs : les autres voient sur quelle entrée je suis.
+  const team = useTeam(doc?.id), guest = team?.role === 'friend' ? team.owner || 'the owner' : '', onEntry = shown?.id
+  const shareId = team?.id
+  useEffect(() => {
+    if (!shareId) return
+    tellPlace(shareId, onEntry ? entryPlace(onEntry) : null)
+    return () => tellPlace(shareId, null)
+  }, [shareId, onEntry])
 
   const openEntry = useCallback((entryId: string): void => {
     setChosen(entryId)
@@ -133,6 +144,7 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
   const status = <Status draft={draft} broken={broken} short={narrow} onJson={() => setPanel('json')} onClash={() => setClash(true)} />
   const tools = (
     <>
+      <Together kind="lorebook" id={doc.id} around={draft.switching} short={narrow} />
       <Button variant={narrow ? 'ghost' : 'secondary'} size={narrow ? 'icon' : 'default'} aria-label="Test" aria-pressed={testing} className={cn(testing && !narrow && 'bg-white/15 text-white')} onClick={() => showTest(!testing)}><FlaskConical />{!narrow && 'Test'}</Button>
       <More plain={narrow} label="Lorebook actions" items={loreMenu({ id: doc.id, janitorId: doc.janitorId, name: doc.title }, (p) => { setFile(null); setPanel(p) }, home)} />
     </>
@@ -145,19 +157,19 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
             <Button variant="ghost" size="icon" aria-label="Back to My Lorebooks" onClick={home}><ArrowLeft /></Button>
             {/* Sur téléphone, l'état tient sous le nom : une seule ligne en haut. */}
             <div className={narrow ? 'lore-named' : 'contents'}>
-              <Title key={doc.title} value={doc.title} online={doc.janitorId !== null} onSave={(title) => void draft.settings({ title })} />
+              <Title key={doc.title} value={doc.title} online={doc.janitorId !== null} fixed={guest !== ''} onSave={(title) => void draft.settings({ title })} />
               {status}
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-2 max-[899px]:gap-1">
               {tools}
-              <ActionButton variant={draft.dirty || broken ? 'default' : 'secondary'} disabled={!draft.dirty && !broken} action={publish}>Publish</ActionButton>
+              {!guest && <ActionButton variant={draft.dirty || broken ? 'default' : 'secondary'} disabled={!draft.dirty && !broken} action={publish}>Publish</ActionButton>}
             </div>
           </div>
         </header>
       )}
       <div className="lore-zones" data-test={testing || undefined}>
         <div className={cn('min-h-0', full && 'hidden')}>
-          <EntryList entries={entries} open={shown?.id ?? null} verdicts={verdicts} onOpen={openEntry} onAdd={add} onToggle={(e, on) => change(e, { enabled: on })} onMove={moveEntry} onRemove={removeEntry} />
+          <EntryList team={team?.id} entries={entries} open={shown?.id ?? null} verdicts={verdicts} onOpen={openEntry} onAdd={add} onToggle={(e, on) => change(e, { enabled: on })} onMove={moveEntry} onRemove={removeEntry} />
         </div>
         {(!narrow || full) && (
           <section aria-label="Entry" className="lore-open">
@@ -165,6 +177,7 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
               <div className="flex shrink-0 items-center gap-2 border-b border-edge px-2 py-1">
                 <Button variant="ghost" size="icon" aria-label="Back to the entries" onClick={() => { if (!useUi.getState().back()) go({ name: 'lorebook', id }) }}><ArrowLeft /></Button>
                 <p className="mr-auto min-w-0 truncate text-sm font-semibold text-white">{view(shown).label}</p>
+                {team && <Writers bare of={team.id} field={entryPlace(shown.id)} />}
                 <Switch checked={view(shown).on} onCheckedChange={(on) => change(shown.id, { enabled: on })} aria-label="Active" />
                 <More plain label="Entry actions" items={[
                   { label: 'Move up', icon: ArrowUp, disabled: at === 0, run: () => moveEntry(at, at - 1) },
@@ -174,7 +187,7 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
               </div>
             )}
             <div key={shown?.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 max-[899px]:px-4">
-              {shown ? <div className="mx-auto max-w-[760px]"><EntryForm entry={shown} depth={doc.depth} late={late} onChange={(patch) => change(shown.id, patch)} /></div>
+              {shown ? <div className="mx-auto max-w-[760px]"><EntryForm entry={shown} depth={doc.depth} late={late} guest={guest} onChange={(patch) => change(shown.id, patch)} /></div>
                 : <p className="grid h-full place-items-center text-center text-sm text-muted-foreground">“+ Entry” adds the first one. You can also drop a file here.</p>}
             </div>
           </section>
@@ -190,10 +203,10 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
 }
 
 /** Le nom, sur la ligne du haut. Il s'enregistre quand je le quitte. */
-function Title({ value, online, onSave }: { value: string; online: boolean; onSave(title: string): void }): ReactNode {
+function Title({ value, online, fixed, onSave }: { value: string; online: boolean; fixed: boolean; onSave(title: string): void }): ReactNode {
   const [text, setText] = useState(value)
   return (
-    <input id="lb-title" aria-label="Lorebook name" value={text} maxLength={Math.max(100, value.length)} placeholder="Name your lorebook" size={Math.max(6, Math.min(38, text.length || 18))}
+    <input id="lb-title" aria-label="Lorebook name" readOnly={fixed} value={text} maxLength={Math.max(100, value.length)} placeholder="Name your lorebook" size={Math.max(6, Math.min(38, text.length || 18))}
       className="lore-title" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
       onBlur={() => { if (online && !text.trim()) setText(value); else if (text !== value) onSave(text) }} />
   )
@@ -201,7 +214,7 @@ function Title({ value, online, onSave }: { value: string; online: boolean; onSa
 
 /** Où en est ce lorebook, et ses versions derrière. */
 function Status({ draft, broken, short, onJson, onClash }: { draft: Draft; broken: Broken | null; short: boolean; onJson(): void; onClash(): void }): ReactNode {
-  const doc = draft.doc!
+  const doc = draft.doc!, team = useTeam(doc.id), guest = team?.role === 'friend' ? team.owner || 'the owner' : ''
   const list = useQuery({ queryKey: ['lorebookVersions', doc.id, doc.janitorId], queryFn: () => api.lorebooks.versions(doc.id), enabled: doc.janitorId !== null, staleTime: 60_000 })
   const versions = useMemo(() => [...(list.data ?? [])].sort((a, b) => Number(b.number) - Number(a.number)), [list.data])
   const days = useMemo(() => {
@@ -215,6 +228,7 @@ function Status({ draft, broken, short, onJson, onClash }: { draft: Draft; broke
   const live = versions.find((v) => v.published) ?? versions[0]
   const lost = draft.saving === 'Not saved' && <span className="shrink-0 text-sm text-link">Not saved here</span>
   if (broken) return <button type="button" role="status" className="h-8 rounded-full px-3 text-sm text-link hover:bg-hover" onClick={onJson}>JSON error, line {broken.fault.line}</button>
+  if (guest) return <><span role="status" className="truncate px-3 text-sm text-faint">{short ? `@${guest}’s` : `Only @${guest} can publish`}</span>{lost}</>
   if (!doc.janitorId) return <><span role="status" className="px-3 text-sm text-faint">Draft · not on Janitor yet</span>{lost}</>
   const said = draft.moved ? `Draft · ${short ? 'newer on Janitor' : 'Janitor has newer changes'}` : draft.dirty ? `Draft · ${short ? 'not on Janitor' : 'unsaved changes on Janitor'}` : `Published${live ? ` v${live.number}` : ''}`
   const load = async (number: string): Promise<void> => {
@@ -222,13 +236,14 @@ function Status({ draft, broken, short, onJson, onClash }: { draft: Draft; broke
     if (!old) return
     const before = draft.now()!.entries
     draft.edit(() => old)
-    offerUndo(`v${number} is back as a draft. Janitor changes only when you click Publish.`, () => draft.edit(() => before))
+    const after = draft.now()!.entries
+    offerUndo(`v${number} is back as a draft. Janitor changes only when you click Publish.`, () => draft.undo(before, after))
   }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className="lore-status" aria-label={said} data-dirty={draft.dirty || draft.moved || undefined}>
-          <span role="status" className="truncate">{said}</span><ChevronDown aria-hidden className="size-3.5 shrink-0" />
+          <span role="status" className="truncate">{short && said.startsWith('Published') ? said.replace('Published', 'Live') : said}</span><ChevronDown aria-hidden className="size-3.5 shrink-0" />
         </button>
       </DropdownMenuTrigger>
       {lost}

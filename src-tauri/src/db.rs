@@ -12,10 +12,11 @@ use crate::util::{Js, number};
 
 /// Chaque migration est appliquée une seule fois, dans l'ordre. Ne jamais modifier une migration livrée : en ajouter une.
 /// Les six premières sont celles de la version Electron : une base importée s'ouvre telle quelle.
-const MIGRATIONS: [&str; 13] = [
+const MIGRATIONS: [&str; 14] = [
     include_str!("migrations/1.sql"), include_str!("migrations/2.sql"), include_str!("migrations/3.sql"),
     include_str!("migrations/4.sql"), include_str!("migrations/5.sql"), include_str!("migrations/6.sql"), include_str!("migrations/7.sql"),
     include_str!("migrations/8.sql"), include_str!("migrations/9.sql"), include_str!("migrations/10.sql"), include_str!("migrations/11.sql"), include_str!("migrations/12.sql"), include_str!("migrations/13.sql"),
+    include_str!("migrations/14.sql"),
 ];
 pub const LATEST: i64 = MIGRATIONS.len() as i64;
 

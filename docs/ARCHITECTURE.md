@@ -68,7 +68,9 @@ tests/e2e/            app complète contre un faux Janitor
 
 **Activité Discord.** `discord.rs` parle à la prise locale de Discord (`discord-ipc-N`), sans compte ni jeton. `lib/doing.ts` écrit la phrase, Rust ajoute soit le bouton GitHub, soit la place à rejoindre (`party` et `secrets.join` = le code) : Discord refuse les deux ensemble. Un changement toutes les 4 s au plus. `ACTIVITY_JOIN` finit dans `invite.rs`, comme un lien.
 
-**Bot partagé.** `team/` relie deux apps avec iroh, chiffré de bout en bout, par les relais publics de n0 seulement (`clear_ip_transports()` : personne ne voit l'IP de l'autre). Le code (16 signes, 79 bits) donne deux clés : celle de l'hôte, et celle que l'ami prouve connaître une fois le tuyau chiffré. Il est au trousseau (`team:<bot>`), jamais dans la base. L'hôte fait foi : chacun envoie ses changements, l'hôte les fusionne (`merge3(base, le mien, le sien)`) et renvoie le résultat. L'interface parle à Rust de la même façon, ce qui garde le curseur en place. `src/rules/merge.ts` et `team/merge.rs` sont jumeaux. Ce que l'ami envoie passe par `clean*()` : champs connus, tailles bornées, et tout fichier reçu est relu comme une image avant d'être rangé. Les avatars voyagent en image, jamais en adresse. `may_publish()` et `may_remove_image()` refusent côté Rust ce que l'interface de l'ami ne montre pas.
+**À plusieurs.** Un bot, un lorebook ou un groupe de prompts (`Kind`, `team/doc.rs`) se partage de la même façon ; `lore.rs` et `prompts.rs` disent ce qu'un ami peut y changer. `team/net.rs` relie deux apps avec iroh, chiffré de bout en bout, par les relais publics de n0 seulement (`clear_ip_transports()` : personne ne voit l'IP de l'autre). Le code (16 signes, 79 bits) donne deux clés : celle de l'hôte, et celle que l'ami prouve connaître une fois le tuyau chiffré. Il est au trousseau (`team:<id>`), jamais dans la base. L'hôte fait foi : chacun envoie ses changements, l'hôte les fusionne (`merge3(base, le mien, le sien)`) et renvoie le résultat. L'interface parle à Rust de la même façon, ce qui garde le curseur en place. `src/rules/merge.ts` et `team/merge.rs` sont jumeaux. Ce que l'ami envoie passe par `clean*()` : champs connus, tailles bornées, et tout fichier reçu est relu comme une image avant d'être rangé. Les avatars voyagent en image, jamais en adresse. `may_publish()`, `may_set()` et `may_remove_image()` refusent côté Rust ce que l'interface de l'ami ne montre pas.
+
+**Sans être là ensemble.** `team/post.rs` est une boîte aux lettres sur quatre relais Nostr publics : messages remplaçables (kind 30078, expiration 60 jours, renouvelés chaque semaine), coupés en morceaux de 32 Ko, compressés puis fermés en AES-256-GCM. Clé de signature, clé de chiffrement et adresses viennent toutes du code d'invitation. `team/away.rs` décide quand écrire : 8 s après la dernière lettre tapée (3 s sur téléphone), et à la fermeture. L'hôte dépose sa version entière (`ver`) et, pour chaque ami, le numéro du dernier changement reçu (`acks`) ; un ami dépose ses changements que l'hôte n'a pas encore, avec les précédents (`was`). Un changement arrivé en direct puis par la boîte ne compte donc qu'une fois. Verrous, toujours dans cet ordre : `TEAMS` puis la base, `TEAMS` puis `OFFICE`. Lire, fusionner et réécrire se font dans une seule transaction (`read_now`) : une écriture faite au même moment attend son tour ; `course.e2e.ts` ralentit la fusion (`JCS_SLOW_MERGE`) pour le vérifier. Essais : `absent.e2e.ts` contre trois faux relais, dont deux lents (`fakeMailbox.ts`), `JCS_POST=public` contre les vrais ; `partage.e2e.ts` pour les lorebooks et les prompts en direct.
 
 ## Règles de fonctionnement
 
@@ -155,6 +157,8 @@ La vue garde son nom de vue web : Google y refuse sa connexion, et l'app ne se f
 **Lorebooks (`lorebooks.rs`, `rules/lorebook.ts`, `features/lorebooks/`).** Une entrée reste l'objet JSON exact de Janitor : `view()` la lit, et un changement ne remplace que son champ, donc tout champ inconnu repart tel quel. L'ordre s'écrit comme le site (`priority` 1, 2, 3… et `insertion_order` 100, 200, 300…). Depth, Placement et Position d'une entrée n'apparaissent chez Janitor qu'une fois utilisés : `learn()` relève leur nom et leurs valeurs dans les entrées lues (`jcs.lore.fields`), rien n'est deviné. Le brouillon garde `base` (contenu publié) et `draftHash` ; `publish` relit Janitor juste avant, et rend l'erreur `CONFLICT` si l'un des deux a changé. `combine()` réunit alors les deux versions, entrée par entrée, et « Undo » rend l'ancien brouillon avec son ancienne base : il reste en conflit. Réglages, personnages, ordre et clonage partent tout de suite. Les dossiers (`lorebook_folders`, `lorebook_places`) ne quittent pas l'app : une place garde l'identifiant du brouillon ou de Janitor, et survit à la relecture du compte. `tryMessages()` est l'essai qui suit la frappe ; `activate()`, le tirage de Send. La liste ne dessine que les lignes visibles. Essais : `tests/e2e/lorebooks.e2e.ts`.
 
 **Secrets.** Chaque secret est une entrée du trousseau du système (Secret Service), ou une valeur chiffrée par une clé AES du Keystore d'Android. Sans trousseau, rien n'est enregistré : la session dure jusqu'à la fermeture.
+
+**Bio.** `bio.manualHtml` garde le HTML. L'éditeur (`features/characters/bioCanvas.ts`) est un cadre `contenteditable` sans aucun script de la bio, et n'écrit que sur une vraie modification. Une image du bot pas encore en ligne y est citée par son numéro, `jcs:<id>` : `shownBio` le remplace par le fichier du disque à l'écran, `final_bio` par son adresse à l'envoi, après l'avoir envoyée. Les bios en blocs d'avant (`manualHtml` nul) sont encore construites par `build_bio` ; la première lettre écrite les convertit.
 
 **Dossier perso.** Des contraintes SQL imposent `is_private = 1` et interdisent toute URL publique. Les exports, l'envoi et la bio ne lisent que les images publiques.
 
@@ -429,11 +433,17 @@ CREATE INDEX studio_jobs_group ON studio_jobs (group_id, position);
 
 -- Migration 11
 CREATE TABLE teams (
-  bot_id TEXT PRIMARY KEY REFERENCES bots(id) ON DELETE CASCADE,
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('bot', 'lorebook', 'prompts')),
   role TEXT NOT NULL CHECK (role IN ('owner', 'friend')),
   owner_name TEXT NOT NULL DEFAULT '',
   known TEXT,
   ended INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE prompt_boards (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,           -- JSON : SharedPrompt[]
   created_at TEXT NOT NULL
 );
 
@@ -633,20 +643,32 @@ export interface Api {
     snapshot(id: string, note: string): Promise<void>
     restoreLocal(versionId: string): Promise<void>
   }
-  /** Bots faits à plusieurs, avec un lien d'invitation. */
+  /** Bots, lorebooks et prompts à plusieurs, avec un lien d'invitation. */
   team: {
     list(): Promise<T.Team[]>
     /** Rend le lien ; le même tant que le partage dure. */
-    share(botId: string): Promise<T.Team>
-    /** Rend l'identifiant de ma copie du bot. */
-    join(link: string): Promise<string>
+    share(kind: T.TeamKind, id: string): Promise<T.Team>
+    /** Rend ce que c'est, et l'identifiant de ma copie. */
+    join(link: string): Promise<{ id: string; kind: T.TeamKind }>
     /** L'invitation que je viens de cliquer hors de l'app, une seule fois. */
     invited(): Promise<string | null>
-    stop(botId: string): Promise<void>
-    read(botId: string): Promise<T.TeamDoc>
+    stop(id: string): Promise<void>
+    read(id: string): Promise<T.TeamDoc>
     /** base : ce que je voyais avant ; mine : ce que j'ai écrit. Seulement les champs changés. */
-    edit(botId: string, seq: number, base: Partial<T.SharedDoc>, mine: Partial<T.SharedDoc>): Promise<T.TeamDoc>
-    at(botId: string, field: string | null): Promise<void>
+    edit(id: string, seq: number, base: object, mine: object): Promise<T.TeamDoc>
+    at(id: string, field: string | null): Promise<void>
+    /** L'app passe derrière une autre : ce qui attend un ami part maintenant. */
+    post(): Promise<void>
+  }
+  /** Les prompts qu'on se passe entre amis : un groupe par lien. */
+  prompts: {
+    list(): Promise<T.PromptBoard[]>
+    /** Rend mon groupe, neuf s'il n'existe pas. */
+    mine(): Promise<string>
+    add(board: string, prompt: T.StudioRead): Promise<void>
+    remove(board: string, id: string): Promise<void>
+    /** Quitte le groupe d'un ami. */
+    leave(board: string): Promise<void>
   }
   /** L'activité Discord, sur ordinateur. ready : l'app est connue de Discord ; open : il est ouvert et la montre. */
   discord: {

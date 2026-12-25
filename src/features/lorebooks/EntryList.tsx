@@ -5,6 +5,7 @@ import type { LoreEntry } from '@shared/types'
 import { MOBILE } from '@/platform'
 import { cn } from '@/lib/utils'
 import { Choice, More } from '@/components/common'
+import { Writers } from '@/components/Together'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -13,6 +14,9 @@ const ROW = MOBILE ? 72 : 60
 /** Appui long du doigt avant de déplacer une ligne. */
 const HOLD_MS = 380
 
+/** La place d'une personne, telle que l'autre app la montre. */
+export const entryPlace = (id: string): string => `entry-${id.replace(/[^\w-]/g, '')}`.slice(0, 80)
+
 interface RowActions {
   open(id: string): void
   toggle(id: string, on: boolean): void
@@ -20,8 +24,8 @@ interface RowActions {
   remove(id: string): void
   grab(e: React.PointerEvent, at: number): void
 }
-const Row = memo(function Row({ entry, at, last, top, open, lit, held, movable, act }: {
-  entry: LoreEntry; at: number; last: boolean; top: number; open: boolean; lit?: Verdict['state']; held: boolean; movable: boolean; act: RowActions
+const Row = memo(function Row({ entry, at, last, top, open, lit, held, movable, act, team }: {
+  team?: string; entry: LoreEntry; at: number; last: boolean; top: number; open: boolean; lit?: Verdict['state']; held: boolean; movable: boolean; act: RowActions
 }): ReactNode {
   const v = view(entry)
   const note = entryNote(entry)
@@ -35,6 +39,7 @@ const Row = memo(function Row({ entry, at, last, top, open, lit, held, movable, 
         <span className="block truncate text-sm font-semibold text-white">{v.label}</span>
         <span className={cn('block truncate text-xs', note ? 'text-link' : 'text-faint')}>{note ?? (v.always ? 'Always on' : v.advanced && !v.keys.length ? 'Script' : v.keys.slice(0, 3).join(', '))}</span>
       </button>
+      {team && <Writers bare of={team} field={entryPlace(entry.id)} />}
       <Switch size="sm" checked={v.on} onCheckedChange={(on) => act.toggle(entry.id, on)} aria-label={`${v.label} active`} />
       <More plain label={`Actions for the entry ${v.label}`} className="size-7" items={[
         { label: 'Move up', icon: ArrowUp, disabled: at === 0, run: () => act.step(entry.id, -1) },
@@ -46,8 +51,9 @@ const Row = memo(function Row({ entry, at, last, top, open, lit, held, movable, 
 })
 
 /** Les entrées, la plus influente en haut. Seules les lignes à l'écran existent : 200 entrées défilent comme trois. */
-export function EntryList({ entries, open, verdicts, onOpen, onAdd, onToggle, onMove, onRemove }: {
-  entries: LoreEntry[]; open: string | null; verdicts: Map<string, Verdict> | null
+export function EntryList({ team, entries, open, verdicts, onOpen, onAdd, onToggle, onMove, onRemove }: {
+  /** Le partage, pour voir qui est sur quelle entrée. */
+  team?: string; entries: LoreEntry[]; open: string | null; verdicts: Map<string, Verdict> | null
   onOpen(id: string): void; onAdd(): void; onToggle(id: string, on: boolean): void; onMove(from: number, to: number): void; onRemove(id: string): void
 }): ReactNode {
   const [search, setSearch] = useState('')
@@ -188,7 +194,7 @@ export function EntryList({ entries, open, verdicts, onOpen, onAdd, onToggle, on
       <div ref={box} className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-2', drag && 'select-none')}>
         <ul className="relative my-2" style={{ height: rows.length * ROW }}>
           {rows.map(({ e, at }, i) => ((i >= first && i <= end) || i === drag?.from ? (
-            <Row key={e.id} entry={e} at={at} last={at === entries.length - 1} top={topOf(i)} open={e.id === open} held={i === drag?.from} movable={movable} act={act}
+            <Row key={e.id} entry={e} at={at} last={at === entries.length - 1} top={topOf(i)} open={e.id === open} held={i === drag?.from} movable={movable} act={act} team={team}
               lit={((s) => (s === 'off' ? undefined : s))(verdicts?.get(e.id)?.state)} />
           ) : null))}
         </ul>

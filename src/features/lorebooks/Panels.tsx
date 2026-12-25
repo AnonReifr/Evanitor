@@ -6,6 +6,7 @@ import { append, entryNote, parseEntries, readJson, readText, sameEntries, view,
 import type { JsonFault, LorebookSettings, LoreEntry, ScriptRef, TextFile } from '@shared/types'
 import { api } from '@/platform/api'
 import { attempt, copyText, offerUndo, queryClient, refresh, showError, useBots, useMedia, type LorePanel } from '@/lib/state'
+import { teamOf } from '@/lib/team'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { ActionButton, Choice, Field } from '@/components/common'
@@ -307,8 +308,9 @@ function ImportPanel({ draft, kind, file, onDone }: { draft: Draft; kind: 'impor
     const doc = draft.now()!
     const before = doc.entries
     draft.edit((entries) => append(entries, found.entries, newId))
-    if (!doc.title.trim() && found.title) await draft.settings({ title: found.title.slice(0, 100), ...(doc.description ? {} : { description: found.description.slice(0, 500) }) })
-    offerUndo(`${found.entries.length} ${found.entries.length === 1 ? 'entry' : 'entries'} added.`, () => draft.edit(() => before))
+    const after = draft.now()!.entries
+    if (teamOf(doc.id)?.role !== 'friend' && !doc.title.trim() && found.title) await draft.settings({ title: found.title.slice(0, 100), ...(doc.description ? {} : { description: found.description.slice(0, 500) }) })
+    offerUndo(`${found.entries.length} ${found.entries.length === 1 ? 'entry' : 'entries'} added.`, () => draft.undo(before, after))
     onDone()
   }
   const [over, setOver] = useState(false)
@@ -383,7 +385,8 @@ function JsonPanel({ draft, json }: { draft: Draft; json: JsonState }): ReactNod
     const [run, now] = [apply.current, latest.current]
     return () => {
       void run()
-      if (!sameEntries(now.draft.now()?.entries ?? before, before)) offerUndo('JSON applied to your draft.', () => { now.json.setBroken(null); now.draft.edit(() => before) })
+      const after = now.draft.now()?.entries ?? before
+      if (!sameEntries(after, before)) offerUndo('JSON applied to your draft.', () => { now.json.setBroken(null); now.draft.undo(before, after) })
     }
   }, [before])
   const show = (): void => {

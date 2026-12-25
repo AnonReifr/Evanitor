@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { copyFileSync, writeFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { BotImage } from '../../src/shared/types'
+import type { Bot, BotImage } from '../../src/shared/types'
 import { ask, byTitle, call, clipboard, fake, janitorUrl, pick, ROOT, signIn, start, stop, until, wait, work } from './harness'
 
 const SHOTS = process.env.JCS_SHOTS
@@ -105,6 +105,56 @@ describe('la vraie fenêtre', () => {
     shot('w-creator')
     expect(await text(), 'le chat lancé avant de partir ne me ramène pas').toContain('@Stranger_dev')
   })
+  it('écrit la bio dans son cadre : gras, titre, couleur, collage, frappe', async () => {
+    const bot = await call<Bot>('bots', 'create', 'Window bio')
+    const bio = async (): Promise<string> => (await call<Bot>('bots', 'get', bot.id)).bio.manualHtml ?? ''
+    await call('bots', 'update', bot.id, { bio: { ...bot.bio, manualHtml: '<p>She keeps the light alone.</p>' } })
+    await press('Characters')
+    await press('Window bio')
+    await until(() => inside(() => document.querySelector<HTMLIFrameElement>('iframe#bio')?.contentDocument?.getElementById('bio')?.textContent?.includes('light') ?? false), 'bio affichée')
+    const mark = (word: string): Promise<void> => inside((w) => {
+      const doc = document.querySelector<HTMLIFrameElement>('iframe#bio')!.contentDocument!, texts = doc.createTreeWalker(doc.getElementById('bio')!, 4)
+      doc.getElementById('bio')!.focus()
+      while (texts.nextNode()) {
+        const node = texts.currentNode as Text, at = node.data.indexOf(w)
+        if (at >= 0) { doc.getSelection()!.setBaseAndExtent(node, at, node, at + w.length); return }
+      }
+      throw new Error(w)
+    }, word)
+    const becomes = (test: RegExp): Promise<void> => until(async () => test.test(await bio()), String(test)).catch(async (e: Error) => { shot('w-bio-echec'); throw new Error(`${e.message}\n${await bio()}`) })
+    await mark('keeps')
+    await press('Bold')
+    await becomes(/<b>keeps<\/b>/)
+    await until(() => inside(() => document.querySelector('[aria-label="Bold"]')!.getAttribute('aria-pressed') === 'true'), 'bouton allumé')
+    await mark('light')
+    await press('Text colour')
+    await press('Text colour #ff8a7a')
+    await becomes(/color: rgb\(255, 138, 122\);?">light</)
+    await mark('light')
+    await press('Text colour')
+    await press('No colour')
+    await becomes(/the light alone/)
+    await mark('alone')
+    await press('Align centre')
+    await becomes(/text-align: center/)
+    await inside(() => {
+      const doc = document.querySelector<HTMLIFrameElement>('iframe#bio')!.contentDocument!, data = new DataTransfer()
+      data.setData('text/plain', '<h3>Rules</h3><p>Be kind.</p>')
+      doc.getSelection()!.collapseToEnd()
+      doc.getElementById('bio')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+    })
+    await becomes(/<h3[^>]*>Rules<\/h3>/)
+    // Ce que fait une vraie touche : le cadre l'entend et la fiche s'enregistre.
+    await mark('kind')
+    await inside(() => { document.querySelector<HTMLIFrameElement>('iframe#bio')!.contentDocument!.execCommand('insertText', false, 'brave') })
+    await becomes(/Be brave\./)
+    shot('w-bio')
+    await press('Show the HTML')
+    expect(await inside(() => document.querySelector<HTMLTextAreaElement>('textarea#bio')!.value)).toBe(await bio())
+    await press('Show the HTML')
+    await until(() => inside(() => document.querySelector<HTMLIFrameElement>('iframe#bio')?.contentDocument?.getElementById('bio')?.textContent?.includes('brave') ?? false), 'bio de retour')
+    await call('bots', 'remove', bot.id)
+  }, 60_000)
   it('teste un lorebook dans un fil isolé', async () => {
     await press('Studio')
     await press('Lorebooks', 'tab')

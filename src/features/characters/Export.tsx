@@ -16,7 +16,7 @@ import { useBioHtml } from './useBioHtml'
 export function Export(): ReactNode {
   const bot = useBot()
   const messages = useEditor((s) => s.messages)
-  const { html } = useBioHtml(false)
+  const html = useBioHtml(false)
   const save = (task: () => Promise<string>) => async (): Promise<void> => {
     await useEditor.getState().flush()
     await attempt(task, (path) => `Saved: ${path}`)

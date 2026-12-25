@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 /** Un menu qui se ferme rend le curseur à son bouton, sauf si son action vient d'ouvrir une case à remplir. */
-export const keepTyping = (e: Event): void => { if (document.activeElement?.matches('input, textarea')) e.preventDefault() }
+export const keepTyping = (e: Event): void => { if (document.activeElement?.matches('input, textarea, iframe')) e.preventDefault() }
 
 /** Glisser vers le bas ferme le panneau, si rien ne défile encore sous le doigt. */
 export function usePullDown(onClose: () => void): { onTouchStart(e: TouchEvent<HTMLElement>): void; onTouchMove(e: TouchEvent<HTMLElement>): void; onTouchEnd(e: TouchEvent<HTMLElement>): void; onTouchCancel(e: TouchEvent<HTMLElement>): void } {

@@ -1,14 +1,73 @@
-//! Ce qu'un bot partagé contient : ses textes et ses images publiques. Rien d'autre ne sort d'ici :
-//! ni image perso, ni clé, ni session, ni statistiques, ni identifiant de mon compte Janitor.
+//! Ce qu'un partage contient. Un bot : ses textes et ses images publiques ; un lorebook (lore.rs) ; des prompts (prompts.rs).
+//! Rien d'autre ne sort d'ici : ni image perso, ni clé, ni session, ni statistiques, ni identifiant de mon compte Janitor.
 //! Les anciens scripts non plus : la fiche ne les montre pas, un ami pourrait y mettre ce que je ne verrais pas.
 //! Tout ce qui arrive d'un ami est vérifié ici avant de toucher à mes données.
 use serde_json::{Map, Value, json};
 
+use super::{lore, prompts};
 use crate::error::Res;
 use crate::re;
 use crate::rules::SHARED;
 use crate::store;
 use crate::util::{Js, is_janitor_url, is_match, is_uuid, merge};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Kind { Bot, Lorebook, Prompts }
+impl Kind {
+    pub const ALL: [&str; 3] = ["bot", "lorebook", "prompts"];
+    pub fn of(name: &str) -> Option<Self> {
+        match name { "bot" => Some(Self::Bot), "lorebook" => Some(Self::Lorebook), "prompts" => Some(Self::Prompts), _ => None }
+    }
+    pub fn name(self) -> &'static str {
+        match self { Self::Bot => "bot", Self::Lorebook => "lorebook", Self::Prompts => "prompts" }
+    }
+    pub fn said(self) -> &'static str {
+        match self { Self::Bot => "this character", Self::Lorebook => "this lorebook", Self::Prompts => "these prompts" }
+    }
+    /// Les listes de l'interface à relire quand il change.
+    pub fn lists(self) -> &'static [&'static str] {
+        match self { Self::Bot => &["cards"], Self::Lorebook => &["lorebooks"], Self::Prompts => &["prompts"] }
+    }
+}
+pub fn title(kind: Kind, id: &str) -> Res<String> {
+    let title = match kind {
+        Kind::Bot => store::get_bot(id)?["title"].text(),
+        Kind::Lorebook => lore::read(id)?["title"].text(),
+        Kind::Prompts => "Shared prompts".into(),
+    };
+    Ok(if title.trim().is_empty() { "Untitled".into() } else { title })
+}
+/// Les seuls champs bien formés de ce que l'autre envoie.
+pub fn clean(kind: Kind, doc: &Value) -> Value {
+    match kind { Kind::Bot => clean_bot(doc), Kind::Lorebook => lore::clean(doc), Kind::Prompts => prompts::clean(doc) }
+}
+/// Ce qu'un ami a le droit de changer.
+pub fn from_friend(kind: Kind, now: &Value, sent: &Value) -> Value {
+    if kind == Kind::Lorebook { lore::from_friend(now, sent) } else { clean(kind, sent) }
+}
+pub fn read(kind: Kind, id: &str) -> Res<Value> {
+    match kind { Kind::Bot => read_bot(id), Kind::Lorebook => lore::read(id), Kind::Prompts => prompts::read(id) }
+}
+/// Écrit ce qui diffère.
+pub fn write(kind: Kind, id: &str, doc: &Value) -> Res<()> {
+    match kind { Kind::Bot => write_bot(id, doc), Kind::Lorebook => lore::write(id, doc), Kind::Prompts => if read(kind, id)? == *doc { Ok(()) } else { prompts::write(id, doc) } }
+}
+/// Après une fusion : ce qui doit rester d'accord avec soi-même.
+pub fn tidy(kind: Kind, next: Value, now: &Value, mine: &Value) -> Value {
+    if kind == Kind::Lorebook { lore::tidy(next, now, mine) } else { next }
+}
+/// Ma copie de ce qu'un ami partage. Rend son identifiant.
+pub fn make(kind: Kind, doc: &Value) -> Res<String> {
+    match kind {
+        Kind::Bot => {
+            let id = store::create_bot(doc["title"].str(), "local", json!({ "chatName": doc["chatName"].str(), "personalityRaw": "" }))?["id"].text();
+            write_bot(&id, &merge(read_bot(&id)?, doc.clone()))?;
+            Ok(id)
+        }
+        Kind::Lorebook => lore::make(doc),
+        Kind::Prompts => prompts::make(doc),
+    }
+}
 
 const FIELDS: [&str; 16] = [
     "title", "chatName", "sections", "personalityRaw", "scenario", "exampleDialogs", "tags", "customTags", "nsfw", "showDefinition", "allowProxy", "bio", "attitude", "avatarStyle", "music", "messages",
@@ -16,7 +75,7 @@ const FIELDS: [&str; 16] = [
 const LONG: usize = 200_000;
 const MOST_IMAGES: usize = 200;
 
-fn short(v: &Value, max: usize) -> bool {
+pub fn short(v: &Value, max: usize) -> bool {
     v.as_str().is_some_and(|t| t.len() <= max)
 }
 fn is_block(b: &Value) -> bool {
@@ -53,25 +112,24 @@ fn fits(key: &str, v: &Value) -> bool {
         _ => false,
     }
 }
-fn distinct(list: &[Value]) -> bool {
+pub fn distinct(list: &[Value]) -> bool {
     let mut seen = std::collections::HashSet::new();
     list.iter().all(|x| seen.insert(x["id"].str()))
 }
-/// Les seuls champs bien formés de ce qu'un ami envoie.
-pub fn clean(doc: &Value) -> Value {
+fn clean_bot(doc: &Value) -> Value {
     Value::Object(FIELDS.iter().filter_map(|k| doc.get(k).filter(|v| fits(k, v)).map(|v| ((*k).to_owned(), v.clone()))).collect())
 }
 
-pub fn read(bot_id: &str) -> Res<Value> {
+fn read_bot(bot_id: &str) -> Res<Value> {
     let bot = store::get_bot(bot_id)?;
     let messages: Vec<Value> = store::list_messages(bot_id)?.iter().map(|m| json!({ "id": m["id"], "cardTitle": m["cardTitle"], "content": m["content"], "isCustom": m["isCustom"] })).collect();
     let mut out: Map<String, Value> = FIELDS.iter().filter_map(|k| bot.get(k).map(|v| ((*k).to_owned(), v.clone()))).collect();
     out.insert("messages".into(), json!(messages));
     Ok(Value::Object(out))
 }
-/// Écrit ce qui diffère. Le message qui s'ouvre par défaut le reste.
-pub fn write(bot_id: &str, doc: &Value) -> Res<()> {
-    let now = read(bot_id)?;
+/// Le message qui s'ouvre par défaut le reste.
+fn write_bot(bot_id: &str, doc: &Value) -> Res<()> {
+    let now = read_bot(bot_id)?;
     let mut patch = changes(&now, doc).object();
     let messages = patch.shift_remove("messages");
     if !patch.is_empty() {
@@ -96,7 +154,11 @@ pub fn part(of: &Value, like: &Value) -> Value {
 
 // ───────────── Images ─────────────
 const IMAGE: [&str; 6] = ["slot", "position", "chosen", "qcStatus", "mediaUrl", "id"];
-pub fn images(bot_id: &str) -> Res<Vec<Value>> {
+/// Seul un bot en a ; celles d'un bot ne voyagent que quand les deux apps sont là.
+pub fn images(kind: Kind, bot_id: &str) -> Res<Vec<Value>> {
+    if kind != Kind::Bot {
+        return Ok(Vec::new());
+    }
     Ok(store::list_images(bot_id)?.iter().filter(|i| !i["isPrivate"].is_true() && i["slot"] != "perso" && i["qcStatus"] != "rejected").take(MOST_IMAGES)
         .map(|i| Value::Object(IMAGE.iter().map(|k| ((*k).to_owned(), i[k].clone())).collect())).collect())
 }
@@ -142,11 +204,11 @@ mod tests {
         let id = "11111111-1111-4111-8111-111111111111";
         let sent = json!({ "title": "Mika", "janitorId": "x", "folder": "../..", "visibility": "public", "tags": ["OC", 3], "nsfw": "yes", "music": "12345",
             "messages": [{ "id": id, "cardTitle": "", "content": "Hi", "isCustom": false }] });
-        assert_eq!(clean(&sent).object().keys().collect::<Vec<_>>(), ["title", "music", "messages"]);
+        assert_eq!(clean_bot(&sent).object().keys().collect::<Vec<_>>(), ["title", "music", "messages"]);
         let twice = json!({ "messages": [sent["messages"][0], sent["messages"][0]] });
-        assert_eq!(clean(&twice), json!({}));
-        assert_eq!(clean(&json!({ "bio": { "theme": "a", "accent": "red;}", "blocks": [], "manualHtml": null } })), json!({}));
-        assert!(clean(&json!({ "bio": SHARED["defaultBio"] })).get("bio").is_some() && clean(&json!({ "sections": SHARED["emptySections"], "script": SHARED["emptyScript"] })).object().len() == 1);
+        assert_eq!(clean_bot(&twice), json!({}));
+        assert_eq!(clean_bot(&json!({ "bio": { "theme": "a", "accent": "red;}", "blocks": [], "manualHtml": null } })), json!({}));
+        assert!(clean_bot(&json!({ "bio": SHARED["defaultBio"] })).get("bio").is_some() && clean_bot(&json!({ "sections": SHARED["emptySections"], "script": SHARED["emptyScript"] })).object().len() == 1);
     }
     #[test]
     fn a_friend_cannot_reach_perso_images_or_addresses() {

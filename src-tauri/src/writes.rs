@@ -15,8 +15,8 @@ use crate::exports::final_bio;
 use crate::janitor::ops::{MEDIA_ROOT, Remote, read_remote, refresh_folder, sync_bots, sync_lorebooks};
 use crate::janitor::pages::{open_form, wait_for_save};
 use crate::janitor::protocol::{Upload, create_folder, delete_media, link_script, move_file, official_tags, rename_media, set_bot_settings, set_public, upload_avatar, upload_file};
-use crate::rules::bio::{Context, missing_images};
-use crate::rules::lint::{Issue, count_images, lint_ages, lint_first_message, validate_bio};
+use crate::rules::bio::{Context, escape_html, image_ref, missing_images};
+use crate::rules::lint::{count_images, lint_ages, uses_perso};
 use crate::rules::sheet::{MAX_TAGS, compose_personality};
 use crate::store;
 use crate::util::{Js, merge, mime_of, new_id, now_iso, now_ms, to_list};
@@ -216,6 +216,15 @@ async fn upload_images(bot_id: &str, ids: &[String]) -> Res<usize> {
         return Err(if e.code == "BLOCKED" { e } else { app(format!("{sent} of {} image(s) uploaded, then stopped. {}", ids.len(), e.message)) });
     }
     store::tick(bot_id, &["uploaded", "urls"])?;
+    // Les images envoyées ont une adresse : la bio la garde, à la place de leur numéro.
+    let bio = store::get_bot(bot_id)?["bio"].clone();
+    if let Some(html) = bio["manualHtml"].as_str() {
+        let sent: Vec<Value> = store::list_images(bot_id)?.into_iter().filter(|i| i["mediaUrl"].truthy()).collect();
+        let next = sent.iter().filter(|i| !i["isPrivate"].is_true()).fold(html.to_owned(), |html, i| html.replace(&image_ref(i), &escape_html(i["mediaUrl"].str())));
+        if next != html {
+            store::update_bot(bot_id, json!({ "bio": merge(bio.clone(), json!({ "manualHtml": next })) }))?;
+        }
+    }
     changed(&["bots"]);
     Ok(sent)
 }
@@ -245,30 +254,25 @@ fn local_values(bot: &Value) -> Res<Value> {
 /// Bloque l'envoi pour un champ que Janitor exige, un âge sous 18 ans ou une image perso. Le style ne bloque jamais.
 fn check(fields: &[String], v: &Value) -> Res<()> {
     let refuse = |label: &str, message: &str| Err(AppError::new(format!("{label}: {message}"), "LINT"));
-    let stops = |issues: Vec<Issue>| issues.into_iter().find(Issue::stops_posting);
     for field in fields {
         let (field, label) = (field.as_str(), label(field));
         let text = v[field].str();
         match field {
-            "bio" if !text.trim().is_empty() => {
-                if let Some(issue) = stops(validate_bio(text)) {
-                    return refuse(label, &issue.message);
-                }
-            }
+            "bio" if uses_perso(text) => return refuse(label, "an image from the perso folder is used."),
             "greetings" => {
                 let list = to_list(&v["greetings"]);
                 if list.is_empty() {
                     return refuse(label, "write at least one.");
                 }
                 for (i, message) in list.iter().enumerate() {
-                    if let Some(issue) = stops(lint_first_message(message)) {
-                        return refuse(&if list.len() > 1 { format!("Initial message {}", i + 1) } else { "Initial message".into() }, &issue.message);
+                    if let Some(issue) = lint_ages(message).first() {
+                        return refuse(&if list.len() > 1 { format!("Initial message {}", i + 1) } else { "Initial message".into() }, issue);
                     }
                 }
             }
             "personality" | "scenario" | "exampleDialogs" | "title" => {
-                if let Some(issue) = stops(lint_ages(text)) {
-                    return refuse(label, &issue.message);
+                if let Some(issue) = lint_ages(text).first() {
+                    return refuse(label, issue);
                 }
                 if text.trim().is_empty() && matches!(field, "title" | "personality") {
                     return refuse(label, "this field is required.");
@@ -405,10 +409,12 @@ async fn prepare_save(bot: Value, title: &str, fields: Vec<String>, values: Valu
         }
     }).cloned().collect();
 
-    // Une bio faite de blocs a besoin des adresses de ses images : elles partent d'abord.
+    // La bio a besoin des adresses de ses images : celles qu'elle cite partent d'abord, ou toutes les acceptées pour une ancienne bio en blocs.
     let all_images = store::list_images(&bot_id)?;
-    let images: Vec<&Value> = if !restoring && fields.iter().any(|f| f == "bio") && bot["bio"]["manualHtml"].is_null() {
-        all_images.iter().filter(|i| !i["isPrivate"].is_true() && i["qcStatus"] == "ok" && !i["mediaUrl"].truthy() && goes_in_bio(i)).collect()
+    let html = bot["bio"]["manualHtml"].as_str();
+    let wanted = |i: &Value| html.map_or_else(|| i["qcStatus"] == "ok" && goes_in_bio(i), |html| html.contains(&image_ref(i)));
+    let images: Vec<&Value> = if !restoring && fields.iter().any(|f| f == "bio") {
+        all_images.iter().filter(|i| !i["isPrivate"].is_true() && i["slot"] != "perso" && !i["mediaUrl"].truthy() && wanted(i)).collect()
     } else {
         vec![]
     };
@@ -446,7 +452,7 @@ async fn prepare_save(bot: Value, title: &str, fields: Vec<String>, values: Valu
         diffs.push(diff("avatar", "Avatar", bot["avatarUrl"].truthy().then_some("Current avatar"), avatar["file"].text()));
     }
     for f in &different {
-        let after = if f == "bio" && !images.is_empty() { "Rebuilt with the uploaded images".into() } else { show(f, &values[f.as_str()])? };
+        let after = if f == "bio" && !images.is_empty() { "With the uploaded images".into() } else { show(f, &values[f.as_str()])? };
         if creating && after.is_empty() {
             continue;
         }
@@ -467,7 +473,7 @@ async fn prepare_save(bot: Value, title: &str, fields: Vec<String>, values: Valu
     if !restoring && has_bio {
         // Les images qui partent avec cet envoi auront leur adresse.
         let ready: Vec<Value> = all_images.iter().map(|i| if images.iter().any(|x| x["id"] == i["id"]) { merge(i.clone(), json!({ "mediaUrl": "https://janitorai.com/" })) } else { i.clone() }).collect();
-        let missing = missing_images(&bot["bio"], &Context { messages: &store::list_messages(&bot_id)?, images: &ready, links: &Value::Null, local: false });
+        let missing = missing_images(&bot["bio"], &Context { messages: &store::list_messages(&bot_id)?, images: &ready, links: &Value::Null });
         if !missing.is_empty() {
             notes.push(format!("Left out of the bio, no URL: {}.", missing.join(", ")));
         }

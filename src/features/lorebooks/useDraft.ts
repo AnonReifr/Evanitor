@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { create } from 'zustand'
 import { newId } from '@rules/id'
 import { combine, type Late, learn, sameEntries } from '@rules/lorebook'
-import type { LorebookDoc, LorebookSettings, LoreEntry, TextFile } from '@shared/types'
-import { api, ApiError } from '@/platform/api'
+import { merge3, type Json } from '@rules/merge'
+import type { LorebookDoc, LorebookSettings, LoreEntry, SharedLore, TextFile } from '@shared/types'
+import { api, ApiError, onEvent } from '@/platform/api'
+import { hear, Line, useTeam } from '@/lib/team'
 import { attempt, offerUndo, refresh, showError } from '@/lib/state'
 
 const NARROW = matchMedia('(max-width: 899px)')
@@ -34,6 +36,8 @@ function published(base: string): LoreEntry[] {
   }
 }
 
+const toLore = ({ title, description, depth, theme, imageUrl, entries }: LorebookDoc): SharedLore => ({ title, description, depth, theme, imageUrl, entries })
+
 /** Le lorebook à l'écran. Un « Undo » cliqué après l'avoir quitté puis rouvert agit sur lui, pas sur une copie périmée. */
 const onScreen = new Map<string, Pick<Draft, 'edit' | 'settings' | 'flush'> & { adopt(doc: LorebookDoc, behind?: boolean): void }>()
 /** Dernier enregistrement de chaque page quittée : la rouvrir aussitôt attend qu'il soit fini. */
@@ -58,6 +62,10 @@ export interface Draft {
   /** Janitor a une version plus récente que celle d'où je suis parti. */
   moved: boolean
   edit(change: (entries: LoreEntry[]) => LoreEntry[]): void
+  /** Défait un grand changement : ce que les autres ont écrit depuis reste. */
+  undo(before: LoreEntry[], after: LoreEntry[]): void
+  /** Commence ou arrête de partager : rien de tapé ne se perd. */
+  switching(run: () => Promise<unknown>): Promise<void>
   /** Vrai quand tout est enregistré. */
   flush(): Promise<boolean>
   /** Le lorebook tel qu'il est à l'instant, avec ce que je viens de taper. */
@@ -69,6 +77,9 @@ export interface Draft {
   settings(patch: Partial<LorebookSettings>): Promise<boolean>
   setCharacters(uuids: string[]): void
 }
+
+/** Ce qui part dès que je le change. */
+const QUICK = ['title', 'description', 'depth', 'theme', 'imageUrl', 'characters'] as const
 
 /** Les entrées s'enregistrent ici toutes seules, une demi-seconde après la frappe. Les réglages partent dès qu'ils changent. */
 export function useDraft(id: string): Draft {
@@ -94,9 +105,10 @@ export function useDraft(id: string): Draft {
   useEffect(() => {
     let on = true
     void (async () => {
+      let opened: LorebookDoc
       try {
         await leaving.get(id)
-        const mine = await api.lorebooks.open(id)
+        const mine = opened = await api.lorebooks.open(id)
         if (!on) return
         adopt(mine)
         if (!mine.janitorId) return
@@ -107,12 +119,23 @@ export function useDraft(id: string): Draft {
       // La copie d'ici est déjà à l'écran ; hors connexion, elle suffit. Publish relit Janitor de toute façon.
       const news = await api.lorebooks.fresh(id).catch(() => null)
       if (!on || !news) return
-      if (news.doc && !typed.current) adopt(news.doc)
+      if (news.doc && !typed.current) {
+        // Un réglage ou un personnage changé pendant la lecture reste tel que je l'ai mis.
+        const mineNow = Object.fromEntries(QUICK.filter((k) => live.current && live.current[k] !== opened[k]).map((k) => [k, live.current![k]]))
+        adopt({ ...news.doc, ...mineNow })
+      }
       else if (news.changed) setMoved(true)
     })()
     return () => { on = false }
   }, [id, adopt])
 
+  const line = useRef<Line<SharedLore> | null>(null)
+  const local = useCallback((): SharedLore | null => live.current && toLore(live.current), [])
+  const show = useCallback((next: SharedLore): void => {
+    if (!live.current) return
+    live.current = { ...live.current, ...next }
+    setDoc(live.current)
+  }, [])
   const flush = useCallback((): Promise<boolean> => {
     window.clearTimeout(timer.current)
     chain.current = chain.current.then(async () => {
@@ -120,7 +143,11 @@ export function useDraft(id: string): Draft {
       typed.current = false
       setSaving('Saving…')
       try {
-        await api.lorebooks.save(live.current.id, live.current.entries, differs.current(live.current))
+        if (line.current) {
+          // À plusieurs : mes entrées se fusionnent avec celles des autres.
+          const next = await line.current.send(toLore(live.current))
+          if (next && line.current) await hear(line.current, next, local, show)
+        } else await api.lorebooks.save(live.current.id, live.current.entries, differs.current(live.current))
         setSaving('Saved')
         return true
       } catch (error) {
@@ -132,6 +159,21 @@ export function useDraft(id: string): Draft {
     })
     return chain.current
   }, [])
+  const own = doc?.id, shared = useTeam(own) !== undefined
+  useEffect(() => {
+    if (!own || !shared) return
+    let on = true
+    void (async () => {
+      await flush()
+      const opened = await Line.open<SharedLore>(own).catch(() => null)
+      if (!on || !opened) return
+      line.current = opened
+      // Tapé pendant l'ouverture : cela part avec le prochain enregistrement.
+      if (!typed.current) show(opened.known)
+    })()
+    const off = onEvent('teamDoc', (next) => { if (line.current) void hear(line.current, next, local, show) })
+    return () => { on = false; off(); line.current = null }
+  }, [own, shared, flush, local, show])
   useEffect(() => {
     const quit = (): void => void flush()
     window.addEventListener('beforeunload', quit)
@@ -181,6 +223,8 @@ export function useDraft(id: string): Draft {
     chain.current = job.then(() => true)
     return job
   }, [id])
+  const undo = useCallback((before: LoreEntry[], after: LoreEntry[]): void => edit((now) => (sameEntries(now, after) ? before : merge3(after as never as Json, before as never as Json, now as never as Json) as never as LoreEntry[])), [edit])
+  const switching = useCallback(async (run: () => Promise<unknown>): Promise<void> => { if (await flush()) await run() }, [flush])
   const back = useRef(settings)
   useEffect(() => { back.current = settings })
   const setCharacters = useCallback((characters: string[]): void => {
@@ -234,5 +278,5 @@ export function useDraft(id: string): Draft {
     return () => { here.current = false; if (onScreen.get(id) === me) onScreen.delete(id) }
   }, [id, edit, settings, flush, adopt])
   const dirty = useMemo(() => doc !== null && (doc.janitorId ? !sameEntries(doc.entries, base) : true), [doc, base])
-  return { id, doc, failed, saving, dirty, moved, edit, flush, now, publish, take, settings, setCharacters }
+  return { id, doc, failed, saving, dirty, moved, edit, undo, switching, flush, now, publish, take, settings, setCharacters }
 }

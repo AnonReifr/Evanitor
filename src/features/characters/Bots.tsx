@@ -8,7 +8,7 @@ import { attempt, createBot, go, queryClient, refresh, removeLater, sendWrite, s
 import { openCreator } from '@/lib/browse'
 import { formatDate } from '@/lib/format'
 import { reloadFromJanitor, StripMaker } from './StripMaker'
-import { JoinDialog, JoinFriend } from './Together'
+import { JoinDialog, JoinFriend } from '@/components/Together'
 import { useTeam, useTeams } from '@/lib/team'
 import { ActionButton, Choice, Empty, Issue, More, Page } from '@/components/common'
 import { BotCard, BotCardSkeleton, CARD_GRID } from '@/components/BotCard'
@@ -127,7 +127,7 @@ export function Bots({ tabs }: { tabs?: ReactNode }): ReactNode {
         {all.length > 0 && shown.length === 0 && <Empty title="No character matches these filters">Clear the search or show public and private.</Empty>}
         <div className={CARD_GRID}>
           {shown.map((b) => {
-            const host = teams.find((t) => t.botId === b.id && t.role === 'friend')?.owner
+            const host = teams.find((t) => t.id === b.id && t.role === 'friend')?.owner
             return <BotCard key={b.id} title={b.title} image={b.avatarImage ?? b.avatarUrl} tokens={b.remoteTokens} chats={b.chats} messages={b.messageCount}
               badge={host !== undefined ? null : b.visibility === 'public' ? 'PUBLIC' : 'PRIVATE'} description={describe(b)} tags={[...b.tags, ...b.customTags]} music={b.music}
               creator={host || auth.username || undefined} onCreator={b.janitorId && connected ? () => void openCreator({ id: b.janitorId!, creatorId: '', creator: auth.username ?? '' }) : undefined}

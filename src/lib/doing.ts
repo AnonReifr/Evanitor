@@ -30,7 +30,7 @@ function phrase(view: View, name: string): string {
 }
 export function useDiscord(): void {
   const view = useUi((s) => s.view), name = useName((s) => s.name)
-  const text = phrase(view, name), botId = view.name === 'bot' ? view.id : ''
+  const text = phrase(view, name), botId = view.name === 'bot' || view.name === 'lorebook' ? view.id : ''
   useEffect(() => {
     if (MOBILE) return
     // D'une page à l'autre, le nom arrive juste après : une seule phrase part.

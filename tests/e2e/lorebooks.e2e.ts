@@ -374,6 +374,29 @@ describe('Settings et Characters', () => {
     await until(() => online('lb-mech').cloneable === false, 'clonage retiré')
     await idle()
   })
+  it('un personnage coché pendant la relecture du site reste coché', async () => {
+    await home()
+    // La relecture revient deux secondes plus tard, avec l'ancienne liste.
+    await page.evaluate(() => {
+      const g = window as never as { bridge: { invoke(...a: unknown[]): Promise<unknown> } }
+      const { invoke } = g.bridge
+      g.bridge.invoke = async (...a) => { const out = await invoke(...a); if (a[0] === 'lorebooks' && a[1] === 'fresh') { await new Promise((done) => setTimeout(done, 2000)); g.bridge.invoke = invoke } return out }
+    })
+    const before = online('lb-mech').characters.length
+    online('lb-mech').updated_at = new Date().toISOString()
+    await button('Open Mech bay').click()
+    await page.locator('#lb-title').waitFor()
+    await more('Lorebook actions', 'Characters')
+    const box = page.getByRole('checkbox').nth(1)
+    await wait(1300)
+    await box.click()
+    await wait(2500)
+    expect(await box.isChecked()).toBe(true)
+    await until(() => online('lb-mech').characters.length === before + 1, 'envoyé')
+    await box.click()
+    await until(() => online('lb-mech').characters.length === before, 'retiré')
+    await page.keyboard.press('Escape')
+  })
   it('les personnages se cochent, et leurs lorebooks se rangent', async () => {
     online('lb-none').characters = [{ id: ids[0], name: 'x' }]
     await open('Mech bay')

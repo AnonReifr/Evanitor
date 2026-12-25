@@ -393,7 +393,9 @@ pub fn lorebook_draft(id: &str) -> Res<Option<Value>> {
 }
 pub fn save_lorebook_draft(doc: &Value) -> Res<()> {
     run("INSERT INTO lorebook_drafts (id, janitor_id, data, updated_at) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET janitor_id = excluded.janitor_id, data = excluded.data, updated_at = excluded.updated_at",
-        args![doc["id"], doc["janitorId"], doc.to_string(), now_iso()]).map(|_| ())
+        args![doc["id"], doc["janitorId"], doc.to_string(), now_iso()])?;
+    touched(doc["id"].str());
+    Ok(())
 }
 pub fn remove_lorebook_draft(id: &str) -> Res<()> {
     forget_place(id)?;

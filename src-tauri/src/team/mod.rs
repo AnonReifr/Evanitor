@@ -1,6 +1,7 @@
-//! Un bot fait à plusieurs. L'hôte (le propriétaire) garde la version qui fait foi ; un ami qui a le code en a une copie.
-//! Chacun écrit chez soi tout de suite, puis les deux versions se fusionnent (merge.rs). Seul le propriétaire publie.
-//! doc.rs dit ce qui se partage, net.rs comment ça voyage.
+//! Un bot, un lorebook ou des prompts à plusieurs. L'hôte (le propriétaire) garde la version qui fait foi ; un ami qui a le
+//! code en a une copie. Chacun écrit chez soi tout de suite, puis les deux versions se fusionnent (merge.rs). Seul le
+//! propriétaire publie. doc.rs dit ce qui se partage, net.rs comment ça voyage quand les deux apps sont ouvertes, away.rs
+//! et post.rs comment ça attend l'autre quand il n'est pas là.
 use std::collections::{BTreeMap, HashSet};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -17,22 +18,31 @@ use tokio::time::timeout;
 
 use crate::args;
 use crate::core::{changed, emit, notify};
-use crate::db::{all, one, run};
+use crate::db::{all, one, run, transaction};
 use crate::error::{Res, app as fault, fail};
 use crate::janitor::auth;
-use crate::util::{Js, heavy, merge, now_iso, sleep};
+use crate::util::{Js, heavy, merge, now_iso, now_ms, sleep};
 use crate::{files, picture, secrets, store};
 
+mod away;
 mod doc;
+mod lore;
 pub mod merge;
 mod net;
+mod post;
+pub mod prompts;
 pub use net::read_code;
 
+use self::doc::Kind;
 use self::merge::merge3;
 
 /// Changé quand deux versions de l'app ne se comprendraient plus.
 const VERSION: i64 = 1;
 const MOST_PEOPLE: usize = 8;
+/// Le nom de l'hôte dans la boîte aux lettres ; un ami a un numéro tiré au hasard.
+const OWNER: &str = "owner";
+/// Changements d'un ami que l'hôte n'a peut-être pas encore vus : au-delà, seul le premier point commun compte.
+const MOST_SENT: usize = 6;
 
 /// Ce qui part vers l'autre app.
 enum Out {
@@ -43,12 +53,15 @@ enum Out {
 }
 struct Peer {
     id: u32,
+    /// Son numéro dans la boîte aux lettres ; une app d'avant n'en a pas.
+    member: Option<String>,
     who: Value,
     out: UnboundedSender<Out>,
     /// Ce qu'il a déjà reçu : seuls les champs changés repartent.
     seen: Value,
 }
 struct Team {
+    kind: Kind,
     owner: bool,
     owner_name: String,
     code: String,
@@ -66,7 +79,19 @@ struct Team {
     my_id: u32,
     people: Vec<Value>,
     known: Value,
-    sent: Option<(u64, Value)>,
+    /// Mon numéro chez cet hôte, le même d'une ouverture à l'autre.
+    member: String,
+    /// Mes changements partis, dans l'ordre, avec ma version à ce moment-là : jusqu'à ce que l'hôte dise les avoir.
+    sent: Vec<(u64, Value)>,
+    /// Celui dont j'attends la réponse en direct.
+    waiting: Option<u64>,
+    // Chez l'hôte :
+    /// Le dernier changement reçu de chaque ami : le même, par un autre chemin, ne compte pas deux fois.
+    acks: BTreeMap<String, u64>,
+    // Des deux côtés :
+    /// La version de l'hôte que contient `doc` (chez lui) ou `known` (chez un ami). Une heure, qui ne recule jamais.
+    ver: u64,
+    mail: away::Mail,
     images: Vec<Value>,
     asked: HashSet<String>,
     task: Option<tauri::async_runtime::JoinHandle<()>>,
@@ -78,12 +103,51 @@ static TOUCHED: Mutex<Option<UnboundedSender<String>>> = Mutex::new(None);
 static NUMBER: AtomicU32 = AtomicU32::new(1);
 
 impl Team {
-    fn new(owner: bool, owner_name: String, code: String, bot_id: &str) -> Res<Self> {
+    fn new(kind: Kind, owner: bool, owner_name: String, code: String, bot_id: &str) -> Res<Self> {
         Ok(Self {
-            owner, owner_name, code, status: "connecting", rev: 1, ack: Value::Null, doc: doc::read(bot_id)?, field: Value::Null, peers: Vec::new(), link: None, my_id: 0, people: Vec::new(),
-            known: json!({}), sent: None, images: Vec::new(), asked: HashSet::new(), task: None,
+            kind, owner, owner_name, code, status: "connecting", rev: 1, ack: Value::Null, doc: doc::read(kind, bot_id)?, field: Value::Null, peers: Vec::new(), link: None, my_id: 0, people: Vec::new(),
+            known: json!({}), member: uuid::Uuid::new_v4().simple().to_string()[..16].to_owned(), sent: Vec::new(), waiting: None, acks: BTreeMap::new(), ver: 0, mail: away::Mail::default(),
+            images: Vec::new(), asked: HashSet::new(), task: None,
         })
     }
+    /// Qui je suis dans ce partage.
+    fn mark(&self) -> &str {
+        if self.owner { OWNER } else { &self.member }
+    }
+    /// Une version de plus de l'hôte.
+    fn step(&mut self) {
+        self.ver = (self.ver + 1).max(now_ms() as u64);
+    }
+    /// Ce qui doit survivre à la fermeture de l'app.
+    fn remember(&self, id: &str) -> Res<()> {
+        let mail = json!({ "ver": self.ver, "posted": self.mail.posted, "postedAt": self.mail.at });
+        let known = if self.owner {
+            merge(mail, json!({ "acks": self.acks }))
+        } else {
+            let sent: Vec<Value> = self.sent.iter().map(|(seq, doc)| json!({ "seq": seq, "doc": doc })).collect();
+            merge(mail, json!({ "doc": self.known, "images": self.images, "member": self.member, "sent": sent }))
+        };
+        run("UPDATE teams SET known = ?, owner_name = ? WHERE id = ?", args![known.to_string(), self.owner_name, id]).map(drop)
+    }
+    fn recall(&mut self, known: &Value) {
+        self.ver = known["ver"].as_u64().unwrap_or(0);
+        self.mail.posted = known["posted"].as_u64().unwrap_or(0);
+        self.mail.at = known["postedAt"].as_i64().unwrap_or(0);
+        if self.owner {
+            self.acks = known["acks"].object().into_iter().filter_map(|(k, v)| Some((k, v.as_u64()?))).collect();
+            return;
+        }
+        self.known = doc::clean(self.kind, &known["doc"]);
+        self.images = known["images"].items().to_vec();
+        self.sent = known["sent"].items().iter().filter_map(|s| Some((s["seq"].as_u64()?, s["doc"].clone()))).collect();
+        if let Some(member) = member(&known["member"]) {
+            self.member = member;
+        }
+    }
+}
+
+fn member(v: &Value) -> Option<String> {
+    v.as_str().filter(|t| t.len() == 16 && t.bytes().all(|b| b.is_ascii_hexdigit())).map(str::to_owned)
 }
 
 // ───────────── Qui est là ─────────────
@@ -114,7 +178,9 @@ fn everyone(team: &Team) -> Vec<Value> {
 fn public(bot_id: &str, team: &Team) -> Value {
     let people: Vec<Value> = if team.owner { everyone(team) } else { team.people.clone() };
     let people: Vec<Value> = people.into_iter().map(|p| { let mine = p["id"] == team.my_id; merge(p, json!({ "me": mine })) }).collect();
-    json!({ "botId": bot_id, "role": if team.owner { "owner" } else { "friend" }, "owner": team.owner_name, "status": team.status, "link": if team.owner { json!(crate::invite::link(&team.code)) } else { Value::Null }, "people": people })
+    // Sans l'hôte, ce que j'écris l'attend dans la boîte aux lettres.
+    let status = if !team.owner && matches!(team.status, "offline" | "connecting") && post::online() { "away" } else { team.status };
+    json!({ "id": bot_id, "kind": team.kind.name(), "role": if team.owner { "owner" } else { "friend" }, "owner": team.owner_name, "status": status, "link": if team.owner { json!(crate::invite::link(&team.code)) } else { Value::Null }, "people": people })
 }
 pub fn list() -> Value {
     TEAMS.lock().iter().map(|(id, t)| public(id, t)).collect()
@@ -127,13 +193,21 @@ pub struct Room { pub id: String, pub code: String, pub here: usize, pub most: u
 pub fn room(open: &str) -> Option<Room> {
     let teams = TEAMS.lock();
     let mine = |t: &&Team| t.owner && t.status == "online" && t.peers.len() < MOST_PEOPLE;
-    let team = teams.get(open).filter(mine).or_else(|| teams.values().find(mine))?;
+    let team = teams.get(open).filter(mine).or_else(|| teams.values().find(|t| t.kind == Kind::Bot && mine(t)))?;
     Some(Room { id: net::room_name(&team.code), code: team.code.clone(), here: team.peers.len() + 1, most: MOST_PEOPLE + 1 })
+}
+/// Qui je suis dans chacun de mes partages.
+fn marks() -> BTreeMap<String, String> {
+    TEAMS.lock().iter().map(|(id, t)| (id.clone(), t.mark().to_owned())).collect()
 }
 fn announce(teams: &BTreeMap<String, Team>) {
     #[cfg(desktop)]
     crate::discord::wake();
     emit("team", teams.iter().map(|(id, t)| public(id, t)).collect());
+}
+/// La boîte aux lettres vient de répondre, ou de se taire.
+fn tell() {
+    announce(&TEAMS.lock());
 }
 /// L'hôte dit à chacun qui est là.
 fn tell_people(team: &Team) {
@@ -145,57 +219,138 @@ fn tell_people(team: &Team) {
 
 // ───────────── La fiche ─────────────
 fn state(bot_id: &str, team: &Team) -> Value {
-    json!({ "botId": bot_id, "rev": team.rev, "ack": team.ack, "doc": team.doc })
+    json!({ "id": bot_id, "rev": team.rev, "ack": team.ack, "doc": team.doc })
 }
 /// Écrit la nouvelle version chez moi, puis la fait connaître : à l'interface, et à l'autre côté.
 /// `from` : l'ami dont vient le changement ; il reçoit toujours une réponse.
 fn commit(bot_id: &str, team: &mut Team, next: &Value, from: Option<(u32, Value)>) -> Res<()> {
-    doc::write(bot_id, next)?;
-    let now = doc::read(bot_id)?;
-    if now != team.doc {
+    doc::write(team.kind, bot_id, next)?;
+    let now = doc::read(team.kind, bot_id)?;
+    let moved = now != team.doc;
+    if moved {
         team.rev += 1;
-        team.doc = now;
+        let before = std::mem::replace(&mut team.doc, now);
+        if team.kind == Kind::Prompts {
+            prompts::announce(&before, &team.doc, team.mark());
+        }
         emit("teamDoc", state(bot_id, team));
-        changed(&["cards"]);
+        changed(team.kind.lists());
     }
     if team.owner {
+        if moved {
+            team.step();
+            team.remember(bot_id)?;
+            team.mail.soon(away::PAUSE);
+        }
         for p in &mut team.peers {
             let set = doc::changes(&p.seen, &team.doc);
-            let ack = from.as_ref().filter(|(id, _)| *id == p.id).map_or(Value::Null, |(_, seq)| seq.clone());
-            if !ack.is_null() || !set.object().is_empty() {
+            let reply = from.as_ref().filter(|(id, _)| *id == p.id).map(|(_, seq)| seq.clone());
+            if reply.is_some() || !set.object().is_empty() {
                 p.seen = team.doc.clone();
-                let _ = p.out.send(Out::Message(json!({ "t": "doc", "set": set, "ack": ack })));
+                let ack = p.member.as_ref().and_then(|m| team.acks.get(m)).map(|n| json!(n)).or(reply).unwrap_or(Value::Null);
+                let _ = p.out.send(Out::Message(json!({ "t": "doc", "set": set, "ack": ack, "ver": team.ver })));
             }
         }
     } else {
-        push(team);
+        push(bot_id, team)?;
+        if moved && team.link.is_none() {
+            team.mail.soon(away::PAUSE);
+        }
     }
     Ok(())
 }
-/// Chez un ami : envoie ce que j'ai écrit, un changement à la fois.
-fn push(team: &mut Team) {
-    let Some(link) = team.link.as_ref().filter(|_| team.sent.is_none()) else { return };
+/// Chez un ami : tout ce que l'hôte n'a pas encore. `was` : mes changements déjà partis, au cas où il en aurait reçu un sans
+/// que je le sache ; il repart alors de celui-là, et rien ne compte deux fois.
+fn my_edit(team: &mut Team) -> Option<(u64, Value)> {
     let mine = doc::changes(&team.known, &team.doc);
-    if mine.object().is_empty() {
-        return;
+    if mine.object().is_empty() && team.sent.is_empty() {
+        return None;
     }
-    let seq = team.rev;
-    let _ = link.send(Out::Message(json!({ "t": "edit", "seq": seq, "base": doc::part(&team.known, &mine), "mine": mine })));
-    team.sent = Some((seq, team.doc.clone()));
+    if team.sent.last().is_none_or(|(_, doc)| *doc != team.doc) {
+        let seq = team.sent.last().map_or(0, |(seq, _)| seq + 1).max(now_ms() as u64);
+        team.sent.push((seq, team.doc.clone()));
+        if team.sent.len() > MOST_SENT {
+            team.sent.remove(0);
+        }
+    }
+    let (seq, before) = team.sent.split_last().map(|((seq, _), before)| (*seq, before))?;
+    let was: Vec<Value> = before.iter().map(|(seq, doc)| { let mine = doc::changes(doc, &team.doc); json!({ "seq": seq, "base": doc::part(doc, &mine), "mine": mine }) }).collect();
+    Some((seq, json!({ "t": "edit", "seq": seq, "base": doc::part(&team.known, &mine), "mine": mine, "was": was })))
+}
+/// En direct, un changement à la fois.
+fn push(bot_id: &str, team: &mut Team) -> Res<()> {
+    if team.link.is_none() || team.waiting.is_some() {
+        return Ok(());
+    }
+    let Some((seq, message)) = my_edit(team) else { return Ok(()) };
+    team.waiting = Some(seq);
+    team.remember(bot_id)?;
+    if let Some(link) = &team.link {
+        let _ = link.send(Out::Message(message));
+    }
+    Ok(())
+}
+/// Ce que j'ai maintenant, à relire et à réécrire dans la même transaction : ce qui s'écrit au même moment (un import, une
+/// version restaurée) attend son tour, au lieu d'être effacé par la fusion.
+fn read_now(bot_id: &str, team: &Team) -> Res<Value> {
+    let now = doc::read(team.kind, bot_id);
+    // Essais : laisse à une autre écriture le temps de s'y glisser.
+    #[cfg(feature = "e2e")]
+    if let Some(ms) = std::env::var("JCS_SLOW_MERGE").ok().and_then(|t| t.parse().ok()) {
+        std::thread::sleep(Duration::from_millis(ms));
+    }
+    now
+}
+/// Chez l'hôte : le changement d'un ami, arrivé en direct ou par la boîte aux lettres. Vrai s'il a changé quelque chose.
+fn take_edit(bot_id: &str, team: &mut Team, message: &Value, member: Option<&str>, peer: Option<u32>) -> Res<bool> {
+    let reply = peer.map(|id| (id, message["seq"].clone()));
+    let (seq, last) = (message["seq"].as_u64().unwrap_or(0), member.and_then(|m| team.acks.get(m).copied()));
+    if member.is_some() && last.is_some_and(|last| seq <= last) {
+        transaction(|| { let now = read_now(bot_id, team)?; commit(bot_id, team, &now, reply) })?;
+        return Ok(false);
+    }
+    let from = message["was"].items().iter().find(|w| last.is_some() && w["seq"].as_u64() == last).unwrap_or(message);
+    // Dans la même écriture : un changement gardé est toujours un changement compté.
+    let before = team.acks.clone();
+    let done = transaction(|| {
+        let now = read_now(bot_id, team)?;
+        let mine = doc::from_friend(team.kind, &now, &from["mine"]);
+        // Sans base lisible, son texte se fusionne avec le mien au lieu de le remplacer.
+        let base = doc::part(&doc::from_friend(team.kind, &now, &from["base"]), &mine);
+        let (base, mine) = (merge(now.clone(), base), merge(now.clone(), mine));
+        let next = doc::tidy(team.kind, merge3(&base, &mine, &now), &now, &mine);
+        if let Some(member) = member.filter(|m| team.acks.contains_key(*m) || team.acks.len() < 100) {
+            team.acks.insert(member.to_owned(), seq);
+        }
+        commit(bot_id, team, &next, reply)?;
+        // Même sans rien de neuf, il doit savoir que je l'ai.
+        team.step();
+        team.remember(bot_id)?;
+        Ok(team.doc != now)
+    });
+    if done.is_err() {
+        team.acks = before;
+    }
+    let news = done?;
+    team.mail.soon(away::ANSWER);
+    Ok(news)
 }
 /// L'interface enregistre : `base` est ce qu'elle montrait avant, `mine` ce que j'ai écrit.
 pub fn edit(bot_id: &str, seq: &Value, base: &Value, mine: &Value) -> Res<Value> {
     let mut teams = TEAMS.lock();
-    let team = teams.get_mut(bot_id).ok_or_else(|| fault("This character is no longer shared."))?;
-    let now = doc::read(bot_id)?;
-    let (base, mine) = (merge(now.clone(), base.clone()), merge(now.clone(), mine.clone()));
-    team.ack = seq.clone();
-    commit(bot_id, team, &merge3(&base, &mine, &now), None)?;
+    let team = teams.get_mut(bot_id).ok_or_else(|| fault("This is no longer shared."))?;
+    transaction(|| {
+        let now = read_now(bot_id, team)?;
+        let (base, mine) = (merge(now.clone(), base.clone()), merge(now.clone(), mine.clone()));
+        team.ack = seq.clone();
+        let next = doc::tidy(team.kind, merge3(&base, &mine, &now), &now, &mine);
+        commit(bot_id, team, &next, None)
+    })?;
     Ok(state(bot_id, team))
 }
 pub fn read(bot_id: &str) -> Res<Value> {
     let teams = TEAMS.lock();
-    teams.get(bot_id).map(|t| state(bot_id, t)).ok_or_else(|| fault("This character is no longer shared."))
+    teams.get(bot_id).map(|t| state(bot_id, t)).ok_or_else(|| fault("This is no longer shared."))
 }
 /// Le champ où j'écris, montré aux autres.
 pub fn at(bot_id: &str, field: &Value) {
@@ -217,7 +372,7 @@ fn greet(team: &Team) {
         let _ = link.send(Out::Message(json!({ "t": "me", "me": me(&team.field) })));
     }
 }
-/// La fiche ou ses images ont changé en dehors de l'éditeur : IA, import, version restaurée…
+/// Un partage a changé en dehors de l'éditeur : import, version restaurée, relecture de Janitor…
 pub fn touched(bot_id: &str) {
     if SHARED_IDS.lock().as_ref().is_some_and(|ids| ids.contains(bot_id)) && let Some(line) = TOUCHED.lock().as_ref() {
         let _ = line.send(bot_id.to_owned());
@@ -226,9 +381,8 @@ pub fn touched(bot_id: &str) {
 fn look_again(bot_id: &str) -> Res<()> {
     let mut teams = TEAMS.lock();
     let Some(team) = teams.get_mut(bot_id) else { return Ok(()) };
-    let now = doc::read(bot_id)?;
-    commit(bot_id, team, &now, None)?;
-    let mine = doc::images(bot_id)?;
+    transaction(|| { let now = read_now(bot_id, team)?; commit(bot_id, team, &now, None) })?;
+    let mine = doc::images(team.kind, bot_id)?;
     if team.owner {
         if mine != team.images {
             team.images = mine;
@@ -241,15 +395,26 @@ fn look_again(bot_id: &str) -> Res<()> {
     }
     Ok(())
 }
-/// Un bot reçu d'un ami ne part jamais sur mon compte Janitor.
-pub fn may_publish(bot_id: &str) -> Res<()> {
-    match one("SELECT owner_name FROM teams WHERE bot_id = ? AND role = 'friend'", args![bot_id])? {
-        Some(row) => fail(format!("Only @{} can publish this character.", row["owner_name"].str())),
+/// Le propriétaire, si c'est un ami qui me l'a partagé.
+fn host_of(id: &str) -> Res<Option<(String, Kind)>> {
+    Ok(one("SELECT owner_name, kind FROM teams WHERE id = ? AND role = 'friend'", args![id])?.map(|row| (row["owner_name"].text(), Kind::of(row["kind"].str()).unwrap_or(Kind::Bot))))
+}
+/// Ce que je reçois d'un ami ne part jamais sur mon compte Janitor.
+pub fn may_publish(id: &str) -> Res<()> {
+    match host_of(id)? {
+        Some((owner, kind)) => fail(format!("Only @{owner} can publish {}.", kind.said())),
+        None => Ok(()),
+    }
+}
+/// Les réglages d'un lorebook partent tout de suite sur Janitor : ils restent à son propriétaire.
+pub fn may_set(id: &str) -> Res<()> {
+    match host_of(id)? {
+        Some((owner, kind)) => fail(format!("Only @{owner} can change the settings of {}.", kind.said())),
         None => Ok(()),
     }
 }
 pub fn may_remove_image(image_id: &str) -> Res<()> {
-    match one("SELECT t.owner_name FROM teams t JOIN images i ON i.bot_id = t.bot_id WHERE i.id = ? AND t.role = 'friend' AND i.is_private = 0", args![image_id])? {
+    match one("SELECT t.owner_name FROM teams t JOIN images i ON i.bot_id = t.id WHERE i.id = ? AND t.role = 'friend' AND i.is_private = 0", args![image_id])? {
         Some(row) => fail(format!("Only @{} can delete the images of this character.", row["owner_name"].str())),
         None => Ok(()),
     }
@@ -258,7 +423,8 @@ pub fn may_remove_image(image_id: &str) -> Res<()> {
 // ───────────── Images ─────────────
 /// Chez un ami : ce que je viens d'ajouter ou de choisir part chez l'hôte.
 fn offer_images(bot_id: &str, team: &mut Team, mine: &[Value]) -> Res<()> {
-    let Some(link) = &team.link else { return Ok(()) };
+    // Un lorebook et des prompts n'ont ni image ni dossier.
+    let Some(link) = team.link.as_ref().filter(|_| team.kind == Kind::Bot) else { return Ok(()) };
     let kept: HashSet<String> = team.images.iter().map(|i| i["id"].text()).collect();
     let folder = store::get_bot(bot_id)?["folder"].text();
     for image in mine {
@@ -284,7 +450,7 @@ fn offer_images(bot_id: &str, team: &mut Team, mine: &[Value]) -> Res<()> {
 fn take_images(bot_id: &str, team: &mut Team, list: &Value) -> Res<()> {
     let list: Vec<Value> = list.items().iter().take(200).filter_map(doc::clean_image).collect();
     let before: HashSet<String> = team.images.iter().map(|i| i["id"].text()).collect();
-    let mine = doc::images(bot_id)?;
+    let mine = doc::images(team.kind, bot_id)?;
     for image in &list {
         let id = image["id"].text();
         match mine.iter().find(|m| m["id"] == image["id"]) {
@@ -329,7 +495,7 @@ fn keep_image(bot_id: &str, image: &Value, bytes: &[u8]) -> Res<()> {
 }
 /// L'image demandée par un ami, allégée : il la voit, l'original reste chez moi.
 fn preview(bot_id: &str, id: &str) -> Res<(Value, Vec<u8>)> {
-    let about = doc::images(bot_id)?.into_iter().find(|i| i["id"] == id).ok_or_else(|| fault("This image isn’t shared."))?;
+    let about = doc::images(Kind::Bot, bot_id)?.into_iter().find(|i| i["id"] == id).ok_or_else(|| fault("This image isn’t shared."))?;
     let folder = store::get_bot(bot_id)?["folder"].text();
     let bytes = std::fs::read(store::image_path(&folder, &store::get_image(id)?))?;
     let small = picture::thumbnail(&bytes, 1400).unwrap_or(bytes);
@@ -343,7 +509,7 @@ async fn talk(link: &Connection, mut write: SendStream, mut read: RecvStream, mu
         while let Ok(message) = net::receive(&mut read).await {
             // Un message que je ne comprends pas n'arrête rien.
             if let Err(error) = on_message(message) {
-                eprintln!("Shared character: {error}");
+                eprintln!("Sharing: {error}");
             }
         }
     };
@@ -368,7 +534,7 @@ async fn talk(link: &Connection, mut write: SendStream, mut read: RecvStream, mu
     let receiving = async {
         while let Ok(mut stream) = link.accept_uni().await {
             if let Ok(Ok((about, bytes))) = timeout(Duration::from_secs(180), net::receive_file(&mut stream)).await && let Err(error) = on_file(about, bytes) {
-                eprintln!("Shared character: {error}");
+                eprintln!("Sharing: {error}");
             }
         }
     };
@@ -423,26 +589,30 @@ async fn welcome(bot_id: &str, code: &str, link: Connection) -> Res<()> {
         refuse("code", write).await;
         return Ok(());
     }
-    if hello["v"] != VERSION {
+    // Une app d'avant les lorebooks partagés en ferait un bot vide.
+    let kind = TEAMS.lock().get(bot_id).map_or(Kind::Bot, |t| t.kind);
+    if hello["v"] != VERSION || (kind != Kind::Bot && !hello["kinds"].items().iter().any(|k| k == kind.name())) {
         refuse("version", write).await;
         return Ok(());
     }
     let (out, line) = unbounded_channel();
     let id = NUMBER.fetch_add(1, Ordering::Relaxed);
     let who = clean_person(&hello["me"]);
+    let member = member(&hello["member"]);
     let name = who["name"].text();
     let first = {
         let mut teams = TEAMS.lock();
         match teams.get_mut(bot_id).filter(|t| t.peers.len() < MOST_PEOPLE) {
             Some(team) => {
-                if team.peers.is_empty() {
+                if team.peers.is_empty() && kind == Kind::Bot {
                     // De quoi revenir en arrière si l'aide ne me plaît pas.
                     store::snapshot_local(bot_id, &format!("Before {name} joined"))?;
                 }
-                team.images = doc::images(bot_id)?;
-                team.peers.push(Peer { id, who, out, seen: team.doc.clone() });
+                team.images = doc::images(kind, bot_id)?;
+                let ack = member.as_ref().and_then(|m| team.acks.get(m)).copied();
+                team.peers.push(Peer { id, member, who, out, seen: team.doc.clone() });
                 tell_people(team);
-                let first = json!({ "t": "welcome", "id": id, "doc": team.doc, "images": team.images, "people": everyone(team) });
+                let first = json!({ "t": "welcome", "id": id, "kind": kind.name(), "doc": team.doc, "images": team.images, "people": everyone(team), "ack": ack, "ver": team.ver });
                 announce(&teams);
                 Some(first)
             }
@@ -453,12 +623,12 @@ async fn welcome(bot_id: &str, code: &str, link: Connection) -> Res<()> {
         refuse("full", write).await;
         return Ok(());
     };
-    notify("info", format!("{name} joined “{}”.", store::get_bot(bot_id)?["title"].text()));
+    notify("info", format!("{name} joined “{}”.", doc::title(kind, bot_id)?));
     changed(&["versions"]);
     if net::send(&mut write, &first).await.is_ok() {
         talk(&link, write, read, line, |m| from_friend(bot_id, id, &m), |about, bytes| {
             let image = doc::clean_image(&about).ok_or_else(|| fault("This image was refused."))?;
-            if doc::images(bot_id)?.len() >= 200 {
+            if kind != Kind::Bot || doc::images(kind, bot_id)?.len() >= 200 {
                 return fail("This character has too many images.");
             }
             keep_image(bot_id, &merge(image, json!({ "mediaUrl": "" })), &bytes)
@@ -477,12 +647,8 @@ fn from_friend(bot_id: &str, id: u32, message: &Value) -> Res<()> {
     let Some(team) = teams.get_mut(bot_id) else { return Ok(()) };
     match message["t"].str() {
         "edit" => {
-            let now = doc::read(bot_id)?;
-            let mine = doc::clean(&message["mine"]);
-            // Sans base lisible, son texte se fusionne avec le mien au lieu de le remplacer.
-            let base = doc::clean(&message["base"]);
-            let (base, mine) = (merge(now.clone(), doc::part(&base, &mine)), merge(now.clone(), mine));
-            commit(bot_id, team, &merge3(&base, &mine, &now), Some((id, message["seq"].clone())))
+            let member = team.peers.iter().find(|p| p.id == id).and_then(|p| p.member.clone());
+            take_edit(bot_id, team, message, member.as_deref(), Some(id)).map(drop)
         }
         "me" => {
             if let Some(p) = team.peers.iter_mut().find(|p| p.id == id) {
@@ -493,7 +659,7 @@ fn from_friend(bot_id: &str, id: u32, message: &Value) -> Res<()> {
             Ok(())
         }
         "image" => {
-            let known = doc::images(bot_id)?.iter().any(|i| i["id"] == message["id"]);
+            let known = doc::images(team.kind, bot_id)?.iter().any(|i| i["id"] == message["id"]);
             let patch = doc::clean_image_patch(&message["patch"]);
             if known && !patch.object().is_empty() {
                 store::update_image(message["id"].str(), &patch)?;
@@ -525,16 +691,16 @@ enum Refusal {
     Over(&'static str),
     Lost(crate::error::AppError),
 }
-async fn knock(endpoint: &iroh::Endpoint, code: &str, field: &Value) -> Result<Visit, Refusal> {
+async fn knock(endpoint: &iroh::Endpoint, code: &str, field: &Value, member: &str) -> Result<Visit, Refusal> {
     let gone = |_| Refusal::Lost(fault("The connection was lost. Try again."));
     let link = net::call(endpoint, code).await.map_err(Refusal::Lost)?;
     let (mut write, mut read) = link.open_bi().await.map_err(|_| gone(()))?;
-    net::send(&mut write, &json!({ "t": "hello", "v": VERSION, "proof": net::proof(code), "me": me(field) })).await.map_err(|_| gone(()))?;
+    net::send(&mut write, &json!({ "t": "hello", "v": VERSION, "proof": net::proof(code), "me": me(field), "member": member, "kinds": Kind::ALL })).await.map_err(|_| gone(()))?;
     let welcome = timeout(Duration::from_secs(20), net::receive(&mut read)).await.map_err(|_| gone(()))?.map_err(|_| gone(()))?;
     match (welcome["t"].str(), welcome["why"].str()) {
         ("welcome", _) => Ok(Visit { link, write, read, welcome }),
         (_, "version") => Err(Refusal::Over("Your two apps don’t have the same version. Update both, then join again.")),
-        (_, "full") => Err(Refusal::Lost(fault("There are already too many people on this character."))),
+        (_, "full") => Err(Refusal::Lost(fault("There are already too many people here."))),
         _ => Err(Refusal::Over("This invitation no longer works. Ask for a new one.")),
     }
 }
@@ -546,8 +712,8 @@ async fn friend(bot_id: String, code: String, endpoint: iroh::Endpoint, first: O
             Some(visit) => Ok(visit),
             None => {
                 set_status(&bot_id, "connecting");
-                let field = TEAMS.lock().get(&bot_id).map_or(Value::Null, |t| t.field.clone());
-                knock(&endpoint, &code, &field).await
+                let (field, member) = TEAMS.lock().get(&bot_id).map(|t| (t.field.clone(), t.member.clone())).unwrap_or_default();
+                knock(&endpoint, &code, &field, &member).await
             }
         };
         match visit {
@@ -574,39 +740,48 @@ async fn stay(bot_id: &str, visit: Visit) -> bool {
         let mut teams = TEAMS.lock();
         let team = teams.get_mut(bot_id).ok_or_else(|| fault("Left."))?;
         team.link = Some(out);
-        team.sent = None;
+        team.waiting = None;
         team.asked.clear();
         team.status = "online";
         team.my_id = visit.welcome["id"].as_u64().unwrap_or(0) as u32;
         take_people(team, &visit.welcome["people"]);
-        take_doc(bot_id, team, &visit.welcome["doc"], None)?;
+        take_doc(bot_id, team, &visit.welcome["doc"], visit.welcome["ack"].as_u64(), visit.welcome["ver"].as_u64())?;
         take_images(bot_id, team, &visit.welcome["images"])?;
-        let mine = doc::images(bot_id)?;
+        let mine = doc::images(team.kind, bot_id)?;
         offer_images(bot_id, team, &mine)?;
         announce(&teams);
         Ok::<_, crate::error::AppError>(())
     })();
-    if started.is_err() {
-        return false;
-    }
     let ended = AtomicBool::new(false);
-    talk(&visit.link, visit.write, visit.read, line, |m| {
-        if m["t"] == "bye" {
-            ended.store(true, Ordering::Relaxed);
-        }
-        from_host(bot_id, &m)
-    }, |about, bytes| {
-        let image = doc::clean_image(&about).ok_or_else(|| fault("This image was refused."))?;
-        // Seulement une image que l'hôte a annoncée.
-        let expected = TEAMS.lock().get(bot_id).is_some_and(|t| t.images.iter().any(|i| i["id"] == image["id"]));
-        if expected { keep_image(bot_id, &image, &bytes) } else { Ok(()) }
-    }).await;
+    if let Err(error) = &started {
+        eprintln!("Sharing: {error}");
+        visit.link.close(0u32.into(), b"failed");
+    } else {
+        talk(&visit.link, visit.write, visit.read, line, |m| {
+            if m["t"] == "bye" {
+                ended.store(true, Ordering::Relaxed);
+            }
+            from_host(bot_id, &m)
+        }, |about, bytes| {
+            let image = doc::clean_image(&about).ok_or_else(|| fault("This image was refused."))?;
+            // Seulement une image que l'hôte a annoncée.
+            let expected = TEAMS.lock().get(bot_id).is_some_and(|t| t.images.iter().any(|i| i["id"] == image["id"]));
+            if expected { keep_image(bot_id, &image, &bytes) } else { Ok(()) }
+        }).await;
+    }
     if let Some(team) = TEAMS.lock().get_mut(bot_id) {
         team.link = None;
-        team.sent = None;
+        team.waiting = None;
         team.people.clear();
+        // Ce qui n'est pas arrivé passe par la boîte aux lettres.
+        team.mail.soon(away::ANSWER);
     }
-    ended.load(Ordering::Relaxed)
+    let ended = ended.load(Ordering::Relaxed);
+    if !ended {
+        // L'hôte a pu partir en laissant une lettre avant que la coupure se voie.
+        away::again(bot_id);
+    }
+    ended
 }
 fn take_people(team: &mut Team, people: &Value) {
     team.people = people.items().iter().take(MOST_PEOPLE + 1).map(|p| merge(clean_person(p), json!({ "id": p["id"].as_u64().unwrap_or(0), "owner": p["owner"].is_true() }))).collect();
@@ -614,31 +789,42 @@ fn take_people(team: &mut Team, people: &Value) {
         team.owner_name = name;
     }
 }
-/// La version de l'hôte arrive. Ce que j'ai écrit entre-temps se pose dessus.
-fn take_doc(bot_id: &str, team: &mut Team, set: &Value, ack: Option<u64>) -> Res<()> {
-    let theirs = merge(team.known.clone(), doc::clean(set));
-    let mine = doc::read(bot_id)?;
-    let next = match team.sent.take() {
-        // Il a reçu mon changement : il est dans sa version.
-        Some((seq, sent)) if ack == Some(seq) => merge3(&sent, &mine, &theirs),
-        // Pas encore : je refais chez moi ce qu'il fera en le recevant.
-        Some((seq, sent)) => {
-            let soon = merge3(&team.known, &sent, &theirs);
-            let next = merge3(&sent, &mine, &soon);
-            team.sent = Some((seq, soon));
-            next
-        }
-        None => merge3(&merge(theirs.clone(), team.known.clone()), &mine, &theirs),
-    };
+/// La version de l'hôte arrive. Ce que j'ai écrit entre-temps se pose dessus. `ack` : le dernier de mes changements qu'il a.
+fn take_doc(bot_id: &str, team: &mut Team, set: &Value, ack: Option<u64>, ver: Option<u64>) -> Res<()> {
+    let before = (team.known.clone(), team.sent.clone(), team.waiting, team.ver);
+    let done = transaction(|| settle(bot_id, team, set, ack, ver));
+    if done.is_err() {
+        (team.known, team.sent, team.waiting, team.ver) = before;
+    }
+    done
+}
+fn settle(bot_id: &str, team: &mut Team, set: &Value, ack: Option<u64>, ver: Option<u64>) -> Res<()> {
+    let theirs = merge(team.known.clone(), doc::clean(team.kind, set));
+    let mine = read_now(bot_id, team)?;
+    // Le point commun : ma version qu'il a reçue, sinon la sienne d'avant.
+    let has = ack.and_then(|ack| team.sent.iter().rposition(|(seq, _)| *seq <= ack));
+    let mut base = has.map_or_else(|| merge(theirs.clone(), team.known.clone()), |i| team.sent[i].1.clone());
+    team.sent.drain(..has.map_or(0, |i| i + 1));
+    // Ceux qu'il n'a pas encore : je refais chez moi ce qu'il fera en les recevant.
+    let mut soon = theirs.clone();
+    for (_, doc) in &mut team.sent {
+        soon = merge3(&base, doc, &soon);
+        base = std::mem::replace(doc, soon.clone());
+    }
+    let next = merge3(&base, &mine, &soon);
+    if ack.is_some_and(|ack| team.waiting.is_some_and(|seq| seq <= ack)) {
+        team.waiting = None;
+    }
     team.known = theirs;
-    run("UPDATE teams SET known = ?, owner_name = ? WHERE bot_id = ?", args![json!({ "doc": team.known, "images": team.images }).to_string(), team.owner_name, bot_id])?;
+    team.ver = team.ver.max(ver.unwrap_or(0));
+    team.remember(bot_id)?;
     commit(bot_id, team, &next, None)
 }
 fn from_host(bot_id: &str, message: &Value) -> Res<()> {
     let mut teams = TEAMS.lock();
     let Some(team) = teams.get_mut(bot_id) else { return Ok(()) };
     match message["t"].str() {
-        "doc" => take_doc(bot_id, team, &message["set"], message["ack"].as_u64()),
+        "doc" => take_doc(bot_id, team, &message["set"], message["ack"].as_u64(), message["ver"].as_u64()),
         "images" => take_images(bot_id, team, &message["images"]),
         "people" => {
             take_people(team, &message["people"]);
@@ -650,11 +836,12 @@ fn from_host(bot_id: &str, message: &Value) -> Res<()> {
 }
 /// Le partage est fini. Ma copie reste, je décide quand la supprimer.
 async fn over(bot_id: &str) {
-    let _ = run("UPDATE teams SET ended = 1 WHERE bot_id = ?", args![bot_id]);
+    let _ = run("UPDATE teams SET ended = 1 WHERE id = ?", args![bot_id]);
     set_status(bot_id, "ended");
+    post::unwatch(bot_id);
     let _ = secrets::drop_team_code(bot_id).await;
-    let owner = TEAMS.lock().get(bot_id).map(|t| t.owner_name.clone()).unwrap_or_default();
-    notify("info", format!("@{owner} stopped sharing this character. Your copy stays in My Characters."));
+    let Some((owner, kind)) = TEAMS.lock().get(bot_id).map(|t| (t.owner_name.clone(), t.kind)) else { return };
+    notify("info", format!("@{owner} stopped sharing {}. Your copy stays here.", kind.said()));
 }
 
 // ───────────── Commandes ─────────────
@@ -666,6 +853,9 @@ fn set_status(bot_id: &str, status: &'static str) {
     }
 }
 fn add(bot_id: &str, team: Team) {
+    if team.status != "ended" && let Err(error) = post::watch(bot_id, &team.code) {
+        eprintln!("Mailbox: {error}");
+    }
     SHARED_IDS.lock().get_or_insert_default().insert(bot_id.to_owned());
     let mut teams = TEAMS.lock();
     if let Some(old) = teams.insert(bot_id.to_owned(), team).and_then(|t| t.task) {
@@ -679,60 +869,88 @@ fn set_task(bot_id: &str, task: tauri::async_runtime::JoinHandle<()>) {
         None => task.abort(),
     }
 }
-/// Invite un ami sur ce bot : rend le lien. Le même tant que le partage dure.
-pub async fn share(bot_id: &str) -> Res<Value> {
-    store::get_bot(bot_id)?;
-    may_share(bot_id)?;
-    if !TEAMS.lock().contains_key(bot_id) {
+/// Invite un ami : rend le lien. Le même tant que le partage dure.
+pub async fn share(kind: &str, id: &str) -> Res<Value> {
+    let kind = Kind::of(kind).ok_or_else(|| fault("This can’t be shared."))?;
+    if let Some((owner, kind)) = host_of(id)? {
+        return fail(format!("Only @{owner} can invite people on {}.", kind.said()));
+    }
+    if !TEAMS.lock().contains_key(id) {
+        if kind == Kind::Lorebook {
+            lore::prepare(id)?;
+        }
+        if doc::read(kind, id)?.to_string().len() > 3 * 1024 * 1024 {
+            return fail("This is too big to share. The limit is 3 MB of text.");
+        }
         let code = net::new_code();
-        secrets::set_team_code(bot_id, &code).await?;
-        run("INSERT OR REPLACE INTO teams (bot_id, role, created_at) VALUES (?, 'owner', ?)", args![bot_id, now_iso()])?;
-        let mut team = Team::new(true, String::new(), code.clone(), bot_id)?;
-        team.images = doc::images(bot_id)?;
-        add(bot_id, team);
-        set_task(bot_id, tauri::async_runtime::spawn(host(bot_id.to_owned(), code)));
+        secrets::set_team_code(id, &code).await?;
+        run("INSERT OR REPLACE INTO teams (id, kind, role, created_at) VALUES (?, ?, 'owner', ?)", args![id, kind.name(), now_iso()])?;
+        let mut team = Team::new(kind, true, String::new(), code.clone(), id)?;
+        team.images = doc::images(kind, id)?;
+        team.step();
+        team.mail.soon(away::ANSWER);
+        add(id, team);
+        set_task(id, tauri::async_runtime::spawn(host(id.to_owned(), code)));
     }
     let teams = TEAMS.lock();
-    teams.get(bot_id).map(|t| public(bot_id, t)).ok_or_else(|| fault("This character couldn’t be shared."))
+    teams.get(id).map(|t| public(id, t)).ok_or_else(|| fault("This couldn’t be shared."))
 }
-fn may_share(bot_id: &str) -> Res<()> {
-    match one("SELECT owner_name FROM teams WHERE bot_id = ? AND role = 'friend'", args![bot_id])? {
-        Some(row) => fail(format!("Only @{} can invite people on this character.", row["owner_name"].str())),
-        None => Ok(()),
-    }
-}
-/// Entre avec un lien d'invitation, ou son code seul : crée ma copie du bot et rend son identifiant.
+/// Entre avec un lien d'invitation, ou son code seul : crée ma copie. Rend ce que c'est, et son identifiant.
 pub async fn join(text: &str) -> Res<Value> {
     static ONE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let _one = ONE.lock().await;
     let code = net::read_code(text).ok_or_else(|| fault("This isn’t an invitation. Copy the whole link your friend sent you."))?;
-    if let Some(id) = TEAMS.lock().iter().find(|(_, t)| t.code == code && t.status != "ended").map(|(id, _)| id.clone()) {
-        return Ok(json!(id));
+    if let Some(found) = TEAMS.lock().iter().find(|(_, t)| t.code == code && t.status != "ended").map(|(id, t)| json!({ "id": id, "kind": t.kind.name() })) {
+        return Ok(found);
     }
     let endpoint = net::open(None).await?;
-    let visit = match knock(&endpoint, &code, &Value::Null).await {
-        Ok(visit) => visit,
-        Err(refusal) => {
+    let me = uuid::Uuid::new_v4().simple().to_string()[..16].to_owned();
+    // L'hôte répond tout de suite s'il est là ; sinon, ce qu'il a laissé dans la boîte aux lettres suffit pour commencer.
+    let (visit, first) = {
+        let calling = knock(&endpoint, &code, &Value::Null, &me);
+        tokio::pin!(calling);
+        let left = async {
+            sleep(4000).await;
+            match post::peek(&code).await { Some(letter) => letter, None => std::future::pending().await }
+        };
+        tokio::select! { visit = &mut calling => (Some(visit), Value::Null), letter = left => (None, letter) }
+    };
+    let (visit, first) = match (visit, first) {
+        // Injoignable : la boîte aux lettres reste à lire avant de renoncer.
+        (Some(Err(Refusal::Lost(error))), _) => match post::peek(&code).await { Some(letter) => (None, letter), None => (Some(Err(Refusal::Lost(error))), Value::Null) },
+        found => found,
+    };
+    let (visit, first) = match visit {
+        Some(Ok(visit)) => { let first = merge(visit.welcome.clone(), json!({ "who": visit.welcome["people"].items().iter().find(|p| p["owner"] == true).map(|p| p["name"].clone()) })); (Some(visit), first) }
+        Some(Err(refusal)) => {
             endpoint.close().await;
             return match refusal { Refusal::Over(why) => fail(why), Refusal::Lost(error) => Err(error) };
         }
+        None => (None, first),
     };
-    let owner = visit.welcome["people"].items().iter().find(|p| p["owner"] == true).map(|p| doc::clean_name(p["name"].str())).unwrap_or_default();
-    let doc = doc::clean(&visit.welcome["doc"]);
-    let bot = store::create_bot(doc["title"].str(), "local", json!({ "chatName": doc["chatName"].str(), "personalityRaw": "" }))?;
-    let id = bot["id"].text();
-    doc::write(&id, &merge(doc::read(&id)?, doc.clone()))?;
-    run("INSERT INTO teams (bot_id, role, owner_name, known, created_at) VALUES (?, 'friend', ?, ?, ?)", args![id, owner, json!({ "doc": doc, "images": [] }).to_string(), now_iso()])?;
+    let kind = Kind::of(first["kind"].as_str().unwrap_or("bot")).filter(|_| first["t"] != "end");
+    let Some(kind) = kind else {
+        endpoint.close().await;
+        return fail("This invitation no longer works. Ask for a new one.");
+    };
+    let owner = doc::clean_name(first["who"].str());
+    let doc = doc::clean(kind, &first["doc"]);
+    let id = doc::make(kind, &doc)?;
+    run("INSERT INTO teams (id, kind, role, owner_name, created_at) VALUES (?, ?, 'friend', ?, ?)", args![id, kind.name(), owner, now_iso()])?;
     secrets::set_team_code(&id, &code).await?;
-    let mut team = Team::new(false, owner, code.clone(), &id)?;
+    let mut team = Team::new(kind, false, owner, code.clone(), &id)?;
     team.known = doc;
+    team.member = me;
+    team.ver = first["ver"].as_u64().unwrap_or(0);
+    team.remember(&id)?;
     add(&id, team);
-    set_task(&id, tauri::async_runtime::spawn(friend(id.clone(), code, endpoint, Some(visit))));
-    changed(&["bots"]);
-    Ok(json!(id))
+    set_task(&id, tauri::async_runtime::spawn(friend(id.clone(), code, endpoint, visit)));
+    changed(if kind == Kind::Bot { &["bots"] } else { kind.lists() });
+    Ok(json!({ "id": id, "kind": kind.name() }))
 }
 /// L'hôte arrête : le code ne marche plus, chacun garde sa copie. Supprimer sa copie, chez un ami, c'est partir.
 pub async fn stop(bot_id: &str) -> Res<()> {
+    away::end(bot_id);
     let team = TEAMS.lock().remove(bot_id);
     if let Some(ids) = SHARED_IDS.lock().as_mut() {
         ids.remove(bot_id);
@@ -753,7 +971,7 @@ pub async fn stop(bot_id: &str) -> Res<()> {
         }
         announce(&TEAMS.lock());
     }
-    run("DELETE FROM teams WHERE bot_id = ?", args![bot_id])?;
+    run("DELETE FROM teams WHERE id = ?", args![bot_id])?;
     secrets::drop_team_code(bot_id).await
 }
 /// L'app se ferme : les autres le voient tout de suite. Le partage reprendra à la prochaine ouverture.
@@ -764,9 +982,21 @@ pub fn leave() {
             told |= out.send(Out::Bye(json!({ "t": "later" }))).is_ok();
         }
     }
+    let letters = away::last();
     if told {
         std::thread::sleep(Duration::from_millis(300));
     }
+    // Mes derniers mots partent avant que l'app se ferme ; sans réponse, ils partiront à la prochaine ouverture.
+    for _ in 0..25 {
+        if post::kept(&letters) || !post::online() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+/// L'app passe derrière une autre : un téléphone peut la fermer sans prévenir.
+pub fn post() {
+    away::last();
 }
 /// Au démarrage : reprend les partages en cours.
 pub fn start() {
@@ -782,15 +1012,16 @@ pub fn start() {
             }
             heavy(move || for id in ids {
                 if let Err(error) = look_again(&id) {
-                    eprintln!("Shared character: {error}");
+                    eprintln!("Sharing: {error}");
                 }
             }).await;
         }
     });
     tauri::async_runtime::spawn(async {
         if let Err(error) = resume().await {
-            eprintln!("Shared characters: {error}");
+            eprintln!("Sharing: {error}");
         }
+        tauri::async_runtime::spawn(away::watch());
         // Mon nom ou mon avatar peut arriver après la connexion à Janitor.
         let mut before = Value::Null;
         loop {
@@ -810,38 +1041,52 @@ pub fn start() {
 }
 async fn resume() -> Res<()> {
     for row in all("SELECT * FROM teams", &[])? {
-        let (id, owner) = (row["bot_id"].text(), row["role"] == "owner");
-        let known: Value = serde_json::from_str(row["known"].str()).unwrap_or(Value::Null);
-        let code = secrets::team_code(&id).await.ok().flatten();
-        // Une base restaurée ailleurs n'a pas le code : il n'y a plus rien à partager.
-        let ended = row["ended"] == 1 || code.is_none();
-        if ended && owner {
-            run("DELETE FROM teams WHERE bot_id = ?", args![id])?;
-            continue;
+        // L'un qui ne se lit plus n'empêche pas les autres.
+        if let Err(error) = resume_one(&row).await {
+            eprintln!("Sharing: {error}");
         }
-        let code = code.unwrap_or_default();
-        let mut team = Team::new(owner, row["owner_name"].text(), code.clone(), &id)?;
-        team.images = if owner { doc::images(&id)? } else { known["images"].items().to_vec() };
-        team.known = doc::clean(&known["doc"]);
-        if ended {
-            team.status = "ended";
-        }
-        add(&id, team);
-        if ended {
-            continue;
-        }
-        let task = if owner {
-            tauri::async_runtime::spawn(host(id.clone(), code))
-        } else {
-            let bot_id = id.clone();
-            tauri::async_runtime::spawn(async move {
-                match net::open(None).await {
-                    Ok(endpoint) => friend(bot_id, code, endpoint, None).await,
-                    Err(_) => set_status(&bot_id, "offline"),
-                }
-            })
-        };
-        set_task(&id, task);
     }
+    Ok(())
+}
+async fn resume_one(row: &Value) -> Res<()> {
+    let (id, owner) = (row["id"].text(), row["role"] == "owner");
+    let kind = Kind::of(row["kind"].str()).ok_or_else(|| fault("Unknown kind."))?;
+    let known: Value = serde_json::from_str(row["known"].str()).unwrap_or(Value::Null);
+    let code = secrets::team_code(&id).await.ok().flatten();
+    // Une base restaurée ailleurs n'a pas le code : il n'y a plus rien à partager.
+    let ended = row["ended"] == 1 || code.is_none();
+    if ended && owner {
+        run("DELETE FROM teams WHERE id = ?", args![id])?;
+        return Ok(());
+    }
+    let code = code.unwrap_or_default();
+    let mut team = Team::new(kind, owner, row["owner_name"].text(), code.clone(), &id)?;
+    team.recall(&known);
+    if owner {
+        team.images = doc::images(kind, &id)?;
+        if team.ver == 0 {
+            team.step();
+        }
+    }
+    if ended {
+        team.status = "ended";
+        add(&id, team);
+        return Ok(());
+    }
+    team.remember(&id)?;
+    team.mail.soon(away::PAUSE);
+    add(&id, team);
+    let task = if owner {
+        tauri::async_runtime::spawn(host(id.clone(), code))
+    } else {
+        let bot_id = id.clone();
+        tauri::async_runtime::spawn(async move {
+            match net::open(None).await {
+                Ok(endpoint) => friend(bot_id, code, endpoint, None).await,
+                Err(_) => set_status(&bot_id, "offline"),
+            }
+        })
+    };
+    set_task(&id, task);
     Ok(())
 }

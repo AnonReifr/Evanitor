@@ -4,18 +4,24 @@ import { cn } from '@/lib/utils'
 import { readNumber } from '@/lib/format'
 import { useSmall } from '@/lib/screen'
 import { hexOf, hsvOf, type Hsv } from '@rules/colour'
-import { Sheet } from './Sheet'
+import { keepTyping, Sheet } from './Sheet'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 
-/** Un bouton qui ouvre son panneau : du bas sur téléphone, juste dessous sur ordinateur. */
-function Opens({ title, open, setOpen, button, children }: { title: string; open: boolean; setOpen(open: boolean): void; button: ReactNode; children: ReactNode }): ReactNode {
-  if (useSmall()) return <>{button}<Sheet heading open={open} onClose={() => setOpen(false)} title={title}><div className="px-3 pb-3">{children}</div></Sheet></>
+/** Un bouton qui ouvre son panneau : du bas sur téléphone, juste dessous sur ordinateur. onClosed : à qui rendre la main, à la place du bouton. */
+export function Opens({ title, open, setOpen, button, children, onClosed }: { title: string; open: boolean; setOpen(open: boolean): void; button: ReactNode; children: ReactNode; onClosed?(): void }): ReactNode {
+  const closed = onClosed && ((e: Event): void => {
+    keepTyping(e)
+    if (e.defaultPrevented) return
+    e.preventDefault()
+    onClosed()
+  })
+  if (useSmall()) return <>{button}<Sheet heading open={open} onClose={() => setOpen(false)} title={title} onCloseAutoFocus={closed}><div className="px-3 pb-3">{children}</div></Sheet></>
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{button}</PopoverTrigger>
-      <PopoverContent align="start" aria-label={title} className="w-66 border-edge bg-panel p-3">{children}</PopoverContent>
+      <PopoverContent align="start" aria-label={title} onCloseAutoFocus={closed} className="w-66 border-edge bg-panel p-3">{children}</PopoverContent>
     </Popover>
   )
 }
@@ -49,7 +55,7 @@ export function ColourField({ label, value, onChange, id, className }: { label: 
     </Opens>
   )
 }
-function Mixer({ value, onChange }: { value: string; onChange(colour: string): void }): ReactNode {
+export function Mixer({ value, onChange }: { value: string; onChange(colour: string): void }): ReactNode {
   // Le gris et le noir n'ont pas de teinte : celle du curseur se garde ici.
   const [at, setAt] = useState<Hsv>(() => hsvOf(value))
   const [text, setText] = useState(value)

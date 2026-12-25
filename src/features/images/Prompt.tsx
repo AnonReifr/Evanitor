@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Thumb } from './FilePicker'
+import { SharedPill } from './Shared'
 import { addLoras, change, generate, set, tagsOf, undoPrompt, useCreate, usePrice, write } from './store'
 
 const LINE = 24
@@ -114,6 +115,7 @@ export function Prompt({ c, phone = false, status }: { c: StudioCatalog | undefi
         {negatives && <button type="button" aria-expanded={negative} onClick={() => setNegative(!negative)} className={cn(pill, 'text-muted-foreground hover:text-white')}>Negative<ChevronDown className={cn('size-4 transition-transform', negative && 'rotate-180')} /></button>}
         {!phone && negatives && unused && <span className="text-xs text-faint">Not used at CFG 1</span>}
         {price.credits !== undefined && <span aria-label="Price" title={price.credits === null || count === 1 ? undefined : `${creditsText(price.credits)} per image`} className={cn('text-sm text-muted-foreground tabular-nums', !phone && 'ml-auto')}>{price.credits === null ? 'Price shown before you pay' : `About ${creditsText(price.credits * count)}`}</span>}
+        <SharedPill className={pill} phone={phone} />
         {status && <span className="ml-auto">{status}</span>}
         {!phone && <Go className={cn(price.credits === undefined && 'ml-auto')} disabled={Boolean(c?.missing.length)} />}
       </div>

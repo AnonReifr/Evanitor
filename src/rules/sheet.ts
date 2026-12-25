@@ -1,7 +1,7 @@
 import {
   SECTION_KEYS, type BioDoc, type Bot, type FirstMessage, type PersonalitySections, type ScriptDoc, type SectionKey
 } from '@shared/types'
-import { lintAges, type LintIssue } from './lint'
+import { lintAges } from './lint'
 
 const ADULT_LINE = 'All characters are 18+'
 
@@ -100,13 +100,11 @@ export function splitPersonality(raw: string): PersonalitySections {
 
 export const MAX_TAGS = 10
 
-export interface SheetIssue extends LintIssue {
-  field: string
-}
+export interface SheetIssue { field: string; code: string; message: string }
 export function lintSheet(bot: Bot, messages: FirstMessage[], hasAvatar: boolean): SheetIssue[] {
   const issues: SheetIssue[] = []
   const error = (field: string, code: string, message: string): void => {
-    issues.push({ level: 'error', field, code, message, excerpt: '' })
+    issues.push({ field, code, message })
   }
   const personality = composePersonality(bot)
   const empty = bot.personalityRaw === null
@@ -119,7 +117,7 @@ export function lintSheet(bot: Bot, messages: FirstMessage[], hasAvatar: boolean
   if (bot.tags.length + bot.customTags.length > MAX_TAGS) error('Tags', 'too-many', `Maximum ${MAX_TAGS} tags.`)
   if (bot.showDefinition && !bot.allowProxy) error('Proxy', 'proxy', 'Show definition requires Proxy to be allowed.')
   const texts: [string, string][] = [['Personality', personality], ['Scenario', bot.scenario], ['Example Dialogs', bot.exampleDialogs], ['Character Name', bot.title]]
-  for (const [field, text] of texts) for (const issue of lintAges(text)) issues.push({ ...issue, field })
+  for (const [field, text] of texts) for (const message of lintAges(text)) error(field, 'age', message)
   return issues
 }
 

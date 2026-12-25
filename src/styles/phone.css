@@ -34,6 +34,13 @@
   .app-select {
     height: 40px;
   }
+  .bio-tool {
+    min-width: 40px;
+    height: 44px;
+  }
+  .bio-gap {
+    display: none;
+  }
 }
 .phone-page {
   position: relative;

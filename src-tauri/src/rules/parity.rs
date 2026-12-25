@@ -21,17 +21,16 @@ fn state(s: chat::ReplyState) -> Value {
 }
 
 fn run(name: &str, a: &[Value]) -> Option<Value> {
-    let issues = |list: Vec<lint::Issue>| Value::Array(list.iter().map(lint::Issue::value).collect());
     let pairs = |v: &Value| -> Vec<(String, String)> { v.object().into_iter().map(|(k, v)| (k, v.text())).collect() };
     Some(match name {
         "mergeText" => json!(crate::team::merge::merge_text(a[0].str(), a[1].str(), a[2].str())),
         "merge3" => crate::team::merge::merge3(&a[0], &a[1], &a[2]),
-        "lintAges" => issues(lint::lint_ages(a[0].str())),
+        "lintAges" => json!(lint::lint_ages(a[0].str())),
         "countTokens" => json!(bio::count_tokens(a[0].str())),
-        "lintFirstMessage" => issues(lint::lint_first_message(a[0].str())),
         "composePersonality" => json!(sheet::compose_personality(&a[0])),
         "pasteSheet" => json!(sheet::paste_sheet(&a[0], a[1].items(), a[2].str())),
-        "buildBio" => json!(bio::build_bio(&a[0], &a[2], &bio::Context { messages: a[3].items(), images: a[4].items(), links: &a[5], local: a[1].is_true() })),
+        "buildBio" => json!(bio::build_bio(&a[0], &a[1], &bio::Context { messages: a[2].items(), images: a[3].items(), links: &a[4] })),
+        "finalBio" => json!(bio::final_bio(a[0].str(), a[1].items())),
         "scenarioTeaser" => json!(bio::scenario_teaser(a[0].str(), a[1].as_u64()? as usize)),
         "ruleProblem" => json!(script::rule_problem(&a[0])),
         "generateScript" => json!(script::generate_script(&a[0])),
@@ -77,18 +76,7 @@ fn same_results_as_the_interface() {
     for case in &cases {
         let (name, args) = (case["fn"].str(), case["args"].items());
         let expected = &case["out"];
-        let got = match name {
-            // Le moteur ne garde que les contrôles dont il se sert.
-            "validateBio" => {
-                let ours: Vec<Value> = lint::validate_bio(args[0].str()).iter().map(|i| json!(i.code)).collect();
-                let theirs: Vec<Value> = expected.items().iter().map(|i| i["code"].clone()).filter(|c| ["backtick", "template", "private-image"].contains(&c.str())).collect();
-                if ours != theirs {
-                    wrong.push(format!("validateBio {args:?}\n  {ours:?}\n  {theirs:?}"));
-                }
-                continue;
-            }
-            _ => run(name, args).unwrap_or(Value::Null),
-        };
+        let got = run(name, args).unwrap_or(Value::Null);
         if !same(&got, expected) {
             wrong.push(format!("{name}({})\n  moteur    {got}\n  interface {expected}", json!(args).to_string().chars().take(300).collect::<String>()));
         }

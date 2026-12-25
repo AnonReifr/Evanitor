@@ -62,10 +62,10 @@ function List<T extends string>({ id, label, value, options, small, focus, onPic
 
 /**
  * Le menu de choix de toute l'app : un panneau qui monte du bas sur téléphone, un petit menu sous son bouton sur ordinateur.
- * face : ce que montre le bouton, à la place du choix en cours.
+ * face : ce que montre le bouton, à la place du choix en cours. onClosed : à qui rendre la main, à la place du bouton.
  */
-export function AppSelect<T extends string>({ label, value, options, onChange, showLabel = false, disabled, className, id, face }: {
-  label: string; value: T; options: Options<T>; onChange(value: NoInfer<T>): void; showLabel?: boolean; disabled?: boolean; className?: string; id?: string; face?: ReactNode
+export function AppSelect<T extends string>({ label, value, options, onChange, showLabel = false, disabled, className, id, face, onClosed }: {
+  label: string; value: T; options: Options<T>; onChange(value: NoInfer<T>): void; showLabel?: boolean; disabled?: boolean; className?: string; id?: string; face?: ReactNode; onClosed?(): void
 }): ReactNode {
   const small = useSmall()
   const list = useId()
@@ -86,7 +86,8 @@ export function AppSelect<T extends string>({ label, value, options, onChange, s
     keepTyping(e)
     if (e.defaultPrevented) return
     e.preventDefault()
-    button.current?.focus({ preventScroll: true })
+    if (onClosed) onClosed()
+    else button.current?.focus({ preventScroll: true })
   }
   const trigger = (
     <button ref={button} id={id} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? list : undefined} aria-label={label} data-value={value} disabled={disabled}

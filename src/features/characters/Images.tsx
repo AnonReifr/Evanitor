@@ -137,7 +137,7 @@ export function Images(): ReactNode {
   const hidden = useHidden()
   const [slot, setSlot] = useState<SlotId>('gallery')
   const [enlarged, setEnlarged] = useState<string | null>(null)
-  const { html } = useBioHtml(true)
+  const html = useBioHtml(true)
   const comfy = useComfy(), active = comfy.groups.filter((g) => g.botId === bot.id && (g.waiting > 0 || g.failed > 0))
   const list = (images.data ?? []).filter((i) => !hidden.has(i.id))
   const current = list.find((i) => i.id === enlarged)

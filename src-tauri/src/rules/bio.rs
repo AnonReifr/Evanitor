@@ -9,8 +9,6 @@ pub struct Context<'a> {
     pub messages: &'a [Value],
     pub images: &'a [Value],
     pub links: &'a Value,
-    /// Aperçu avec les fichiers du disque ; sinon seules les adresses de la Media Library comptent.
-    pub local: bool,
 }
 impl Context<'_> {
     fn slot(&self, slot: &str) -> Vec<&Value> {
@@ -19,7 +17,7 @@ impl Context<'_> {
         list
     }
     fn image(&self, slot: &str, position: usize) -> Option<String> {
-        self.slot(slot).get(position).and_then(|i| i[if self.local { "src" } else { "mediaUrl" }].opt_text())
+        self.slot(slot).get(position).and_then(|i| i["mediaUrl"].opt_text())
     }
 }
 
@@ -176,6 +174,17 @@ pub fn missing_images(doc: &Value, ctx: &Context) -> Vec<String> {
         }
     }
     out
+}
+
+/// Numéro par lequel la bio cite une image du bot pas encore en ligne.
+pub fn image_ref(image: &Value) -> String {
+    format!("jcs:{}", image["id"].str())
+}
+/// La bio telle qu'elle part : chaque numéro devient l'adresse en ligne, et une image sans adresse n'y est pas.
+pub fn final_bio(html: &str, images: &[Value]) -> String {
+    let url = |id: &str| images.iter().find(|i| i["id"] == id && !i["isPrivate"].is_true() && i["slot"] != "perso").and_then(|i| i["mediaUrl"].opt_text()).map(|u| escape_html(&u));
+    let kept = replace_all(re!(r"(?i)<img\b[^>]*\bjcs:([0-9a-f-]{36})[^>]*>"), html, |c| if url(&c[1]).is_some() { c[0].to_owned() } else { String::new() });
+    replace_all(re!(r"jcs:([0-9a-f-]{36})"), &kept, |c| url(&c[1]).unwrap_or_default())
 }
 
 /// Même découpage que l'interface (cl100k).

@@ -236,13 +236,20 @@ pub async fn route(ns: &str, method: &str, args: Vec<Value>) -> Res<Value> {
         ("discord", "doing") => NONE,
 
         ("team", "list") => Ok(team::list()),
-        ("team", "share") => team::share(a.s(0)).await,
+        ("team", "share") => team::share(a.s(0), a.s(1)).await,
         ("team", "join") => team::join(a.s(0)).await,
         ("team", "stop") => team::stop(a.s(0)).await.and(NONE),
         ("team", "invited") => Ok(invite::take()),
         ("team", "read") => team::read(a.s(0)),
         ("team", "edit") => team::edit(a.s(0), a.v(1), a.v(2), a.v(3)),
         ("team", "at") => { team::at(a.s(0), a.v(1)); NONE }
+        ("team", "post") => { team::post(); NONE }
+
+        ("prompts", "list") => give(team::prompts::list()?),
+        ("prompts", "mine") => give(team::prompts::mine()?),
+        ("prompts", "add") => team::prompts::add(a.s(0), a.v(1)).and(NONE),
+        ("prompts", "remove") => team::prompts::remove(a.s(0), a.s(1)).and(NONE),
+        ("prompts", "leave") => team::prompts::leave(a.s(0)).await.and(NONE),
 
         ("bots", "list") => give(store::list_cards(ops::cached_src)?),
         ("bots", "get") => store::get_bot(a.s(0)),

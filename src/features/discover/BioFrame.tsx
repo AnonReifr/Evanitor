@@ -2,21 +2,25 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { openLink } from '@/lib/browse'
 import { IMAGES, pictureOf } from '@/lib/format'
 
-
-/** Bio d'un autre créateur : du HTML inconnu, donc sans script, sans formulaire et dans un cadre isolé. */
-export function cleanHtml(html: string): DocumentFragment {
+/** Du HTML inconnu, sans script ni formulaire. instead : ce qui prend la place de ce qui est retiré. */
+export function safeBody(html: string, instead: (el: Element) => Node[] = () => []): HTMLElement {
   const doc = new DOMParser().parseFromString(`<body>${html}`, 'text/html')
-  doc.querySelectorAll('script, iframe, object, embed, link, meta, base, form, input, button, textarea, select').forEach((el) => el.remove())
+  doc.querySelectorAll('script, iframe, object, embed, link, meta, base, form, input, button, textarea, select').forEach((el) => el.replaceWith(...instead(el)))
   for (const el of doc.body.querySelectorAll('*')) for (const { name } of [...el.attributes]) if (/^on|^srcdoc$|^srcset$/i.test(name)) el.removeAttribute(name)
+  return doc.body
+}
+/** Bio d'un autre créateur, pour un cadre isolé. */
+export function cleanHtml(html: string): DocumentFragment {
+  const body = safeBody(html), doc = body.ownerDocument
   // Un ![](adresse) laissé dans le texte est une image, comme sur Janitor.
-  const texts = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT), found: Text[] = []
+  const texts = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT), found: Text[] = []
   while (texts.nextNode()) { const node = texts.currentNode as Text; if (node.data.includes('![') && !node.parentElement?.closest('style, pre, code')) found.push(node) }
   for (const node of found) node.replaceWith(...node.data.split(IMAGES).map((part, i) => {
     const image = i % 2 ? pictureOf(part) : null
     return image ? Object.assign(doc.createElement('img'), image) : part
   }))
   const out = document.createDocumentFragment()
-  out.append(...doc.body.childNodes)
+  out.append(...body.childNodes)
   return out
 }
 export function BioFrame({ html }: { html: string }): ReactNode {

@@ -5,17 +5,16 @@ import { toast } from 'sonner'
 import { calm } from '@/lib/screen'
 import { newId } from '@rules/id'
 import { SECTION_KEYS, type BotImage, type FirstMessage, type PersonalitySections, type SectionKey } from '@shared/types'
-import { lintFirstMessage, stopsPosting } from '@rules/lint'
 import { parseTrack } from '@rules/music'
 import { composePersonality, lintSheet, SECTION_SPECS, splitPersonality } from '@rules/sheet'
 import { api } from '@/platform/api'
-import { attempt, BOT_TOOLS, copyText, go, goBack, offerUndo, patchSettings, refresh, restoreVersion, sendWrite, useBot, useBotPart, useBots, useEditor, useImages, useLorebooks, useSettings, useUi, type BotTool } from '@/lib/state'
+import { attempt, BOT_TOOLS, copyText, go, goBack, offerUndo, patchSettings, refresh, restoreVersion, sendWrite, switchTeam, useBot, useBotPart, useBots, useEditor, useImages, useLorebooks, useSettings, useUi, type BotTool } from '@/lib/state'
 import { formatDateTime, formatNumber, plainText } from '@/lib/format'
 import { useConnected } from '@/lib/browse'
 import { useTokens } from '@/lib/tokens'
 import { useTeam } from '@/lib/team'
 import { cn } from '@/lib/utils'
-import { ActionButton, AddChoice, Choice, Issue } from '@/components/common'
+import { ActionButton, AddChoice, Choice } from '@/components/common'
 import { PhoneHead } from '@/components/PhoneHead'
 import { Sheet, SheetField, SheetItem } from '@/components/Sheet'
 import { useSmall } from '@/lib/screen'
@@ -32,7 +31,7 @@ import { BotStats } from './BotStats'
 import { Export, Planning } from './Export'
 import { Images } from './Images'
 import { TagNumbers, TagPicker } from './TagPicker'
-import { Together } from './Together'
+import { Together } from '@/components/Together'
 import { TOOL_LABEL } from './tools'
 
 function Block({ id, title, required, children }: { id?: string; title: string; required?: boolean; children: ReactNode }): ReactNode {
@@ -138,9 +137,8 @@ const Personality = memo(function Personality(): ReactNode {
 const store = (list: FirstMessage[]): void => useEditor.getState().setMessages(list.map((m, position) => ({ ...m, position, isSelected: position === 0 })))
 /** Tous les messages l'un sous l'autre. Le premier est celui qui s'ouvre par défaut. */
 const Messages = memo(function Messages(): ReactNode {
-  const bot = useBotPart((b) => ({ id: b.id, cards: b.bio.manualHtml === null }))
+  const bot = useBotPart((b) => ({ id: b.id }))
   const messages = useEditor((s) => s.messages)
-  const issues = useMemo(() => messages.map((m) => (m.content.trim() ? lintFirstMessage(m.content) : [])), [messages])
   const edit = (id: string, change: Partial<FirstMessage>): void => useEditor.getState().setMessages(messages.map((m) => (m.id === id ? { ...m, ...change } : m)))
   const move = (at: number, by: number): void => {
     const next = [...messages]
@@ -167,8 +165,6 @@ const Messages = memo(function Messages(): ReactNode {
               )}
             </div>
             <TextField id={`msg-${m.id}`} label={`Message ${i + 1}`} rows={i === 0 ? 10 : 6} value={m.content} onChange={(content) => edit(m.id, { content })} placeholder={'*She looks up from the counter.*\n\n"You’re late, {{user}}."'} />
-            {bot.cards && <label className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">Card title in the bio<Input className="h-9 flex-1" value={m.cardTitle} onChange={(e) => edit(m.id, { cardTitle: e.target.value })} /></label>}
-            {issues[i]!.length > 0 && <ul className="mt-1">{issues[i]!.map((x, n) => <Issue key={n} level={x.level === 'error' && !stopsPosting(x) ? 'warning' : x.level} detail={x.excerpt}>{x.message}</Issue>)}</ul>}
           </li>
         ))}
       </ol>
@@ -268,7 +264,7 @@ function jumpTo(id: string): void {
   const at = document.getElementById(id)
   if (!at) return
   at.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' })
-  const field = at.matches('input, textarea, select, button') ? at : at.querySelector<HTMLElement>('textarea, input, button')
+  const field = at.matches('input, textarea, select, button') ? at : at.querySelector<HTMLElement>('iframe') ?? at.querySelector<HTMLElement>('textarea, input, button')
   field?.focus({ preventScroll: true })
 }
 
@@ -303,7 +299,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
    * le style ne bloque jamais, et l'envoi contrôle lui-même le reste sur ce qui change.
    */
   const problem = (): { id: string; text: string } | null => {
-    const found = lintSheet(bot, messages, avatar !== null).filter((i) => i.level === 'error' && (!online || i.code !== 'age')).map((i) => ({ id: i.field === 'Personality' ? (bot.personalityRaw === null ? 'section-identity' : 'personality') : FIELD_ID[i.field] ?? 'title', text: i.message }))
+    const found = lintSheet(bot, messages, avatar !== null).filter((i) => !online || i.code !== 'age').map((i) => ({ id: i.field === 'Personality' ? (bot.personalityRaw === null ? 'section-identity' : 'personality') : FIELD_ID[i.field] ?? 'title', text: i.message }))
     const place = (id: string): number => { const at = document.getElementById(id); return at ? at.getBoundingClientRect().top : Infinity }
     return found.sort((a, b) => place(a.id) - place(b.id))[0] ?? null
   }
@@ -352,13 +348,13 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
             {small ? <div className="flex min-w-0 flex-wrap items-center gap-2">
               <p className="mr-auto text-sm text-muted-foreground tabular-nums"><b className="text-white">{permanent === null ? '…' : formatNumber(permanent)}</b> tokens{heavy && <span className="text-link">, over 2,500</span>}<span role="status" className={cn('block', saving === 'error' ? 'text-link' : 'text-faint')}>{SAVING[saving]}</span></p>
               {guest ? <span className="text-sm text-muted-foreground">Only @{guest} can publish</span> : seen}
-              <Together />
+              <Together kind="bot" id={bot.id} around={switchTeam} follow />
             </div> : <header>
               <h1 className="page-title text-[40px]">{online ? 'Edit character' : 'Create Character'}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Choice label="Tools" showLabel value={tool} onChange={setTool} options={[['none', 'None'], ...BOT_TOOLS.map((t) => [t, TOOL_LABEL[t]] as const)]} />
                 <VersionChoice />
-                <Together />
+                <Together kind="bot" id={bot.id} around={switchTeam} follow />
               </div>
             </header>}
             {Tool && <section aria-label={TOOL_LABEL[tool as BotTool]}><Tool /></section>}
