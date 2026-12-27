@@ -13,8 +13,6 @@
 
 **[Download](#download)** · **[What it does](#what-it-does)** · **[Get started](#get-started)** · **[Your data](#your-data)** · **[Problems?](#problems)** · **[Source code](#source-code)**
 
-*Called Janitor Creator Studio until version 0.16.*
-
 </div>
 
 ---
