@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { botOf, parentOf, pathIn, STALE_MS } from './folders'
+import { CopyButton } from '@/components/Morph'
 
 type Sort = 'newest' | 'name'
 type Format = 'url' | 'html'
@@ -123,7 +124,7 @@ function FileTile({ file, place, selected, dragIds, format, onOpen, onToggle, on
       <div className="mt-1 flex">{file.id ? <Name target="file" id={file.id} name={file.name} /> : <span className="truncate text-xs text-muted-foreground">{file.name}</span>}</div>
       {place !== null && <p className="truncate px-1.5 text-xs text-faint">{place}</p>}
       <div className="flex">
-        <Button variant="ghost" size="icon-xs" aria-label={`Copy ${name}`} title={format === 'html' ? 'Copy as HTML' : 'Copy the URL'} onClick={() => void copyText(asText(file.url, format), format === 'html' ? 'HTML copied.' : 'URL copied.')}><Copy /></Button>
+        <CopyButton variant="ghost" size="icon-xs" aria-label={`Copy ${name}`} title={format === 'html' ? 'Copy as HTML' : 'Copy the URL'} text={asText(file.url, format)} said={format === 'html' ? 'HTML copied.' : 'URL copied.'} />
         <Button variant="ghost" size="icon-xs" aria-label={`Edit ${name}`} title="Edit in PhotoCraft" onClick={() => void change()}><Brush /></Button>
         <Button variant="ghost" size="icon-xs" aria-label={`Download ${name}`} title="Download" onClick={() => void download()}><Download /></Button>
         {file.id && <Button variant="ghost" size="icon-xs" className="ml-auto hover:text-destructive" aria-label={`Delete ${name}`} title="Delete" onClick={onDelete}><Trash2 /></Button>}
@@ -267,7 +268,7 @@ export default function Media({ tabs }: { tabs: ReactNode }): ReactNode {
         <div role="toolbar" aria-label="Selected images" className="glass-3 sticky bottom-0 z-10 mx-auto mt-6 flex w-fit flex-wrap items-center gap-2 rounded-[24px] px-3 py-2">
           <Button variant="ghost" size="icon-sm" aria-label="Clear the selection" onClick={() => setPicked(new Set())}><X /></Button>
           <span className="pr-2 text-sm font-semibold text-white">{selection.length} selected</span>
-          <Button size={small ? 'icon' : 'sm'} aria-label="Copy" variant="secondary" onClick={() => void copyText(selection.map((f) => asText(f.url, format)).join('\n'), 'Copied.')}><Copy />{!small && 'Copy'}</Button>
+          <CopyButton size={small ? 'icon' : 'sm'} className={small ? undefined : 'px-2.5'} aria-label="Copy" variant="secondary" text={() => selection.map((f) => asText(f.url, format)).join('\n')}>{!small && 'Copy'}</CopyButton>
           {small ? <AppSelect<string> label="Move to" value="" className="grid size-10 place-items-center rounded-full border border-edge-strong" options={moves} onChange={move} face={<FolderInput className="size-[18px] stroke-[1.75]" />} />
             : <AddChoice label="Move to" className="max-w-56" options={moves} onPick={move} />}
           <Button size={small ? 'icon' : 'sm'} aria-label="Delete" variant="secondary" className="text-destructive" onClick={() => remove(ids, [], `${plural(ids.length, 'image')} deleted.`)}><Trash2 />{!small && 'Delete'}</Button>

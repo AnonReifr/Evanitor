@@ -1,8 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Copy, Highlighter, Image, Italic, Link, Palette, Underline, type LucideIcon } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Highlighter, Image, Italic, Link, Palette, Underline, type LucideIcon } from 'lucide-react'
 import type { BotImage } from '@shared/types'
 import { keptBio, shownBio } from '@rules/bio'
-import { copyText, queryClient, useBotPart, useEditor, useImages } from '@/lib/state'
+import { queryClient, useBotPart, useEditor, useImages } from '@/lib/state'
 import { AppSelect } from '@/components/AppSelect'
 import { Mixer, Opens } from '@/components/Pickers'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { CANVAS_PAGE, NO_MARKS, openCanvas, type Canvas, type Marks } from './bi
 import { Writers } from '@/components/Together'
 import { GalleryPick } from './GalleryPick'
 import { useBioHtml } from './useBioHtml'
+import { CopyButton } from '@/components/Morph'
 
 const EMPTY = 'What people read on the character’s page.'
 const NONE: BotImage[] = []
@@ -117,7 +118,7 @@ export const BioField = memo(function BioField(): ReactNode {
       <div className="mb-1.5 flex min-h-8 items-center gap-2">
         <h2 className="text-sm font-medium text-white">Bio<span className="font-normal text-muted-foreground"> (optional)</span></h2>
         <Writers field="bio" />
-        {final.trim() !== '' && <Button variant="ghost" size="icon-sm" className="ml-auto" title="Copy the HTML" aria-label="Copy: Bio" onClick={() => void copyText(final)}><Copy /></Button>}
+        {final.trim() !== '' && <CopyButton variant="ghost" size="icon-sm" className="ml-auto" title="Copy the HTML" aria-label="Copy: Bio" text={final} />}
       </div>
       <div className="overflow-hidden rounded-[18px] border border-input bg-card focus-within:border-edge-strong">
         <div role="toolbar" aria-label="Bio" className="flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-edge p-1.5">

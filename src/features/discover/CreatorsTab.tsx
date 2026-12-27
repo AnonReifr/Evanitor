@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query'
 import { Check, Loader2 } from 'lucide-react'
-import type { BrowsePage, Creator, CreatorBot } from '@shared/types'
+import type { BrowseBot, BrowsePage, Creator, CreatorBot } from '@shared/types'
 import { siteCount } from '@rules/analysis'
 import { api } from '@/platform/api'
 import { attempt, go, queryClient, useUi } from '@/lib/state'
@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import { ActionButton, Empty, Page } from '@/components/common'
 import { PullToRefresh } from '@/components/PullToRefresh'
 import { Button } from '@/components/ui/button'
+import { openBot } from './Discover'
+import { FollowFace } from '@/components/Morph'
 
 /** Janitor refait sa liste une fois par jour : la première page se garde ici quatre heures, même app fermée. */
 const KEEP_MS = 4 * 3_600_000
@@ -31,12 +33,19 @@ function Picture({ src, name, className }: { src: string | null; name: string; c
   return <span aria-hidden className={cn(className, 'cr-blank')}>{name.charAt(0).toUpperCase()}</span>
 }
 
-function Bot({ bot }: { bot: CreatorBot }): ReactNode {
+/** Ce que la liste sait déjà d'un bot : sa page s'ouvre avec, sans attendre Janitor. */
+const known = (bot: CreatorBot, creator: Creator): BrowseBot => ({
+  id: bot.id, title: bot.name, avatarUrl: bot.avatarUrl, tokens: null, chats: bot.chats, messageCount: bot.messages, description: '', tags: [],
+  creator: creator.name, creatorId: creator.id, bioImages: null, online: true
+})
+function Bot({ bot, creator }: { bot: CreatorBot; creator: Creator }): ReactNode {
   return (
-    <button type="button" data-bare className="cr-bot" title={bot.name} aria-label={`Open ${bot.name}`} onClick={() => go({ name: 'discoverBot', id: bot.id })}>
+    <button type="button" data-bare data-opens={bot.id} className="cr-bot" title={bot.name} aria-label={`Open ${bot.name}`} onClick={() => openBot(known(bot, creator))}>
       <Picture src={bot.avatarUrl} name={bot.name} className="cr-pic" />
-      {bot.messages !== null && <span className="cr-stat" title="Messages">{siteCount(bot.messages)}</span>}
-      <b>{bot.name}</b>
+      <span className="cr-over">
+        {bot.messages !== null && <span className="cr-stat" title="Messages">{siteCount(bot.messages)}</span>}
+        <b>{bot.name}</b>
+      </span>
     </button>
   )
 }
@@ -59,9 +68,9 @@ function Card({ creator }: { creator: Creator }): ReactNode {
           </button>
           <p className="cr-meta">{facts}</p>
         </div>
-        <button type="button" className={cn('cr-follow', on && 'on')} disabled={!following.isSuccess} aria-pressed={on} aria-label={`${on ? 'Unfollow' : 'Follow'} ${creator.name}`} onClick={() => void setFollow(creator, !on)}>{on ? 'Following' : 'Follow'}</button>
+        <button type="button" className={cn('cr-follow', on && 'on')} disabled={!following.isSuccess} aria-pressed={on} aria-label={`${on ? 'Unfollow' : 'Follow'} ${creator.name}`} onClick={() => void setFollow(creator, !on)}><FollowFace plain on={on} /></button>
       </div>
-      <div className="cr-bots">{creator.top?.map((b) => <Bot key={b.id} bot={b} />)}</div>
+      <div className="cr-bots">{creator.top?.map((b) => <Bot key={b.id} bot={b} creator={creator} />)}</div>
     </li>
   )
 }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, BookMarked, ChevronDown, Copy, Download, FileInput, Loader2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookMarked, ChevronDown, Download, FileInput, Loader2 } from 'lucide-react'
 import { newId } from '@rules/id'
 import { append, entryNote, parseEntries, readJson, readText, sameEntries, view, type Import } from '@rules/lorebook'
 import type { JsonFault, LorebookSettings, LoreEntry, ScriptRef, TextFile } from '@shared/types'
 import { api } from '@/platform/api'
-import { attempt, copyText, offerUndo, queryClient, refresh, showError, useBots, useMedia, type LorePanel } from '@/lib/state'
+import { attempt, offerUndo, queryClient, refresh, showError, useBots, useMedia, type LorePanel } from '@/lib/state'
 import { teamOf } from '@/lib/team'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -18,6 +18,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { themeColour, THEMES } from './menu'
 import { useDraft, type Draft } from './useDraft'
+import { CopyButton } from '@/components/Morph'
 
 /** Un texte JSON qui ne se lit pas : il reste à l'écran, et Publish attend qu'il soit réparé. */
 export interface Broken { text: string; fault: JsonFault }
@@ -403,7 +404,7 @@ function JsonPanel({ draft, json }: { draft: Draft; json: JsonState }): ReactNod
       <div className="flex shrink-0 flex-wrap items-center gap-2 px-5 py-3">
         <p role="status" className={cn('mr-auto min-w-0 text-sm', fault ? 'text-link' : 'text-muted-foreground')}>{fault ? <button type="button" className="text-left underline-offset-4 hover:underline" onClick={show}>Line {fault.line}: {fault.message}. Publish waits for it.</button> : 'Exactly what Janitor stores. Changes go to your draft.'}</p>
         {fault && <Button size="sm" variant="ghost" onClick={() => { const good = asJson(draft.now()!.entries); latest.current.applied = good; setText(good); json.setBroken(null) }}>Discard</Button>}
-        <Button size="sm" variant="secondary" onClick={() => void copyText(text)}><Copy />Copy</Button>
+        <CopyButton size="sm" className="px-2.5" variant="secondary" text={text}>Copy</CopyButton>
         <ActionButton size="sm" variant="secondary" disabled={fault !== null} action={async () => { await apply.current(); if (await draft.flush()) await attempt(() => api.lorebooks.export(draft.id), (path) => `Saved: ${path}`) }}><Download />Download</ActionButton>
       </div>
       <div className="lore-json" style={{ lineHeight: `${LINE}px` }}>

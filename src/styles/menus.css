@@ -15,8 +15,13 @@
   translate: none;
   --tw-enter-scale: 1;
   --tw-exit-scale: 1;
-  --tw-enter-translate-y: 40px;
-  --tw-exit-translate-y: 40px;
+  /* Il glisse de toute sa hauteur, sans fondu. */
+  --tw-duration: var(--sheet);
+  --tw-ease: var(--sheet-ease);
+  --tw-enter-translate-y: 100%;
+  --tw-exit-translate-y: 100%;
+  --tw-enter-opacity: 1;
+  --tw-exit-opacity: 1;
 }
 .sheet-handle {
   flex-shrink: 0;
@@ -57,8 +62,11 @@
     border-radius: 18px;
     background: var(--glass-3);
     padding-top: 6px;
+    --tw-duration: var(--fade);
     --tw-enter-translate-y: -8px;
     --tw-exit-translate-y: -8px;
+    --tw-enter-opacity: 0;
+    --tw-exit-opacity: 0;
   }
   .sheet-handle {
     display: none;

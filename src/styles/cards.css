@@ -15,14 +15,14 @@
     background: #12141f;
     border: 1px solid var(--card-accent, rgba(255, 255, 255, 0.13));
     border-radius: 14px;
-    transition: transform 200ms ease;
+    transition: transform var(--quick) var(--quick-ease);
     content-visibility: auto;
     contain-intrinsic-size: auto 430px;
   }
   /* Un court délai : traverser l'écran à toute vitesse n'anime pas chaque carte croisée. */
   .bot-card:has(.bot-open):hover {
     transform: translateY(-3px);
-    transition-delay: 100ms;
+    transition-delay: var(--pause);
     border-color: color-mix(in srgb, var(--card-accent, rgba(255, 255, 255, 0.3)) 70%, #fff 30%);
   }
   .bot-card:not([data-theme]):has(.bot-open):hover {
@@ -172,7 +172,7 @@
     right: 8px;
     z-index: 3;
     opacity: 0;
-    transition: opacity 150ms ease;
+    transition: opacity var(--fade) var(--fade-ease);
   }
   .bot-more button {
     width: 32px;

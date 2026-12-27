@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, Copy, RotateCcw, SendHorizontal, Trash2, X } from 'lucide-react'
+import { ChevronDown, RotateCcw, SendHorizontal, Trash2, X } from 'lucide-react'
 import { newId } from '@rules/id'
-import { copyText } from '@/lib/state'
 import { RichText } from './RichText'
 import { Button } from './ui/button'
+import { CopyButton } from './Morph'
 
 /** Ce que les entrées ont donné pour un message. */
 export interface Fired { name: string; text: string }
@@ -15,7 +15,7 @@ function Bubble({ m, onEdit, onDelete }: { m: Message; onEdit(text: string): voi
     <article>
       <div className="mb-1 flex items-center gap-1">
         <p className="mr-auto text-sm font-semibold text-white">You</p>
-        <Button size="icon-xs" variant="ghost" aria-label="Copy the message" onClick={() => void copyText(m.content)}><Copy /></Button>
+        <CopyButton size="icon-xs" variant="ghost" aria-label="Copy the message" text={m.content} />
         <Button size="icon-xs" variant="ghost" aria-label="Delete the message" onClick={onDelete}><Trash2 /></Button>
       </div>
       {editing

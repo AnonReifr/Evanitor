@@ -109,7 +109,8 @@ it('Follow change tout de suite ; un refus de Janitor revient en arrière et le 
   fake.broken = fake.slow = null
   await follow.click()
   await until(async () => fake.followed.has(uid(0)), 'suivi sur Janitor')
-  expect([await follow.innerText(), await follow.getAttribute('aria-pressed')]).toEqual(['Following', 'true'])
+  expect(await follow.getAttribute('aria-pressed')).toBe('true')
+  await until(async () => await follow.innerText() === 'Following', 'le mot a fini de changer')
   await page.mouse.move(5, 5)
   await wait(400)
   expect(await follow.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 138, 122)')

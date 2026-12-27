@@ -55,6 +55,7 @@
   overflow-y: hidden;
   padding: 0 6px;
   border-bottom: 1px solid var(--edge);
+  isolation: isolate;
 }
 .phone-tabs button {
   position: relative;
@@ -69,20 +70,79 @@
   font-weight: 650;
   color: #fff;
 }
-.phone-tabs [aria-selected='true']::before {
-  content: '';
-  position: absolute;
+/* Les premiers messages d'un bot, un onglet chacun. Sur ordinateur, ils se serrent pour tenir tous ; sur téléphone, la ligne défile. */
+.message-tabs {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: -1px;
+  padding: 0;
+  border-bottom: 0;
+  scrollbar-width: none;
+}
+.phone-tabs.message-tabs button {
+  display: flex;
+  flex-shrink: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  max-width: 168px;
+}
+@media (max-width: 699px) {
+  .phone-tabs.message-tabs button {
+    flex-shrink: 0;
+  }
+}
+.phone-line {
   inset: auto 11px 0;
   height: 2px;
   border-radius: 2px;
   background: var(--primary);
 }
 .phone-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   height: 56px;
   padding: 0 16px;
+}
+/* La recherche ouverte : elle couvre l'en-tête, dont le reste s'efface dessous. */
+.phone-head > :not(:where(.phone-find)) {
+  transition: opacity var(--fade) var(--fade-ease);
+}
+/* Au retour, le titre attend que le texte cherché soit parti. */
+.phone-head > h1 {
+  transition-delay: var(--fade);
+}
+/* visibility : cachée à la fin du fondu seulement, visible dès le début du retour, où la loupe reprend le clavier. */
+.phone-head[data-finding] > :not(.phone-find) {
+  transition: opacity var(--fade) var(--fade-ease), visibility var(--fade);
+  visibility: hidden;
+  opacity: 0;
+}
+.phone-find {
+  position: absolute;
+  inset: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+}
+.phone-find-frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--edge-strong);
+  background: #12141f;
+}
+.phone-find input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  outline: 0;
+  background: none;
+  font-size: 16px;
+  color: #f5f2f7;
 }
 
 /* Texte des conversations : couleurs, police et taille choisies dans Settings > Chat, comme sur Janitor. */
@@ -179,21 +239,6 @@
 /* Le contour corail suit le clavier, jamais la souris (classe posée par main.tsx). */
 html:not(.keys) :is(button, a, summary, [role]):focus-visible {
   outline-color: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bot-card:hover {
-    transform: none !important;
-  }
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-  .lift:hover {
-    transform: none;
-  }
 }
 
 /* Une fenêtre ouverte coupe les clics du reste de la page, sauf ceux des messages : ils passent devant elle, mais derrière un menu. */

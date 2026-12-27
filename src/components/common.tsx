@@ -1,7 +1,9 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, CircleX, Info, Loader2, MoreHorizontal, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useSmall } from '@/lib/screen'
+import { turned, turnTo } from '@/lib/turn'
+import { Pill } from './Morph'
 import { PhoneHead, type Tools } from './PhoneHead'
 import { keepTyping } from './Sheet'
 import { Button } from './ui/button'
@@ -69,8 +71,10 @@ export function Page({ jp, title, intro, actions, tabs, tools, back, compact = f
     return (
       <div className="phone-page">
         {tabs}
-        <PhoneHead title={title} back={back} {...(tools ?? { main: actions })} />
-        <div className="px-4 pt-1 pb-8">{children}</div>
+        <div data-slide>
+          <PhoneHead title={title} back={back} {...(tools ?? { main: actions })} />
+          <div className="px-4 pt-1 pb-8">{children}</div>
+        </div>
       </div>
     )
   }
@@ -80,21 +84,21 @@ export function Page({ jp, title, intro, actions, tabs, tools, back, compact = f
         {compact ? (
           <header className="mb-4">
             <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0">
+              <div data-slide className="min-w-0">
                 {jp && <p className="jp-label mb-1.5" lang="ja">{jp}</p>}
                 <h1 className="page-title text-[38px]">{title}</h1>
               </div>
               <div className="shrink-0">{tabs}</div>
             </div>
-            {intro && <p className="mt-2 text-sm text-muted-foreground">{intro}</p>}
+            {intro && <p data-slide className="mt-2 text-sm text-muted-foreground">{intro}</p>}
           </header>
         ) : (
           <>
             {tabs && <div className="mb-6">{tabs}</div>}
-            <PageHeader jp={jp} title={title} intro={intro} actions={actions} />
+            <div data-slide><PageHeader jp={jp} title={title} intro={intro} actions={actions} /></div>
           </>
         )}
-        {children}
+        <div data-slide>{children}</div>
       </div>
     </div>
   )
@@ -148,19 +152,31 @@ export function Range({ id, value, min, max, step, onChange, label, disabled }: 
 }
 
 /** Onglets d'une entrée du menu. Sur téléphone, une ligne soulignée : la seule de l'app qui glisse de côté. */
-export function TabBar<T extends string>({ value, tabs, onChange }: { value: T; tabs: readonly (readonly [NoInfer<T>, string])[]; onChange(tab: NoInfer<T>): void }): ReactNode {
+/** plain : sans son cadre de verre, dans une barre qui en a déjà un. */
+export function TabBar<T extends string>({ value, tabs, plain = false, className, onChange }: { value: T; tabs: readonly (readonly [NoInfer<T>, string])[]; plain?: boolean; className?: string; onChange(tab: NoInfer<T>): void }): ReactNode {
   const small = useSmall()
   const bar = useRef<HTMLDivElement>(null)
-  useEffect(() => {
+  /** Les mêmes onglets, d'un écran à l'autre : la pilule passe de l'ancien au nouveau. */
+  const group = `tabs-${tabs.map(([id]) => id).join('-')}`
+  const [stretch, setStretch] = useState(false)
+  useLayoutEffect(() => {
+    if (bar.current) setStretch(turned(group, (bar.current.closest('[role="dialog"]') ?? document).querySelectorAll('[data-slide]')))
+  }, [group, value])
+  const choose = (id: T): void => {
+    const rank = (tab: T): number => tabs.findIndex(([t]) => t === tab)
+    turnTo(group, rank(value), rank(id))
+    onChange(id)
+  }
+  useLayoutEffect(() => {
     const line = bar.current
     const tab = line?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (small && line && tab) line.scrollLeft = tab.offsetLeft - (line.clientWidth - tab.offsetWidth) / 2
   }, [small, value])
   return (
-    <div ref={bar} role="tablist" className={small ? 'phone-tabs' : 'glass-2 inline-flex rounded-full p-1'}>
+    <div ref={bar} role="tablist" className={cn(small ? 'phone-tabs' : plain ? 'isolate inline-flex gap-0.5' : 'glass-2 isolate inline-flex rounded-full p-1', className)}>
       {tabs.map(([id, label]) => (
-        <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => onChange(id)}
-          className={small ? undefined : cn('h-8 rounded-full px-5 text-sm font-semibold transition-colors duration-200', value === id ? 'bg-white text-ink' : 'text-muted-foreground hover:bg-hover hover:text-white')}>{label}</button>
+        <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => choose(id)}
+          className={small ? undefined : cn('relative h-8 rounded-full text-sm', plain ? 'px-3.5' : 'px-5', 'font-semibold transition-colors', value === id ? 'text-ink' : 'text-muted-foreground hover:bg-hover hover:text-white')}>{value === id && <Pill bar={group} on={value} stretch={stretch} className={small ? 'phone-line' : 'inset-0 rounded-full bg-white'} />}{label}</button>
       ))}
     </div>
   )

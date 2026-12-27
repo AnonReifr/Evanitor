@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, Copy, Loader2, Minus, Plus, Sparkles, Square, X } from 'lucide-react'
+import { ChevronRight, Loader2, Minus, Plus, Sparkles, Square, X } from 'lucide-react'
 import type { ChatDetail, ChatLive, ChatModel, ChatModels, ChatOptions } from '@shared/types'
 import { api } from '@/platform/api'
-import { attempt, copyText, offerUndo, queryClient } from '@/lib/state'
+import { attempt, offerUndo, queryClient } from '@/lib/state'
 import { useEscape } from '@/lib/escape'
 import { formatNumber } from '@/lib/format'
 import { useSmall } from '@/lib/screen'
@@ -14,6 +14,7 @@ import { Sheet } from '@/components/Sheet'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ForbiddenWords, Generation, GlobalPrompt, Look, MAX_WORDS, Prefill, useChatSettings } from '@/features/settings/ChatSettings'
+import { CopyButton } from '@/components/Morph'
 
 export type PanelTab = 'settings' | 'memory' | 'look'
 const TABS = [['settings', 'Settings'], ['memory', 'Memory'], ['look', 'Customize']] as const
@@ -89,7 +90,7 @@ function Memory({ chat, live, busy, modelName, options }: Pick<PanelProps, 'chat
       <Textarea id="chat-memory" rows={11} readOnly={writing} value={shown} onChange={(e) => { typed.current = e.target.value; setText(e.target.value) }} onBlur={() => { if (!writing) void save.current() }} placeholder="Enter your chat summary here…" className="max-h-[46vh] min-h-40" />
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm text-faint tabular-nums">≈{size === null ? '…' : formatNumber(size)} tokens</span>
-        <Button variant="ghost" size="sm" disabled={!shown.trim()} onClick={() => void copyText(shown)}><Copy />Copy</Button>
+        <CopyButton variant="ghost" size="sm" className="px-2.5" disabled={!shown.trim()} text={shown}>Copy</CopyButton>
       </div>
       {writing
         ? <Button variant="secondary" className="w-full" onClick={() => void api.chats.stop(chat.id)}><Square className="fill-current" />Stop</Button>
@@ -116,19 +117,15 @@ export function ChatPanel({ tab, onTab, onClose, folded, onFold, chat, live, mod
     : data && model ? tab === 'settings' ? <Settings data={data} model={model} change={change} /> : <Look here data={data} settings={data.settings} change={change} />
       : models.isError ? <div className="grid justify-items-start gap-3 text-sm"><p>{models.error.message}</p><Button variant="secondary" size="sm" onClick={() => void models.refetch()}>Try again</Button></div>
         : <Loader2 className="mx-auto my-10 size-5 animate-spin text-muted-foreground" aria-label="Reading your chat settings" />
-  if (small) return <Sheet open onClose={onClose} title="Chat panel" className="chat-sheet" aside={<div className="shrink-0"><TabBar value={tab} onChange={onTab} tabs={TABS} /></div>}><div className="px-2 pt-4 pb-2">{body}</div></Sheet>
+  if (small) return <Sheet open onClose={onClose} title="Chat panel" className="chat-sheet" aside={<div className="shrink-0"><TabBar value={tab} onChange={onTab} tabs={TABS} /></div>}><div data-slide className="px-2 pt-4 pb-2">{body}</div></Sheet>
   return (
     <aside role="dialog" data-state="open" aria-label="Chat panel" className="chat-side" data-folded={folded || undefined}>
       <header className="flex shrink-0 items-center gap-1 p-2">
         <Button size="icon-sm" variant="ghost" aria-label="Close the panel" title="Close" onClick={onClose}><X /></Button>
         <Button size="icon-sm" variant="ghost" aria-label={folded ? 'Unfold the panel' : 'Fold the panel'} title={folded ? 'Unfold' : 'Fold'} aria-expanded={!folded} onClick={() => onFold(!folded)}>{folded ? <Plus /> : <Minus />}</Button>
-        <div role="tablist" className="ml-auto flex gap-0.5">
-          {TABS.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { onTab(id); onFold(false) }} className={cn('h-8 rounded-full px-3.5 text-sm font-semibold', tab === id ? 'bg-white text-ink' : 'text-muted-foreground hover:bg-hover hover:text-white')}>{label}</button>
-          ))}
-        </div>
+        <TabBar plain className="ml-auto" value={tab} tabs={TABS} onChange={(id) => { onTab(id); onFold(false) }} />
       </header>
-      {!folded && <div className="min-h-0 flex-1 overflow-y-auto border-t border-edge p-4">{body}</div>}
+      {!folded && <div className="min-h-0 flex-1 overflow-y-auto border-t border-edge p-4"><div data-slide>{body}</div></div>}
     </aside>
   )
 }

@@ -20,6 +20,8 @@ afterAll(stop)
 it('s’ouvre sous son bouton, à la même largeur, et se conduit au clavier', async () => {
   await menu('Discover')
   const button = page.getByRole('combobox', { name: 'Show', exact: true })
+  // L'écran entre en glissant : sa place se mesure une fois posé.
+  await wait(400)
   const before = await chosen(button), box = (await button.boundingBox())!
   await button.click()
   const names = await list().getByRole('option').allInnerTexts()

@@ -239,7 +239,7 @@ describe('écrire', () => {
     await page.keyboard.press('Enter')
     await page.keyboard.type('Two')
     expect(await box().inputValue()).toBe('One\nTwo')
-    expect(await colour()).toBe('rgb(242, 100, 90)')
+    await until(async () => await colour() === 'rgb(242, 100, 90)', 'flèche corail')
     const { width, height } = (await button('Send').boundingBox())!
     expect([width, height]).toEqual([48, 48])
   })

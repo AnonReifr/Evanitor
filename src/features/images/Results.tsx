@@ -102,7 +102,7 @@ export function Working({ group: g, state }: { group: StudioGroup; state: Studio
           </>
         )}
         <p className="mt-1 truncate text-sm text-faint">{g.settings.prompt}</p>
-        {!failed && <div role="progressbar" aria-label="Progress" aria-valuenow={Math.round(((done + step) / g.count) * 100)} className="mt-auto mb-2 h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((done + step) / g.count) * 100}%` }} /></div>}
+        {!failed && <div role="progressbar" aria-label="Progress" aria-valuenow={Math.round(((done + step) / g.count) * 100)} className="mt-auto mb-2 h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${((done + step) / g.count) * 100}%` }} /></div>}
         <div className={cn('flex flex-wrap items-center gap-2', failed && 'mt-auto pt-2')}>
           {failed ? <>
             <Button size="sm" variant="secondary" onClick={() => void attempt(() => api.studio.retry(g.id))}>{ask !== null ? <>{g.failed > 1 ? 'Make them' : 'Make it'}</> : <><RotateCcw />Retry</>}</Button>
@@ -198,7 +198,7 @@ export function Results({ state, top, className }: { state: StudioState; top?: R
       <div className="relative">
         {top && <>{top}<div className={cn(small ? 'pt-4' : 'py-3')}>{!small && tools}</div></>}
         {active.length > 0 && <div className="mb-3.5 grid gap-3">{active.map((g) => <Working key={g.id} group={g} state={state} />)}</div>}
-        <div ref={list} aria-label="Results" role="region" className="relative" style={{ height: virtual.getTotalSize() }}>
+        <div ref={list} data-slide aria-label="Results" role="region" className="relative" style={{ height: virtual.getTotalSize() }}>
           {seen.map((v) => {
             const one = shown[v.index]!
             return (

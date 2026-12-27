@@ -22,6 +22,7 @@ import { Notifications } from '@/features/notifications/Notifications'
 import { Personas } from '@/features/chats/Personas'
 import { SettingsScreen } from '@/features/settings/Settings'
 import { Welcome, WELCOME_KEY } from './Welcome'
+import { Layers } from './Layers'
 import { Workers } from '@/features/settings/Workers'
 
 const BotWorkspace = lazy(() => import('@/features/characters/BotWorkspace'))
@@ -36,7 +37,7 @@ const Chats = lazy(() => import('@/features/chats/Chats'))
 const STUDIO_TABS = ([['lorebooks', 'Lorebooks'], ['create', 'Create'], ['gallery', 'Gallery'], ['photocraft', 'PhotoCraft']] as const)
 /** Sur téléphone, « Create » réunit tout ce que je fabrique. */
 const CREATE_TABS = ([['bots', 'Characters'], ['lorebooks', 'Lorebooks'], ['create', 'Images'], ['gallery', 'Gallery'], ['photocraft', 'PhotoCraft']] as const)
-const POPUP = '[data-state="open"]:is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])'
+const POPUP = '[data-state="open"]:is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]), .phone-find'
 /** Bouton retour : ferme la fenêtre ouverte, puis la conversation, sinon revient à l'écran d'avant. */
 function back(): boolean {
   if (!document.querySelector(POPUP)) {
@@ -57,9 +58,10 @@ function Screen({ view }: { view: View }): ReactNode {
     ? <TabBar value={tab} onChange={(next) => go(next === 'bots' ? { name: 'bots' } : { name: 'studio', tab: next })} tabs={CREATE_TABS} />
     : tab === 'bots' ? undefined : <TabBar value={tab} onChange={(next) => go({ name: 'studio', tab: next })} tabs={STUDIO_TABS} />)
   switch (view.name) {
-    case 'discover': return <Discover tab={view.tab} tabs={<TabBar value={view.tab} onChange={(tab) => go({ name: 'discover', tab })} tabs={[['explore', 'Explore'], ['creators', 'Creators'], ['saved', 'Liked']]} />} />
-    case 'discoverBot': return <BotPage key={view.id} id={view.id} from={view.from} />
-    case 'creator': return <CreatorPage key={view.id} id={view.id} title={view.title} />
+    case 'discover': case 'discoverBot': case 'creator': return (
+      <Layers view={view} page={(top) => (top.name === 'discoverBot' ? <BotPage id={top.id} from={top.from} /> : <CreatorPage id={top.id} title={top.title} />)}
+        grid={({ tab }) => <Discover tab={tab} tabs={<TabBar value={tab} onChange={(next) => go({ name: 'discover', tab: next })} tabs={[['explore', 'Explore'], ['creators', 'Creators'], ['saved', 'Liked']]} />} />} />
+    )
     case 'chats': {
       const tabs = <TabBar value={view.tab} onChange={(tab) => go({ name: 'chats', tab })} tabs={[['chats', 'Chats'], ['personas', 'Personas']]} />
       return view.tab === 'personas' ? <Personas tabs={tabs} />
@@ -198,7 +200,7 @@ export function App(): ReactNode {
       {(chats || small) && <div aria-hidden className="chat-veil" data-chat={chats} />}
       <Rail />
       <main data-chat={chats} data-full={(small && craftOpen(view)) || undefined} className="screen glass-1 absolute top-4 right-4 bottom-4 left-[124px] overflow-hidden rounded-[24px] max-[899px]:bottom-[100px] max-[899px]:left-4">
-        <div className="flex h-full flex-col">
+        <div data-screen className="flex h-full flex-col">
           <div className="shrink-0 px-6 pt-4 empty:hidden small:px-4"><BlockedBanner /></div>
           <div className="min-h-0 flex-1">
             <Suspense fallback={<div className="grid h-full place-items-center"><Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading" /></div>}>

@@ -84,8 +84,8 @@ export default function Studio({ tabs }: { tabs: ReactNode }): ReactNode {
     return (
       <div className="flex h-full flex-col">
         <Results state={state} className="px-4" top={<>
-          <div className="-mx-4">{tabs}<PhoneHead title="Images" filter={filter} /></div>
-          {!needsKey && off}<Prompt c={catalog} phone status={!needsKey && <Status state={state} />} />
+          <div className="-mx-4">{tabs}<div data-slide><PhoneHead title="Images" filter={filter} /></div></div>
+          <div data-slide>{!needsKey && off}<Prompt c={catalog} phone status={!needsKey && <Status state={state} />} /></div>
         </>} />
         <div className="flex shrink-0 gap-2 px-4 pt-2 pb-1">
           <Button variant="secondary" size="icon" className="size-11 shrink-0" aria-label="Settings" onClick={() => setSheet(true)}><SlidersHorizontal /></Button>
@@ -99,7 +99,7 @@ export default function Studio({ tabs }: { tabs: ReactNode }): ReactNode {
   if (phone) return (
     <div className="flex h-full flex-col">
       <h1 className="sr-only">Create</h1>
-      <Results state={state} className="px-3" top={<div className="pt-3"><div className="mb-3 overflow-x-auto [scrollbar-width:none]">{tabs}</div>{off}<Prompt c={catalog} phone status={<Status state={state} />} /></div>} />
+      <Results state={state} className="px-3" top={<div className="pt-3"><div className="mb-3 overflow-x-auto [scrollbar-width:none]">{tabs}</div><div data-slide>{off}<Prompt c={catalog} phone status={<Status state={state} />} /></div></div>} />
       <div className="flex shrink-0 gap-2 border-t border-edge p-3">
         <Button variant="secondary" size="icon" className="size-11 shrink-0" aria-label="Settings" onClick={() => setSheet(true)}><SlidersHorizontal /></Button>
         <Go className="flex-1" disabled={Boolean(catalog?.missing.length)} />
@@ -116,10 +116,10 @@ export default function Studio({ tabs }: { tabs: ReactNode }): ReactNode {
   return (
     <div className="flex h-full min-h-0">
       <h1 className="sr-only">Create</h1>
-      <aside aria-label="Generation settings" className="flex w-[440px] shrink-0 flex-col border-r border-edge"><Side c={catalog} last={last} /></aside>
+      <aside data-slide aria-label="Generation settings" className="flex w-[440px] shrink-0 flex-col border-r border-edge"><Side c={catalog} last={last} /></aside>
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 pb-0">
         <div className="flex items-center justify-between gap-3">{tabs}<Status state={state} /></div>
-        <div>{off}<Prompt c={catalog} /></div>
+        <div data-slide>{off}<Prompt c={catalog} /></div>
         <Results state={state} className="-mr-2 pr-2 pb-4" />
       </div>
     </div>

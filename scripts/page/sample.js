@@ -67,15 +67,20 @@
   }
   const day = (id, start, grow, i) => Array.from({ length: 15 }, (_, d) => { const v = Math.round(start + grow * d + Math.sin(d * 1.3 + i) * grow * 0.7); return { id: `${id}-${d}`, botId: id, range: 'all', takenAt: ago((14 - d) * 24), source: 'janitor', chats: v, messageCount: v * 21, newChats: Math.round(v * 0.6), pageViews: v * 4, chatRate: 24.6 - i * 2, messagesPerChatter: 21 - i, sessionSeconds: 1140 - i * 90, favorites: Math.round(v / 9), quickSkips: 11 + i * 2 } })
   const answers = {
-    'app.info': { version: '0.17.0', engine: '', userData: '', platform: 'linux', compatibility: false },
+    'app.info': { version: '0.23.0', engine: '', userData: '', platform: 'linux', compatibility: false },
     'app.tokens': (texts) => texts.map((t) => Math.ceil(t.length / 4)),
     'auth.state': { status: 'connected', username: 'you', avatarUrl: img(6), blocked: null },
     'auth.credentialStatus': { saved: false, email: '', canSave: true, backend: '', help: '' },
     'setup.state': { running: false, step: '', lastRun: ago(3), found: ['profile', 'myCharacters', 'getCharacter', 'analytics', 'trending', 'searchTag', 'myLorebooks'], missing: [], message: '' },
-    'update.state': { version: '0.17.0', found: null, look: 'ok', checkedAt: ago(1), how: 'install', progress: null },
+    'update.state': { version: '0.23.0', found: null, look: 'ok', checkedAt: ago(1), how: 'install', progress: null },
     'settings.get': settings, 'settings.set': settings, 'settings.secretStatus': { pixaiKey: 'absent', tensorAccessKey: 'absent' },
     'bots.list': bots, 'bots.get': (id) => bots.find((b) => b.id === id), 'bots.update': (id, p) => Object.assign(bots.find((b) => b.id === id), p),
-    'messages.list': (id) => [{ id: 'm1', botId: id, position: 0, cardTitle: 'The storm', content: chat.messages[0].text, isCustom: false, isSelected: true }],
+    'messages.list': (id) => [
+      ['The storm', chat.messages[0].text],
+      ['The logbook', '*The page for last night is still wet. Wren closes the logbook before you can read the name of the ship.*\n\n"Nothing docked," she says. "Nothing ever does."'],
+      ['Morning after', '*Clear sky, flat sea. A third cup stands on the table.*\n\n"You slept late," Wren says, without turning around.'],
+      ['The cut page', '*You find it folded inside the lamp room. It is her handwriting, and it is your name.*']
+    ].map(([cardTitle, content], position) => ({ id: `m${position + 1}`, botId: id, position, cardTitle, content, isCustom: false, isSelected: !position })),
     'trending.list': notes, 'stats.list': bots.slice(0, 3).flatMap((b, i) => day(b.id, b.chats * 0.45, (b.chats * 0.55) / 14, i)),
     'browse.bots': { items: browse, total: 10, more: false }, 'browse.isFavorite': false, 'browse.notices': { items: [], total: 0, more: false }, 'browse.reviews': { items: [], total: 0, more: false },
     'browse.creators': { items: [], total: 0, more: false },

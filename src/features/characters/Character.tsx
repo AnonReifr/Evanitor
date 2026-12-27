@@ -1,14 +1,14 @@
 import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Copy, ImagePlus, MessageCircle, Plus, Trash2, Wrench, X } from 'lucide-react'
+import { ImagePlus, MessageCircle, Wrench, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { calm } from '@/lib/screen'
-import { newId } from '@rules/id'
-import { SECTION_KEYS, type BotImage, type FirstMessage, type PersonalitySections, type SectionKey } from '@shared/types'
+import { still } from '@/lib/motion'
+import { SECTION_KEYS, type BotImage, type PersonalitySections, type SectionKey } from '@shared/types'
 import { parseTrack } from '@rules/music'
 import { composePersonality, lintSheet, SECTION_SPECS, splitPersonality } from '@rules/sheet'
 import { api, onEvent } from '@/platform/api'
-import { attempt, BOT_TOOLS, copyText, go, goBack, offerUndo, patchSettings, refresh, restoreVersion, sendWrite, switchTeam, useBot, useBotPart, useBots, useEditor, useImages, useLorebooks, useSettings, useUi, type BotTool } from '@/lib/state'
+import { attempt, BOT_TOOLS, go, goBack, offerUndo, patchSettings, refresh, restoreVersion, sendWrite, switchTeam, useBot, useBotPart, useBots, useEditor, useImages, useLorebooks, useSettings, useUi, type BotTool } from '@/lib/state'
 import { formatDateTime, formatNumber, plainText } from '@/lib/format'
 import { startChat, useConnected } from '@/lib/browse'
 import { useTokens } from '@/lib/tokens'
@@ -21,6 +21,7 @@ import { useSmall } from '@/lib/screen'
 import { BotCard } from '@/components/BotCard'
 import { MusicPlayer } from '@/components/MusicPlayer'
 import { Comments } from '@/components/Comments'
+import { Messages, type Shown } from './Messages'
 import { TextField } from './TextField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,6 +34,7 @@ import { Images } from './Images'
 import { TagNumbers, TagPicker } from './TagPicker'
 import { Together } from '@/components/Together'
 import { TOOL_LABEL } from './tools'
+import { CopyButton } from '@/components/Morph'
 
 function Block({ id, title, required, children }: { id?: string; title: string; required?: boolean; children: ReactNode }): ReactNode {
   return (
@@ -115,7 +117,7 @@ const Personality = memo(function Personality(): ReactNode {
       <div className="mb-2 flex flex-wrap items-center gap-3">
         {!single && <><h2 className="text-sm font-medium text-white">Personality <span className="text-link">*</span></h2>
           <span className="text-xs text-muted-foreground tabular-nums">{tokens === null ? '…' : formatNumber(tokens)} tokens</span>
-          <Button variant="ghost" size="icon-sm" aria-label="Copy the personality" onClick={() => void copyText(text)}><Copy /></Button></>}
+          <CopyButton variant="ghost" size="icon-sm" aria-label="Copy the personality" text={text} /></>}
         <Choice label="Write the personality in" className="ml-auto" value={single ? 'text' : 'sections'} onChange={change} options={[['text', 'One text'], ['sections', 'Sections']]} />
       </div>
       {single
@@ -131,45 +133,6 @@ const Personality = memo(function Personality(): ReactNode {
           </div>
         )}
     </div>
-  )
-})
-
-const store = (list: FirstMessage[]): void => useEditor.getState().setMessages(list.map((m, position) => ({ ...m, position, isSelected: position === 0 })))
-/** Tous les messages l'un sous l'autre. Le premier est celui qui s'ouvre par défaut. */
-const Messages = memo(function Messages(): ReactNode {
-  const bot = useBotPart((b) => ({ id: b.id }))
-  const messages = useEditor((s) => s.messages)
-  const edit = (id: string, change: Partial<FirstMessage>): void => useEditor.getState().setMessages(messages.map((m) => (m.id === id ? { ...m, ...change } : m)))
-  const move = (at: number, by: number): void => {
-    const next = [...messages]
-    const [item] = next.splice(at, 1)
-    next.splice(at + by, 0, item!)
-    store(next)
-  }
-  return (
-    <Block id="messages" title="Initial messages" required>
-      <ol className="grid gap-6">
-        {messages.map((m, i) => (
-          <li key={m.id}>
-            <div className="mb-1 flex items-center gap-1">
-              <span className="text-sm text-muted-foreground">{i === 0 ? 'Opens by default' : ''}</span>
-              {messages.length > 1 && (
-                <span className="ml-auto flex">
-                  <Button variant="ghost" size="icon-xs" aria-label={`Move message ${i + 1} earlier`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
-                  <Button variant="ghost" size="icon-xs" aria-label={`Move message ${i + 1} later`} disabled={i === messages.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
-                  <Button variant="ghost" size="icon-xs" aria-label={`Delete message ${i + 1}`} onClick={() => {
-                    store(messages.filter((x) => x.id !== m.id))
-                    offerUndo(`Message ${i + 1} deleted.`, () => { if (useEditor.getState().bot?.id === bot.id) store(useEditor.getState().messages.toSpliced(i, 0, m)) })
-                  }}><Trash2 /></Button>
-                </span>
-              )}
-            </div>
-            <TextField id={`msg-${m.id}`} label={`Message ${i + 1}`} rows={i === 0 ? 10 : 6} value={m.content} onChange={(content) => edit(m.id, { content })} placeholder={'*She looks up from the counter.*\n\n"You’re late, {{user}}."'} />
-          </li>
-        ))}
-      </ol>
-      <Button variant="secondary" size="sm" className="mt-4" onClick={() => store([...messages, { id: newId(), botId: bot.id, position: messages.length, cardTitle: '', content: '', isCustom: false, isSelected: false }])}><Plus />Add a message</Button>
-    </Block>
   )
 })
 
@@ -263,8 +226,8 @@ const REFUSED_ID: Record<string, string> = { Title: 'title', Bio: 'bio-field', T
 function jumpTo(id: string): void {
   const at = document.getElementById(id)
   if (!at) return
-  at.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' })
-  const field = at.matches('input, textarea, select, button') ? at : at.querySelector<HTMLElement>('iframe') ?? at.querySelector<HTMLElement>('textarea, input, button')
+  at.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' })
+  const field = at.matches('input, textarea, select, button') ? at : at.querySelector<HTMLElement>('iframe') ?? [...at.querySelectorAll<HTMLElement>('textarea, input, button')].find((el) => el.checkVisibility())
   field?.focus({ preventScroll: true })
 }
 
@@ -294,6 +257,14 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
   const online = bot.janitorId !== null
   const about = useMemo(() => plainText(deferred.bio.manualHtml ?? ''), [deferred.bio.manualHtml]) || bot.concept?.pitch || ''
 
+  const [shown, setShown] = useState<Shown>({ id: null, preview: false })
+  /** Un premier message n'est à l'écran que dans son onglet : il s'ouvre d'abord. */
+  const reveal = (id: string): void => {
+    const message = id === 'messages' ? messages[0]?.id : id.startsWith('msg-') ? id.slice(4) : undefined
+    if (message) flushSync(() => setShown({ id: message, preview: false }))
+    jumpTo(message ? `msg-${message}` : id)
+  }
+
   /**
    * Premier champ à compléter, dans l'ordre de la page. Seul un champ que Janitor exige arrête l'envoi :
    * le style ne bloque jamais, et l'envoi contrôle lui-même le reste sur ce qui change.
@@ -306,7 +277,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
   const save = async (): Promise<boolean> => {
     const missing = problem()
     if (missing) {
-      jumpTo(missing.id)
+      reveal(missing.id)
       toast.warning(missing.text)
       return false
     }
@@ -314,7 +285,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
       const label = message.split(':')[0]!
       const nth = /^Initial messages?(?: (\d+))?$/.exec(label)
       const target = nth ? messages.filter((m) => m.content.trim())[Number(nth[1] ?? 1) - 1] : undefined
-      jumpTo(nth ? (target ? `msg-${target.id}` : 'messages') : label === 'Personality' && bot.personalityRaw === null ? 'section-identity' : REFUSED_ID[label] ?? 'title')
+      reveal(nth ? (target ? `msg-${target.id}` : 'messages') : label === 'Personality' && bot.personalityRaw === null ? 'section-identity' : REFUSED_ID[label] ?? 'title')
     })
   }
   const connected = useConnected()
@@ -394,7 +365,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
             </div>
             <Personality />
             <TextField id="scenario" label="Scenario" optional rows={4} value={bot.scenario} onChange={(scenario) => patch({ scenario })} placeholder="Where they are and what’s going on" />
-            <Messages />
+            <Messages shown={shown} show={setShown} />
             <TextField id="dialogs" label="Example dialogs" optional rows={4} value={bot.exampleDialogs} onChange={(exampleDialogs) => patch({ exampleDialogs })} placeholder={'{{char}}: "…"'} />
             <Music />
             {!guest && <LinkedLorebooks />}

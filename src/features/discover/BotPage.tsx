@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Download, ExternalLink, Heart, Loader2, UserRound } from 'lucide-react'
+import { ArrowLeft, Download, ExternalLink, Loader2, UserRound } from 'lucide-react'
 import type { BrowseBot } from '@shared/types'
 import { siteCount } from '@rules/analysis'
 import { fillNames } from '@rules/chat'
+import { thumb } from '@/platform'
 import { api } from '@/platform/api'
 import { useDoing } from '@/lib/doing'
 import { attempt, go, useSettings, useUi } from '@/lib/state'
@@ -22,6 +23,7 @@ import { RichText, WithPictures } from '@/components/RichText'
 import { Button } from '@/components/ui/button'
 import { FollowButton } from './Creators'
 import { JanitorCard, useBotList } from './Discover'
+import { HeartIcon } from '@/components/Morph'
 
 // ───────────── La fiche ─────────────
 export function BotPage({ id, from }: { id: string; from?: BrowseBot }): ReactNode {
@@ -59,19 +61,19 @@ export function BotPage({ id, from }: { id: string; from?: BrowseBot }): ReactNo
       {small && <PhoneHead title={bot.title} back={back} extra={actions} main={online && <FollowButton creator={creator} />} />}
       <div className="mx-auto max-w-[1400px] px-8 py-6 max-[900px]:px-4 small:pt-1">
         {!small && <div className="mb-6 flex flex-wrap items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={() => go({ name: 'discover', tab: 'explore' })}><ArrowLeft />Discover</Button>
+          <Button variant="ghost" size="sm" onClick={() => { if (useUi.getState().past.at(-1)?.name === 'discover') back(); else go({ name: 'discover', tab: 'explore' }) }}><ArrowLeft />Discover</Button>
           {online && <FollowButton creator={creator} />}
           <span className="flex-1" />
           {actions}
         </div>}
 
-        <div className="grid grid-cols-[320px_minmax(0,1fr)] gap-8 max-[900px]:grid-cols-1 small:gap-4">
-          <aside className="self-start min-[900px]:sticky min-[900px]:top-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-8 max-[900px]:grid-cols-1 small:gap-4">
+          <aside className="self-start min-[900px]:order-2 min-[900px]:sticky min-[900px]:top-0">
             <div className="glass-2 overflow-hidden rounded-[22px] p-2">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-well">
-                {bot.avatarUrl ? <Poster src={bot.avatarUrl.replace(/width=\d+/, 'width=1200')} /> : <span className="grid size-full place-items-center text-7xl font-extrabold text-white/20">{bot.title.charAt(0)}</span>}
+                {bot.avatarUrl ? <Poster src={bot.avatarUrl.replace(/width=\d+/, 'width=1200')} low={thumb(bot.avatarUrl, 600)} /> : <span className="grid size-full place-items-center text-7xl font-extrabold text-white/20">{bot.title.charAt(0)}</span>}
                 <button type="button" onClick={() => toggleSaved({ ...bot, creatorId: creator.id })} aria-pressed={saved} aria-label={saved ? 'Unlike' : 'Like'} className="glass-3 absolute top-3 right-3 grid size-10 place-items-center !rounded-full">
-                  <Heart className={cn('size-[18px]', saved && 'fill-primary text-primary')} />
+                  <HeartIcon on={saved} className="size-[18px]" />
                 </button>
               </div>
               {small ? <p className="px-2 pt-3 text-lg leading-snug font-bold text-white">{bot.title}</p> : <h1 className="px-2 pt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">{bot.title}</h1>}

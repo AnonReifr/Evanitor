@@ -22,6 +22,7 @@ import { ChatPanel, type PanelTab } from './ChatPanel'
 import { BACKGROUND_DEFAULTS, textLook } from './chatLook'
 import { PictureWindow } from './PictureWindow'
 import { Button } from '@/components/ui/button'
+import { Swap } from '@/components/Morph'
 
 /** Brouillon de chaque conversation, gardé même si Android ferme l'app. */
 const draftKey = (chatId: string): string => `jcs.chat.draft.${chatId}`
@@ -65,13 +66,13 @@ function Partners({ current, tabs, onHide }: { current: string | undefined; tabs
   const small = useSmall()
   return (
     <div className="flex h-full flex-col">
-      {small ? <>{tabs}<PhoneHead title="Chats" search={{ value: query, onChange: setQuery, label: 'Search your chats' }} /></> : <>
+      {small ? <>{tabs}<div data-slide><PhoneHead title="Chats" search={{ value: query, onChange: setQuery, label: 'Search your chats' }} /></div></> : <>
       <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">{tabs}{onHide && <Hint text="Hide your chats"><Button size="icon-sm" variant="ghost" aria-label="Hide your chats" className="max-[899px]:hidden" onClick={onHide}><PanelLeftClose /></Button></Hint>}</div>
-      <label className="glass-2 mx-4 mb-3 flex h-10 items-center gap-2 rounded-full px-4 focus-within:border-edge-strong">
+      <label data-slide className="glass-2 mx-4 mb-3 flex h-10 items-center gap-2 rounded-full px-4 focus-within:border-edge-strong">
         <Search className="size-4 text-muted-foreground" />
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your chats" aria-label="Search your chats" className="h-full min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-faint" />
       </label></>}
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+      <div data-slide className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {!connected && <Empty title="Sign in to chat" action={<ActionButton action={() => attempt(() => api.auth.openLogin())}>Sign in</ActionButton>} />}
         {list.isError && <Empty title="Your chats couldn’t be read">{list.error.message}</Empty>}
         {connected && list.isPending && Array.from({ length: 6 }, (_, i) => <div key={i} className="mx-2 mb-2 h-14 animate-pulse rounded-[14px] bg-white/5" />)}
@@ -319,6 +320,8 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
   /** Le modèle écrit la mémoire : ce n'est pas une réponse, mais rien d'autre ne part en attendant. */
   const summing = live?.summary ?? false
   const busy = live !== null && !summing
+  /** Le bouton d'envoi devient ■ tant qu'il y a quelque chose à arrêter. */
+  const halt = summing ? 'Stop the summary' : busy ? 'Stop' : null
   const lastTurn = list.at(-1)
   const waiting = !busy && !summing && sending === null && lastTurn !== undefined && !lastTurn[0]!.isBot
   const proxyRefused = !chat.allowProxy && known.find((m) => m.id === active)?.proxy
@@ -453,9 +456,9 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
             face={<><Face src={persona ? persona.avatarUrl : myFace} name={me} className="size-6 text-xs" /><span className="truncate">{me}</span></>} />
           {proxyRefused && <span className="min-w-0 flex-1 text-xs leading-4 text-link">This character doesn’t allow proxies.</span>}
           {/* La flèche ne prend pas le curseur : le clavier reste ouvert après l'envoi. */}
-          {busy || summing
-            ? <button type="button" className="chat-send is-stop" aria-label={summing ? 'Stop the summary' : 'Stop'} title={summing ? 'Stop the summary' : 'Stop'} onMouseDown={(e) => e.preventDefault()} onClick={() => void api.chats.stop(chatId)}><Square className="size-3.5 fill-current" /></button>
-            : <button type="submit" className="chat-send" aria-label="Send" title="Send" disabled={!draft.trim() || sending !== null} onMouseDown={(e) => e.preventDefault()}><ArrowUp className="size-5" /></button>}
+          <button type={halt ? 'button' : 'submit'} className={cn('chat-send', halt && 'is-stop')} aria-label={halt ?? 'Send'} title={halt ?? 'Send'} disabled={!halt && (!draft.trim() || sending !== null)} onMouseDown={(e) => e.preventDefault()} onClick={halt ? () => void api.chats.stop(chatId) : undefined}>
+            <Swap on={Boolean(halt)} from={<ArrowUp className="size-5" />} to={<Square className="size-3.5 fill-current" />} />
+          </button>
         </div>
       </form>
       {panel && <ChatPanel tab={panel} onTab={setPanel} onClose={() => setPanel(null)} folded={folded} onFold={setFolded} chat={chat} live={live} busy={busy || sending !== null} model={known.find((m) => m.id === active) ?? known[0]} modelName={modelName} options={options} />}

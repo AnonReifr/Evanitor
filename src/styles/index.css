@@ -14,6 +14,7 @@
 @import "./settings.css";
 @import "./lorebooks.css";
 @import "./photocraft.css";
+@import "./motion.css";
 
 @custom-variant dark (&:is(.dark *));
 /* Téléphone : la même largeur que lib/screen.ts. */

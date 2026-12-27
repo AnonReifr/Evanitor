@@ -45,7 +45,7 @@ export default function Play({ page: start, url, tabs }: { page: 'chats' | 'foll
         {start === 'chats' && <p className="hidden shrink-0 text-xs text-faint min-[1100px]:block">Real Janitor chats: they count, and use your Janitor proxy settings.</p>}
       </div>
       {/* Emplacement de la page Janitor, posée par-dessus par le process principal. */}
-      <div ref={frame} className="m-2 min-h-0 flex-1 rounded-[18px] bg-well small:m-0 small:rounded-none" aria-label="Janitor page" role="region" />
+      <div ref={frame} data-page data-slide className="m-2 min-h-0 flex-1 rounded-[18px] bg-well small:m-0 small:rounded-none" aria-label="Janitor page" role="region" />
     </div>
   )
 }

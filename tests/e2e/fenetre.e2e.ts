@@ -264,6 +264,8 @@ describe('la vraie fenêtre', () => {
     await press('Chats', 'tab')
     await press('The Trending Girl')
     await press('Chat actions')
+    // L'écran glisse encore quand la page s'ouvre : elle se pose là où il s'arrête.
+    await inside(() => { document.querySelector('[data-screen]')!.animate([{ transform: 'translateY(16px)' }, { transform: 'none' }], 900) })
     await press('Open on Janitor')
     await until(async () => (await call<{ url: string }>('play', 'state')).url.includes('janitorai.com'), 'page affichée')
     await wait(1200)

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
-import { calm } from '@/lib/screen'
+import { still } from '@/lib/motion'
 import { hasMusicTag, themeOf, type CardDecor } from './cardThemes'
 import { MessageSquare } from 'lucide-react'
 import { siteCount } from '@rules/analysis'
@@ -27,6 +27,8 @@ export interface BotCardProps {
   creator?: string
   /** Mène à la page du créateur. */
   onCreator?(): void
+  /** Le bot que la carte ouvre : au retour de sa page, le clavier la retrouve (app/Layers.tsx). */
+  opens?: string
 }
 
 // ───────────── Décors ─────────────
@@ -37,7 +39,7 @@ export interface BotCardProps {
 const seen = new Set<Element>()
 let eye: IntersectionObserver | undefined
 let clock: ReturnType<typeof setInterval> | undefined
-const beat = (): void => { if (!calm.matches && !document.hidden) for (const el of seen) el.classList.toggle('is-blink') }
+const beat = (): void => { if (!still() && !document.hidden) for (const el of seen) el.classList.toggle('is-blink') }
 function pace(): void {
   if (seen.size && clock === undefined) clock = setInterval(beat, 1600)
   if (!seen.size) { clearInterval(clock); clock = undefined }
@@ -70,7 +72,7 @@ function Decor({ decor }: { decor: Exclude<CardDecor, 'lights'> }): ReactNode {
  * Carte de bot, la même partout : titre, image 4:5, texte, pied. Toutes ont la même hauteur (styles .bot-* dans styles/cards.css).
  * Hors de l'écran, elle n'est ni calculée ni dessinée.
  */
-export function BotCard({ title, image, tokens, chats, messages, description, tags = [], music, badge, menu, onOpen, creator, onCreator }: BotCardProps): ReactNode {
+export function BotCard({ title, image, tokens, chats, messages, description, tags = [], music, badge, menu, onOpen, creator, onCreator, opens }: BotCardProps): ReactNode {
   const name = title || 'Untitled'
   const theme = themeOf(tags)
   const about = useMemo(() => plainText(description ?? '').slice(0, 400), [description])
@@ -78,7 +80,7 @@ export function BotCard({ title, image, tokens, chats, messages, description, ta
   return (
     <article className="bot-card" data-theme={theme?.id} style={style}>
       {/* Couvre la carte : elle s'ouvre d'un clic n'importe où, et au clavier. */}
-      {onOpen && <button type="button" className="bot-open" aria-label={name} onClick={onOpen} />}
+      {onOpen && <button type="button" className="bot-open" data-opens={opens} aria-label={name} onClick={onOpen} />}
       <div className={onOpen ? 'bot-head cursor-pointer' : 'bot-head'} title={name} onClick={onOpen}>
         <h3 className="bot-name">{name}</h3>
         {theme?.decor === 'lights' && <Lights />}

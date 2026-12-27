@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query'
-import { ArrowLeft, Loader2, UserCheck, UserPlus, UserRound } from 'lucide-react'
+import { ArrowLeft, Loader2, UserRound } from 'lucide-react'
 import type { BrowseBot, Creator, CreatorCustom } from '@shared/types'
 import { compact } from '@rules/analysis'
 import { api } from '@/platform/api'
@@ -15,6 +15,7 @@ import { WithPictures } from '@/components/RichText'
 import { CreatorFrame } from './CreatorFrame'
 import { Button } from '@/components/ui/button'
 import { JanitorCard, ShowMore, useBotList } from './Discover'
+import { FollowFace } from '@/components/Morph'
 
 export function CreatorFace({ creator, className = 'size-14' }: { creator: Pick<Creator, 'avatarUrl'>; className?: string }): ReactNode {
   return <span className={`${className} grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-edge-strong bg-well`}>{creator.avatarUrl ? <img src={creator.avatarUrl} alt="" loading="lazy" className="size-full object-cover" /> : <UserRound className="size-1/2 text-faint" />}</span>
@@ -23,7 +24,7 @@ export function CreatorFace({ creator, className = 'size-14' }: { creator: Pick<
 export function FollowButton({ creator, label, variant = 'secondary' }: { creator: Pick<Creator, 'id' | 'name'> & Partial<Creator>; label?: string; variant?: 'secondary' | 'default' }): ReactNode {
   const list = useFollowing()
   const on = list.data?.some((c) => c.id === creator.id) ?? false
-  return <Button size="sm" variant={variant} disabled={!creator.id || !list.isSuccess} aria-pressed={on} aria-label={label ? `${on ? 'Unfollow' : 'Follow'} ${label}` : undefined} onClick={() => void setFollow(creator, !on)}>{on ? <><UserCheck />Following</> : <><UserPlus />Follow</>}</Button>
+  return <Button size="sm" className="px-2.5" variant={variant} disabled={!creator.id || !list.isSuccess} aria-pressed={on} aria-label={label ? `${on ? 'Unfollow' : 'Follow'} ${label}` : undefined} onClick={() => void setFollow(creator, !on)}><FollowFace on={on} /></Button>
 }
 export function CreatorCard({ creator }: { creator: Creator }): ReactNode {
   return (

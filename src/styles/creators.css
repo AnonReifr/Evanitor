@@ -13,7 +13,7 @@
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 22px;
     background: rgba(18, 20, 31, 0.72);
-    transition: border-color 0.2s;
+    transition: border-color var(--quick) var(--quick-ease);
   }
   .cr-card::before {
     content: '';
@@ -42,7 +42,7 @@
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid rgba(255, 255, 255, 0.18);
-    transition: border-color 0.2s;
+    transition: border-color var(--quick) var(--quick-ease);
   }
   .cr-blank {
     display: grid;
@@ -91,7 +91,7 @@
     font-size: 13px;
     font-weight: 600;
     color: #f5f2f7;
-    transition: background-color 0.2s, border-color 0.2s;
+    transition: background-color var(--quick) var(--quick-ease), border-color var(--quick) var(--quick-ease);
   }
   .cr-follow:disabled {
     opacity: 0.5;
@@ -122,9 +122,15 @@
     height: 100%;
     object-fit: cover;
     object-position: 50% 20%;
-    transition: transform 0.5s;
+    transition: transform var(--quick) var(--quick-ease);
   }
-  .cr-bot::after {
+  .cr-over {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 13px;
+  }
+  .cr-over::after {
     content: '';
     position: absolute;
     inset: 45% 0 0;
@@ -152,7 +158,7 @@
     border-radius: 50%;
     background: #f2645a;
   }
-  .cr-bot b {
+  .cr-over b {
     position: absolute;
     z-index: 1;
     left: 9px;
@@ -185,7 +191,7 @@
     .cr-card { padding: 12px; border-radius: 18px; }
     .cr-ava { width: 44px; height: 44px; }
     .cr-bots { gap: 8px; }
-    .cr-bot b { font-size: 11px; }
+    .cr-over b { font-size: 11px; }
   }
   /* Le pseudo reste fin, le doigt a 44 px de haut. */
   .phone .cr-name::after {

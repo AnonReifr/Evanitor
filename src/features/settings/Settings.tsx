@@ -6,18 +6,20 @@ import type { Settings, StudioSite } from '@shared/types'
 import { SITES } from '@rules/create'
 import { DEFAULT_NEGATIVE } from '@rules/images'
 import { api } from '@/platform/api'
-import { attempt, copyText, go, goBack, installUpdate, patchSettings, queryClient, refresh, removeLater, useHidden, useSettings, useUi, useUpdate } from '@/lib/state'
+import { attempt, go, goBack, installUpdate, patchSettings, queryClient, refresh, removeLater, useHidden, useSettings, useUi, useUpdate } from '@/lib/state'
 import { byPage, heard, HERE, useFlows, useLiveState } from '@/features/images/store'
 import { MOBILE, WINDOWS } from '@/platform'
-import { ActionButton, Page, SettingGroup, SettingRow, SettingSwitch } from '@/components/common'
+import { ActionButton, Choice, Page, SettingGroup, SettingRow, SettingSwitch } from '@/components/common'
 import { GoogleHint, SavedSignIn } from '@/components/Credentials'
 import { dayOf } from '@/lib/format'
 import { RichText } from '@/components/RichText'
 import { useSmall } from '@/lib/screen'
+import { LEVELS, setMotion, useMotion, type Level } from '@/lib/motion'
 import { ChatSettingsPanel, type ChatSection } from './ChatSettings'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { CopyButton } from '@/components/Morph'
 
 /** Champ lié à un paramètre, enregistré quand on le quitte. */
 function Bound({ settings, name, label, hint, rows, placeholder }: { settings: Settings; name: keyof Settings; label: string; hint?: ReactNode; rows?: number; placeholder?: string }): ReactNode {
@@ -78,7 +80,7 @@ function Sharing(): ReactNode {
   )
 }
 const Copyable = ({ text }: { text: string }): ReactNode => (
-  <div className="flex items-center gap-2"><code className="min-w-0 flex-1 rounded-[12px] bg-well px-3 py-2.5 text-[13px] break-all text-white select-text">{text}</code><Button variant="secondary" size="sm" onClick={() => void copyText(text)}>Copy</Button></div>
+  <div className="flex items-center gap-2"><code className="min-w-0 flex-1 rounded-[12px] bg-well px-3 py-2.5 text-[13px] break-all text-white select-text">{text}</code><CopyButton variant="secondary" size="sm" className="px-2.5" text={text}>Copy</CopyButton></div>
 )
 function Workflows(): ReactNode {
   const flows = useFlows(), hidden = useHidden()
@@ -170,8 +172,10 @@ function About(): ReactNode {
 }
 
 const useInfo = () => useQuery({ queryKey: ['info'], queryFn: () => api.app.info() })
+const MOTION_HINT: Record<Level, string> = { full: 'Tabs glide, and icons turn into one another.', light: 'Screens only fade.', off: 'Nothing moves.' }
 function General({ settings }: { settings: Settings }): ReactNode {
   const info = useInfo()
+  const { level, pace } = useMotion()
   const discord = useQuery({ queryKey: ['discord'], queryFn: () => api.discord.state(), refetchInterval: 3000 }).data
   return (
     <SettingGroup>
@@ -181,6 +185,7 @@ function General({ settings }: { settings: Settings }): ReactNode {
         await api.app.compatibility(on)
         await info.refetch()
       })} />}
+      <SettingRow label="Animations" hint={pace === 'calm' ? 'Your device asks for less motion: the app only fades.' : MOTION_HINT[level]}><Choice label="Animations" value={level} options={LEVELS} onChange={setMotion} /></SettingRow>
       <Bound settings={settings} name="timezone" label="Time zone" hint="For new scripts, written like Europe/Paris." />
     </SettingGroup>
   )

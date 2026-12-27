@@ -19,7 +19,8 @@ export const WINDOWS_PAL = process.env.JCS_E2E_PAL === 'windows'
 const EXE = join(ROOT, 'src-tauri/target/x86_64-pc-windows-gnu/debug/janitor-creator-studio.exe')
 /** Le même fichier, écrit comme l'app de l'ami le lit. */
 export const palPath = (path: string): string => (WINDOWS_PAL ? `Z:${path.replaceAll('/', '\\')}` : path)
-const UI = join(ROOT, 'dist-ui')
+/** JCS_UI : une autre fabrication de l'interface, pour en essayer une pendant qu'une suite se sert de dist-ui. */
+const UI = process.env.JCS_UI ?? join(ROOT, 'dist-ui')
 /** La même politique que dans l'app. */
 const CSP = (JSON.parse(readFileSync(join(ROOT, 'src-tauri/tauri.conf.json'), 'utf8')) as { app: { security: { csp: string } } }).app.security.csp
 export const work = mkdtempSync(join(tmpdir(), 'jcs-e2e-'))

@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { extname, join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
-const ROOT = resolve(import.meta.dirname, '../..'), UI = join(ROOT, 'dist-ui'), OUT = resolve(process.argv[2] ?? join(ROOT, 'resources/page'))
+const ROOT = resolve(import.meta.dirname, '../..'), UI = (process.env.JCS_UI ?? join(ROOT, 'dist-ui')), OUT = resolve(process.argv[2] ?? join(ROOT, 'resources/page'))
 const WALL = join(import.meta.dirname, 'wallpaper.webp')
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm' }
 const uri = (bytes, type) => `data:${type};base64,${bytes.toString('base64')}`
@@ -57,6 +57,9 @@ await shot(pc, 'stats')
 await pc.getByRole('radio', { name: 'Cards' }).click()
 await pc.getByRole('button', { name: /Lighthouse Keeper/ }).first().click()
 await shot(pc, 'editor')
+await pc.getByRole('heading', { name: /Initial messages/ }).evaluate((el) => { el.style.scrollMarginTop = '28px'; el.scrollIntoView({ block: 'start' }) })
+await pc.mouse.move(5, 5)
+await shot(pc, 'messages')
 await menu(pc, 'Studio')
 await pc.getByRole('tab', { name: 'Lorebooks' }).click()
 if (process.env.JCS_RAW) await shot(pc, 'studio')
@@ -111,8 +114,8 @@ await board('banner', 1280, 640, `
   <div style="position:absolute;left:64px;top:150px;width:470px"><img src="${icon}" width="84" style="display:block;margin-bottom:26px"><div style="font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1">Evanitor</div>
   <div style="font-size:23px;line-height:1.45;margin-top:20px;color:#e9e5f0">Write, test, publish and follow your Janitor&nbsp;AI characters. In one app.</div>
   <div style="display:flex;gap:10px;margin-top:30px;font-size:15px;font-weight:600">${['Windows', 'Android', 'Linux'].map((t) => `<span style="padding:9px 18px;border-radius:99px;background:rgba(18,20,31,.72);border:1px solid rgba(255,255,255,.2)">${t}</span>`).join('')}</div></div>
-  ${pcAt('discover', 590, 92, 800)}${telAt('phone-chat', 1010, 210, 206)}`, 'background-position:center 40%;')
-for (const name of ['chat', 'editor', 'lorebook', 'photocraft', 'stats']) await board(name, 1280, 800, pcAt(name, 70, 60, 1140))
+  ${pcAt('discover', 540, 104, 660)}${telAt('phone-chat', 1036, 196, 190)}`, 'background-position:center 40%;')
+for (const name of ['chat', 'editor', 'messages', 'lorebook', 'photocraft', 'stats']) await board(name, 1280, 800, pcAt(name, 70, 60, 1140))
 await board('phone', 1280, 660, ['phone-discover', 'phone-chat', 'phone-create', 'phone-photocraft'].map((n, i) => telAt(n, 72 + i * 292, i % 2 ? 62 : 38, 260)).join(''))
 
 await browser.close()

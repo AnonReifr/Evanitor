@@ -47,6 +47,9 @@
 }
 
 @theme inline {
+  /* Temps donnés par lib/motion.ts. */
+  --default-transition-duration: var(--quick);
+  --default-transition-timing-function: var(--quick-ease);
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Inter Variable", system-ui, sans-serif;
   --font-jp: "Noto Sans SC", "Noto Sans CJK SC", "Noto Sans CJK JP", "Inter Variable", sans-serif;

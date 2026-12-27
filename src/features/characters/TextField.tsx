@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react'
-import { Copy } from 'lucide-react'
-import { copyText } from '@/lib/state'
 import { formatNumber } from '@/lib/format'
 import { useTokens } from '@/lib/tokens'
 import { Writers } from '@/components/Together'
 import { PicturesOf } from '@/components/RichText'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { CopyButton } from '@/components/Morph'
 
 /** Champ texte avec son nombre de tokens. Les images écrites ![](adresse) se voient juste dessous. */
 export function TextField({ id, label, value, onChange, rows = 4, placeholder, single, required, optional, footer }: {
@@ -25,7 +23,7 @@ export function TextField({ id, label, value, onChange, rows = 4, placeholder, s
         </label>
         <Writers field={id} />
         <span className="ml-auto text-xs tabular-nums text-muted-foreground">{tokens === null ? '…' : formatNumber(tokens)} tokens</span>
-        {value.trim() !== '' && <Button variant="ghost" size="icon-sm" title="Copy" aria-label={`Copy: ${label}`} onClick={() => void copyText(value)}><Copy /></Button>}
+        {value.trim() !== '' && <CopyButton variant="ghost" size="icon-sm" title="Copy" aria-label={`Copy: ${label}`} text={value} />}
       </div>
       {single ? (
         <Input id={id} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />

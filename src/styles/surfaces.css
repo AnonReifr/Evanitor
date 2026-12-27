@@ -45,12 +45,12 @@
     color: #fff;
   }
   .lift {
-    transition: transform 200ms ease;
+    transition: transform var(--quick) var(--quick-ease);
   }
   /* Un court délai : traverser l'écran à toute vitesse n'anime pas chaque carte croisée. */
   .lift:hover {
     transform: translateY(-3px);
-    transition-delay: 100ms;
+    transition-delay: var(--pause);
     border-color: var(--edge-strong);
   }
 }

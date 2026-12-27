@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { ArrowDownWideNarrow, Heart, Loader2, Pin, PinOff, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react'
+import { ArrowDownWideNarrow, Loader2, Pin, PinOff, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react'
 import type { Review, ReviewSort } from '@shared/types'
 import { api } from '@/platform/api'
 import { attempt, go, queryClient, removeLater, useHidden } from '@/lib/state'
@@ -15,6 +15,7 @@ import { CreatorFace } from '@/features/discover/Creators'
 import { RichText } from './RichText'
 import { Button } from './ui/button'
 import { Textarea } from './ui/textarea'
+import { HeartIcon } from './Morph'
 
 /** Le texte, ses emojis, puis son GIF. Le code du GIF ne s'affiche jamais. */
 function Said({ review }: { review: Review }): ReactNode {
@@ -64,7 +65,7 @@ function Comment({ review, owner, isReply = false, onRemoved }: { review: Review
       </div>
       <div className="mt-1 text-[15px] leading-normal break-words"><Said review={review} /></div>
       <div className="mt-0.5 -ml-2.5 flex items-center text-[13px] text-muted-foreground">
-        <Button size="sm" variant="ghost" className="gap-1.5 px-2.5 text-[13px]" aria-pressed={liked} aria-label={`Like the comment of ${review.userName}`} onClick={like}><Heart className={cn('size-4', liked && 'fill-primary text-primary')} />{likes}</Button>
+        <Button size="sm" variant="ghost" className="gap-1.5 px-2.5 text-[13px]" aria-pressed={liked} aria-label={`Like the comment of ${review.userName}`} onClick={like}><HeartIcon on={liked} className="size-4" />{likes}</Button>
         {!isReply && <Button size="sm" variant="ghost" className="px-2.5 text-[13px]" aria-expanded={replying} aria-label={`Reply to ${review.userName}`} onClick={() => setReplying(!replying)}>Reply</Button>}
         {(review.mine || owner) && <More plain className="ml-auto text-faint" label={`Actions for the comment of ${review.userName}`} items={[{ label: 'Delete', icon: Trash2, danger: true, run: remove }]} />}
       </div>
@@ -89,7 +90,7 @@ function Comment({ review, owner, isReply = false, onRemoved }: { review: Review
       </div>
       <div className="mt-1.5 break-words"><Said review={review} /></div>
       <div className="mt-1 flex items-center gap-1">
-        <Button size="sm" variant="ghost" aria-pressed={liked} aria-label={`Like the comment of ${review.userName}`} onClick={like}><Heart className={cn(liked && 'fill-primary text-primary')} />{likes}</Button>
+        <Button size="sm" variant="ghost" aria-pressed={liked} aria-label={`Like the comment of ${review.userName}`} onClick={like}><HeartIcon on={liked} />{likes}</Button>
         {owner && !isReply && <ActionButton size="icon-sm" variant="ghost" aria-label={review.pinned ? 'Unpin the comment' : 'Pin the comment'} title={review.pinned ? 'Unpin' : 'Pin'} action={pin}>{review.pinned ? <PinOff /> : <Pin />}</ActionButton>}
         {(review.mine || owner) && <Button size="icon-sm" variant="ghost" className="hover:text-destructive" aria-label={review.mine ? 'Delete my comment' : `Delete the comment of ${review.userName}`} title="Delete" onClick={remove}><Trash2 /></Button>}
       </div>

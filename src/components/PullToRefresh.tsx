@@ -31,7 +31,7 @@ export function PullToRefresh({ onRefresh, on = true, children }: { onRefresh():
   const height = busy ? 48 : pulled
   return (
     <div onTouchStart={start} onTouchMove={move} onTouchEnd={end} onTouchCancel={() => { from.current = null; setPulled(0) }}>
-      <div role="status" aria-label={busy ? 'Refreshing' : undefined} className={cn('grid place-items-center overflow-hidden', !pulled && 'transition-[height] duration-200')} style={{ height }}>
+      <div role="status" aria-label={busy ? 'Refreshing' : undefined} className={cn('grid place-items-center overflow-hidden', !pulled && 'transition-[height]')} style={{ height }}>
         {height > 0 && <Loader2 className={cn('size-6', busy ? 'animate-spin text-primary' : pulled >= FAR ? 'text-primary' : 'text-muted-foreground')} style={busy ? undefined : { transform: `rotate(${pulled * 3}deg)` }} />}
       </div>
       {children}

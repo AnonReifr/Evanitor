@@ -7,6 +7,7 @@ import type {
   AuthState, Bot, BotCard, BrowseBot, BotImage, BotPatch, FirstMessage, LoreFolder, Lorebook, MediaFolder, QueueItem, Settings, SetupState, StatSnapshot, TagStat, TeamDoc, TrendingNote, UpdateState, WriteRequest
 } from '@shared/types'
 import { api, ApiError } from '@/platform/api'
+import { useAsleep } from './asleep'
 import { hearSheet, isLive, isSharedField, leaveLine, openLine, sendEdit, teamOf, type Sheet } from './team'
 
 // ───────────── Navigation ─────────────
@@ -137,8 +138,8 @@ export async function attempt<T>(task: () => Promise<T>, success?: string | ((va
     return undefined
   }
 }
-export async function copyText(text: string, label = 'Copied.'): Promise<void> {
-  await attempt(() => api.app.copy(text), label)
+export async function copyText(text: string, label = 'Copied.'): Promise<boolean> {
+  return await attempt(() => api.app.copy(text).then(() => true), label) ?? false
 }
 
 /** Envoie une écriture sur Janitor. Le bouton cliqué vaut accord : aucune autre question. */
@@ -256,7 +257,7 @@ const readAt = new Map<string, number>()
 let warned = false
 /** Relit ce que montre l'écran à l'ouverture, puis chaque minute. Une panne se dit une fois, pas toutes les minutes. */
 export function useEveryMinute(about: string, read: () => Promise<unknown>, on: boolean): void {
-  const free = useUi((s) => s.auth.status === 'connected' && s.auth.blocked === null && !s.setup.running)
+  const free = useUi((s) => s.auth.status === 'connected' && s.auth.blocked === null && !s.setup.running) && !useAsleep()
   useLive(() => {
     if (Date.now() - (readAt.get(about) ?? 0) < 20_000) return
     readAt.set(about, Date.now())

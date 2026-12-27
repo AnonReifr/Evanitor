@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { create } from 'zustand'
 import { newId } from '@rules/id'
 import { combine, type Late, learn, sameEntries } from '@rules/lorebook'
@@ -7,10 +7,6 @@ import type { LorebookDoc, LorebookSettings, LoreEntry, SharedLore, TextFile } f
 import { api, ApiError, onEvent } from '@/platform/api'
 import { hear, Line, useTeam } from '@/lib/team'
 import { attempt, offerUndo, refresh, showError } from '@/lib/state'
-
-const NARROW = matchMedia('(max-width: 899px)')
-/** Écran de téléphone, ou fenêtre aussi étroite : une chose à la fois. */
-export const useNarrow = (): boolean => useSyncExternalStore((go) => { NARROW.addEventListener('change', go); return () => NARROW.removeEventListener('change', go) }, () => NARROW.matches)
 
 /** Fichier déposé sur la liste, en attendant que son lorebook s'ouvre. */
 export const dropped: { file: TextFile | null } = { file: null }

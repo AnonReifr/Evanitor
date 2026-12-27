@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { memo, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Download, Heart, Loader2, MessageCircle, Search, UserCheck, UserPlus, UserRound } from 'lucide-react'
 import type { BrowseBot, BrowseQuery, BrowseSort, TagStat } from '@shared/types'
@@ -57,12 +57,13 @@ function TagLookup({ tag }: { tag: string }): ReactNode {
 
 export const openBot = (from: BrowseBot): void => go({ name: 'discoverBot', id: from.id, from })
 /** La piste n'arrive qu'avec la fiche complète, sauf si la liste la donne : une fois le bot ouvert, sa carte la connaît. */
+const musicOf = (bot: BrowseBot): string | undefined => bot.music || queryClient.getQueryData<BrowseBot>(['browseBot', bot.id])?.music
 const cardOf = (bot: BrowseBot): BotCardProps => ({
   title: bot.title, image: bot.avatarUrl, tokens: bot.tokens, chats: bot.chats, messages: bot.messageCount, description: bot.description, tags: bot.tags,
-  music: bot.music || queryClient.getQueryData<BrowseBot>(['browseBot', bot.id])?.music, onOpen: () => openBot(bot), creator: bot.creator, onCreator: () => void openCreator(bot)
+  music: musicOf(bot), onOpen: () => openBot(bot), creator: bot.creator, onCreator: () => void openCreator(bot), opens: bot.id
 })
 /** Carte d'un bot de Janitor, avec ses actions rares. */
-export function JanitorCard({ bot }: { bot: BrowseBot }): ReactNode {
+export function JanitorCard({ bot }: { bot: BrowseBot; music?: string }): ReactNode {
   const connected = useConnected()
   const saved = useSaved((s) => s.saved.some((b) => b.id === bot.id))
   return (
@@ -75,6 +76,9 @@ export function JanitorCard({ bot }: { bot: BrowseBot }): ReactNode {
       ]} />} />
   )
 }
+
+/** La même, qui ne se redessine que si son bot change : au retour d'une page, la grille en a deux cents. */
+const Kept = memo(JanitorCard)
 
 /** Carte de l'onglet Liked : tout y est à un clic, puisque l'onglet en a déjà pris deux. */
 function SavedCard({ bot }: { bot: BrowseBot }): ReactNode {
@@ -258,7 +262,7 @@ function Explore({ tabs }: { tabs: ReactNode }): ReactNode {
           {connected && !typing && bots.length === 0 && !waiting && !list.error && trending.isSuccess && <Empty title="Reading Trending">The first bots show up here in a few seconds.</Empty>}
           {connected && settled && bots.length === 0 && !waiting && !list.error && <Empty title="No bot matches this search">Try another word.</Empty>}
           <ul className={CARD_GRID}>
-            {bots.map((b) => <li key={b.id}><JanitorCard bot={b} /></li>)}
+            {bots.map((b) => <li key={b.id}><Kept bot={b} music={musicOf(b)} /></li>)}
             {waiting && Array.from({ length: 10 }, (_, i) => <li key={i}><BotCardSkeleton /></li>)}
           </ul>
           {connected && bots.length > 0 && !waiting && (list.more || list.loading) && <ShowMore loading={list.loading} onClick={list.next} />}

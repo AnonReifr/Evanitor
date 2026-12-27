@@ -1,11 +1,8 @@
 <div align="center">
 
-<img src="./resources/page/banner.webp" alt="Evanitor on a computer and on a phone" width="100%" />
+<h1><img src="./resources/page/banner.webp" alt="Evanitor: write, test, publish and follow your Janitor AI characters, in one app" width="100%" /></h1>
 
-# Evanitor
-
-**One app to write, test, publish and follow your Janitor AI characters.**<br />
-Windows, Android and Linux. Free and open source, no ads, no tracking.
+**Free and open source. No ads, no tracking.**
 
 <p>
   <a href="https://github.com/AnonReifr/Evanitor/releases/latest"><img src="https://img.shields.io/github/v/release/AnonReifr/Evanitor?label=Latest&style=for-the-badge&color=f2645a&labelColor=12141f" alt="Latest version" /></a>
@@ -26,24 +23,30 @@ Making a character usually means a tab for the form, a tab for the lorebook, an 
 
 ## Download
 
-| Your device | File | Needs |
-|---|---|---|
-| **Windows** | [Evanitor.exe](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.exe) | Windows 10 or 11, 64-bit |
-| **Android** | [Evanitor.apk](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.apk) | Android 10 or newer, arm64 |
-| **Debian, Ubuntu, Mint** | [Evanitor.deb](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.deb) | Ubuntu 22.04, Mint 21, Debian 12, or newer |
-| **Other Linux** (Fedora, Arch…) | [Evanitor.AppImage](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.AppImage) | A system from 2022 or later |
+| Your device | File |
+|---|---|
+| **Windows**<br /><sub>10 or 11, 64-bit</sub> | [Evanitor.exe](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.exe) |
+| **Android**<br /><sub>10 or newer, arm64</sub> | [Evanitor.apk](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.apk) |
+| **Debian, Ubuntu, Mint**<br /><sub>Debian 12, Ubuntu 22.04, Mint 21, or newer</sub> | [Evanitor.deb](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.deb) |
+| **Other Linux** (Fedora, Arch…)<br /><sub>a system from 2022 or later</sub> | [Evanitor.AppImage](https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.AppImage) |
 
 ## What it does
 
 ### Write the whole character on one page
 
-Title, bio, personality, scenario, first messages and tags, with a live preview of the card and the token count. Everything saves as you type, and old versions can be brought back. **Publish** sends what changed to Janitor.
+Title, bio, personality, scenario and tags, with a live preview of the card and the token count. Everything saves as you type, and old versions can be brought back. **Test** opens a chat with your character, **Publish** puts it on Janitor, and **Save** sends your later changes.
 
 <img src="./resources/page/editor.webp" alt="The character page, with a preview of its card" width="100%" />
 
+### Give each first message its own tab
+
+Up to ten, like on Janitor. Switch between the text and how it will look in a chat, and change their order in one click.
+
+<img src="./resources/page/messages.webp" alt="Four first messages in tabs, with the first one open" width="100%" />
+
 ### Chat like on Janitor, without the clutter
 
-Your real conversations, in a clean reading view: replies appear word by word, and you can edit, regenerate, continue, or switch persona and model. They are the same chats as on the site.
+Your real conversations, in a clean reading view: replies appear word by word, and you can edit, regenerate, continue, or switch persona and model. They are the same chats as on the site. **Chat settings** opens next to the conversation, and **Auto summary** writes the chat’s memory for you, with the model of that chat.
 
 <img src="./resources/page/chat.webp" alt="A conversation" width="100%" />
 
@@ -73,7 +76,7 @@ The same app, laid out for a small screen. Only background removal, redraw and u
 
 **Also inside**
 
-- **Discover**: Trending, creators picked for you, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
+- **Discover**: Trending, a **Creators** tab with the ones Janitor picks for you, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
 - **Create with a friend**: send a link, or invite them from Discord, then write the same character or lorebook at the same time, or each on your own time. Pass each other prompts with their settings, too. Only the owner can publish.
 - **Gallery**: your Janitor Media Library, with its folders.
 - **Backup**: one ZIP with everything, which opens on any of your devices.

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { toast } from 'sonner'
-import { Copy, UserPlus, Users } from 'lucide-react'
+import { UserPlus, Users } from 'lucide-react'
 import type { Team, TeamKind, TeamPerson } from '@shared/types'
 import { api } from '@/platform/api'
 import { attempt, copyText, go, refresh, useEditor } from '@/lib/state'
@@ -12,6 +12,7 @@ import { ActionButton } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { CopyIcon, useCopied } from './Morph'
 
 /** Les prompts partagés, ouverts par-dessus Create. board : le groupe montré. */
 export const useShared = create<{ open: boolean; board: string }>(() => ({ open: false, board: '' }))
@@ -58,6 +59,7 @@ export function Together({ kind, id, around, follow = false, short = false }: { 
   const team = useTeam(id)
   const switching = around ?? (async (run: () => Promise<unknown>) => void await run())
   const [open, setOpen] = useState(false)
+  const [copied, copyLink] = useCopied()
   const discord = useQuery({ queryKey: ['discord'], queryFn: () => api.discord.state(), enabled: open, refetchInterval: 3000 }).data
   // Les autres voient dans quel champ j'écris.
   const shared = team !== undefined
@@ -115,8 +117,8 @@ export function Together({ kind, id, around, follow = false, short = false }: { 
             </DialogDescription>
           </DialogHeader>
           {team.link && (
-            <button type="button" onClick={() => void copyText(team.link!)} title="Copy the link" className="flex min-h-14 w-full items-center gap-3 rounded-[18px] border border-edge bg-well px-4 py-3 text-left font-semibold text-white hover:border-edge-strong">
-              <span className="min-w-0 flex-1 break-all select-all">{team.link}</span><Copy className="size-4 shrink-0 text-muted-foreground" />
+            <button type="button" onClick={() => copyLink(team.link!)} title="Copy the link" className="flex min-h-14 w-full items-center gap-3 rounded-[18px] border border-edge bg-well px-4 py-3 text-left font-semibold text-white hover:border-edge-strong">
+              <span className="min-w-0 flex-1 break-all select-all">{team.link}</span><CopyIcon done={copied} className="size-4 text-muted-foreground" />
             </button>
           )}
           {team.link && discord?.open && <p className="text-sm text-muted-foreground">Or in Discord: open a chat, press <b className="text-white">+</b>, then invite them to Evanitor.</p>}

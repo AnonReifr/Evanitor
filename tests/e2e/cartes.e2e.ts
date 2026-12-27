@@ -134,7 +134,8 @@ it('ouvre le bot, son créateur ou le menu selon l’endroit du clic', async () 
   await discover()
   await card('Wrong Chat').getByRole('link').click()
   await page.getByRole('button', { name: /Follow/ }).first().waitFor()
-  expect(await page.locator('article.bot-card').count()).toBeLessThan(18)
+  // La grille reste en dessous, cachée.
+  await until(async () => await page.locator('article.bot-card:visible').count() < 18, 'page du créateur seule')
   await discover()
 })
 

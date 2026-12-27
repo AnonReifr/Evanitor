@@ -139,7 +139,7 @@
   padding-right: 4px;
   border: 1px solid transparent;
   border-radius: 14px;
-  transition: transform 150ms ease;
+  transition: transform var(--quick) var(--quick-ease);
 }
 @media (hover: hover) {
   .lore-row:hover {

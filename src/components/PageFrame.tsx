@@ -31,6 +31,9 @@ export function usePage(key: string | null | undefined, page: Page): RefObject<H
       }
     }
     sync()
+    // Ouverte pendant que l'écran entre en glissant : sa place n'est la bonne qu'à la fin.
+    const sliding = document.getAnimations().filter((a) => a.effect instanceof KeyframeEffect && a.effect.target?.contains(el) && a.effect.getComputedTiming().iterations !== Infinity)
+    if (sliding.length > 0) void Promise.allSettled(sliding.map((a) => a.finished)).then(sync)
     const resize = new ResizeObserver(sync)
     resize.observe(el)
     window.addEventListener('resize', sync)

@@ -21,7 +21,8 @@ import { EntryList, entryPlace } from './EntryList'
 import { loreMenu } from './menu'
 import { LorePanels, readFile, type Broken } from './Panels'
 import { TestPanel } from './TestPanel'
-import { dropped, useDraft, useLate, useNarrow, type Draft } from './useDraft'
+import { useNarrow } from '@/lib/screen'
+import { dropped, useDraft, useLate, type Draft } from './useDraft'
 
 /** Dernière entrée modifiée de chaque lorebook : elle est ouverte en arrivant. */
 const LAST = 'jcs.lore.last'

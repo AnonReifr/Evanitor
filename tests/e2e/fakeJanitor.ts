@@ -161,6 +161,8 @@ export class FakeJanitor {
   /** Un bot d'un autre créateur glissé dans la liste : il ne doit jamais entrer dans My Characters. */
   /** Bots rendus par « Newest », pour les essais des cartes. */
   catalog: Record<string, unknown>[] = []
+  /** Ces mêmes bots dans toutes les listes, sans avoir à choisir « Newest ». */
+  everywhere = false
   stranger: Character = { ...character(2, 'Not My Bot At All', true), creator_id: STRANGER }
   folders: { id: string; name: string; parent_id: string | null }[] = [{ id: FOLDER, name: 'Lighthouse', parent_id: null }, { id: SUBFOLDER, name: 'Storm', parent_id: FOLDER }]
   files: { id: string; name: string; url: string; folder_id: string | null }[] = [
@@ -497,7 +499,7 @@ export class FakeJanitor {
         const listed = { ...TRENDING, creator_id: STRANGER, creator_name: NAMES[STRANGER], total_tokens: 1500 }
         if (query.get('favorites')) return json({ data: this.favorites.has(ids[2]) ? [listed] : [], page: 1, size: 34, total: this.favorites.size })
         if (query.get('following') || query.get('user_id[]')) return json({ data: [listed], page: 1, size: 34, total: 1 })
-        if (sort === 'latest' && this.catalog.length) return json({ data: this.catalog.map((b, i) => ({ ...listed, id: `77777777-7777-4777-8777-${String(i).padStart(12, '0')}`, ...b })), page: 1, size: 34, total: this.catalog.length })
+        if ((sort === 'latest' || this.everywhere) && this.catalog.length) return json({ data: this.catalog.map((b, i) => ({ ...listed, id: `77777777-7777-4777-8777-${String(i).padStart(12, '0')}`, ...b })), page: 1, size: 34, total: this.catalog.length })
         const search = query.get('search')
         if (search) return json({ data: /harbor/i.test(search) ? [{ ...listed, name: 'Harbor Nights' }] : [], page: 1, size: 34, total: /harbor/i.test(search) ? 1 : 0 })
         if (tag) return json({ data: tag === 'roommate' ? [{ ...TRENDING, stats: { chat: 9000, message: 1 }, custom_tags: ['roommate'] }] : [], page: 1, size: 34, total: 42 })

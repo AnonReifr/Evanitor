@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { ArrowLeft, Plus, Search, SlidersHorizontal, X, type LucideIcon } from 'lucide-react'
+import { useEscape } from '@/lib/escape'
+import { fade, morph } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetItem } from './Sheet'
 import { Button } from './ui/button'
@@ -15,29 +19,35 @@ export interface Tools {
   extra?: ReactNode
 }
 
-/** L'en-tête d'une page sur téléphone : une ligne de 56 px. */
+/** Le texte ne s'étire jamais, et n'est jamais mêlé au titre : il arrive quand le titre est parti, et part avant qu'il revienne. */
+const LEAVES = { opacity: 0, transition: { duration: fade.ms / 1000 } }
+const COMES = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: LEAVES, transition: { duration: fade.ms / 1000 } } as const
+const COMES_AFTER = { ...COMES, transition: { duration: fade.ms / 1000, delay: fade.ms / 1000 } } as const
+
+/** L'en-tête d'une page sur téléphone : une ligne de 56 px. La loupe s'étire en champ de recherche et prend toute la ligne ; ×, Échap ou le retour la ramènent. */
 export function PhoneHead({ title, back, search, filter, main, extra }: Tools & { title: ReactNode; back?(): void }): ReactNode {
   const [typing, setTyping] = useState(() => Boolean(search?.value))
   const [filtering, setFiltering] = useState(false)
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLInputElement>(null), loupe = useRef<HTMLButtonElement>(null)
   const open = typing && search !== undefined
-  useEffect(() => { if (open && !search.value) field.current?.focus() }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (open) {
-    return (
-      <header className="phone-head">
-        <label className="app-find m-0 min-w-0 flex-1">
-          <Search aria-hidden className="size-4 shrink-0" />
-          <input ref={field} type="search" enterKeyHint="search" aria-label={search.label} placeholder={search.placeholder ?? search.label} autoComplete="off" value={search.value} onChange={(e) => search.onChange(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-        </label>
-        <Button variant="ghost" size="icon" aria-label="Close the search" onClick={() => { search.onChange(''); setTyping(false) }}><X /></Button>
-      </header>
-    )
+  const id = useId()
+  const shut = (): void => {
+    search?.onChange('')
+    setTyping(false)
   }
+  useEscape(shut, open)
+  // Le clavier s'ouvre tout de suite, sans attendre que le champ ait fini de s'étirer.
+  const was = useRef(open)
+  useLayoutEffect(() => {
+    if (open && !search.value) field.current?.focus()
+    if (was.current && !open) loupe.current?.focus()
+    was.current = open
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <header className="phone-head">
+    <header className="phone-head" data-finding={open || undefined}>
       {back && <Button variant="ghost" size="icon" className="-ml-2" aria-label="Back" onClick={back}><ArrowLeft /></Button>}
       <h1 className="min-w-0 flex-1 truncate text-[22px] leading-tight font-bold">{title}</h1>
-      {search && <Button variant="ghost" size="icon" aria-label={search.label} onClick={() => setTyping(true)}><Search /></Button>}
+      {search && <Button variant="ghost" size="icon" aria-label={search.label} ref={loupe} className="relative" onClick={() => setTyping(true)}><m.span layoutId={`find${id}`} transition={morph} className="absolute inset-0" style={{ borderRadius: 14 }} /><m.span layoutId={`loupe${id}`} layoutCrossfade={false} transition={morph}><Search /></m.span></Button>}
       {filter && (
         <>
           <Button variant="ghost" size="icon" aria-label={filter.label ?? 'Filter and sort'} aria-haspopup="dialog" onClick={() => setFiltering(true)}><span className="relative"><SlidersHorizontal />{filter.on && <span aria-hidden className="absolute -top-1 -right-1 size-2 rounded-full bg-primary" />}</span></Button>
@@ -46,6 +56,16 @@ export function PhoneHead({ title, back, search, filter, main, extra }: Tools & 
       )}
       {extra}
       {main}
+      <AnimatePresence initial={false}>
+        {open && (
+          <label key="find" className="phone-find">
+            <m.span layoutId={`find${id}`} transition={morph} className="phone-find-frame" style={{ borderRadius: 14 }} />
+            <m.span layoutId={`loupe${id}`} layoutCrossfade={false} transition={morph} className="relative shrink-0"><Search aria-hidden className="size-[18px]" /></m.span>
+            <m.input ref={field} {...COMES_AFTER} type="search" enterKeyHint="search" aria-label={search.label} placeholder={search.placeholder ?? search.label} autoComplete="off" value={search.value} onChange={(e) => search.onChange(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+            <m.span {...COMES} className="relative"><Button variant="ghost" size="icon" aria-label="Close the search" onClick={shut}><X /></Button></m.span>
+          </label>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { appPid, ask, call, data, launch, pick, quit, ROOT, signIn, start, stop, until, wait, work } from './harness'
+import { appPid, ask, call, data, fake, launch, pick, quit, ROOT, signIn, start, stop, until, wait, work } from './harness'
 
 const inside = <T>(js: string): Promise<T> => ask('main', { js })
 const ready = (js: string): Promise<boolean> => Promise.race([inside<boolean>(js).catch(() => false), wait(700).then(() => false)])
@@ -99,8 +99,60 @@ it('fait défiler 200 cartes sans à-coup', async () => {
 it('reste fluide quand la souris bouge vite', async () => {
   expect(await mouse('200 cartes')).toBeGreaterThan(process.env.JCS_REAL_SCREEN ? 50 : 5)
 })
+it('la page d’un bot s’ouvre et se referme tout de suite, avec 200 cartes dans Discover', async () => {
+  fake.everywhere = true
+  fake.catalog = Array.from({ length: 200 }, (_, n) => ({ name: `Harbour bot ${n}`, avatar: `d-${n % 3 ? '400x600' : '900x600'}-${n % 12}.png`, custom_tags: [n % 4 ? 'oc' : 'christmas'], tags: [], description: '<p>She runs the night desk.</p>' }))
+  await inside('[...document.querySelectorAll("nav button")].find((x) => x.textContent.includes("Discover")).click()')
+  await until(() => ready('return document.querySelectorAll("main .bot-img").length >= 200 && [...document.querySelectorAll("main .bot-img")].slice(0, 6).every((i) => i.complete && i.naturalWidth > 0)'), '200 cartes et leurs images', 60_000)
+  await wait(1500)
+  const r = await inside<{ shown: number[]; worst: number }>(`
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), shown = [], gaps = []
+    const record = async (act) => {
+      const times = [], began = performance.now()
+      act()
+      await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame)
+      shown.push(Math.round(performance.now() - began))
+      while (performance.now() - began < 400) times.push(await new Promise(requestAnimationFrame))
+      gaps.push(...times.slice(1).map((t, i) => t - times[i]))
+      await sleep(250)
+    }
+    for (let i = 0; i < 4; i++) {
+      await record(() => document.querySelectorAll('main .bot-open')[i].click())
+      await record(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })))
+    }
+    return { shown, worst: Math.max(...gaps) }`)
+  console.log(`Discover → page → retour : à l’écran en ${r.shown.join(', ')} ms, image la plus lente ensuite ${r.worst.toFixed(0)} ms`)
+  if (process.env.JCS_REAL_SCREEN) expect(Math.max(...r.shown)).toBeLessThan(150)
+})
+it('la pilule glisse d’un onglet et d’un écran à l’autre, avec 200 cartes', async () => {
+  const r = await inside<{ way: string; fps: number; worst: number; seen: number; done: number }[]>(`
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), out = []
+    const find = (where, name) => [...document.querySelectorAll(where)].find((b) => b.textContent.includes(name))
+    const go = async (where, name) => {
+      const times = [], xs = [], began = performance.now()
+      find(where, name).click()
+      while (performance.now() - began < 500) {
+        times.push(await new Promise(requestAnimationFrame))
+        const b = find(where, name), p = b && b.querySelector('[aria-hidden].absolute.inset-0')
+        if (p) { const a = p.getBoundingClientRect(), c = b.getBoundingClientRect(); xs.push([times.at(-1) - began, Math.abs(a.x - c.x) + Math.abs(a.y - c.y)]) }
+      }
+      const gaps = times.slice(1).map((t, i) => t - times[i])
+      out.push({ way: name, fps: gaps.length / gaps.reduce((a, b) => a + b, 0) * 1000, worst: Math.max(...gaps), seen: xs.filter(([, d]) => d > 2).length, done: Math.round((xs.find(([, d], i) => d < 1 && xs.slice(i).every(([, e]) => e < 1)) ?? [-1])[0]) })
+      await sleep(500)
+    }
+    for (let i = 0; i < 2; i++) {
+      for (const name of ['Creators', 'Explore', 'Liked', 'Explore']) await go('main [role=tab]', name)
+      for (const name of ['Chats', 'Discover', 'Characters', 'Discover']) await go('nav button', name)
+    }
+    return out`)
+  for (const t of r) console.log(`Pilule → ${t.way} : ${t.fps.toFixed(1)} images/s, la plus lente ${t.worst.toFixed(0)} ms, ${t.seen} images en chemin, arrivée à ${t.done} ms`)
+  expect(r.every((t) => t.done >= 0), 'elle arrive toujours').toBe(true)
+  if (process.env.JCS_REAL_SCREEN) expect(r.reduce((a, t) => a + t.fps, 0) / r.length).toBeGreaterThan(45)
+})
 it('ouvre un bot sans geler', async () => {
   const long = 'She keeps the lighthouse alone, counts the ships, and writes every name in a salt-stained book. '.repeat(60)
+  await inside('[...document.querySelectorAll("nav button")].find((x) => x.textContent.includes("Characters")).click()')
+  await until(() => ready('return [...document.querySelectorAll("main h3")].some((h) => h.textContent.endsWith("Speed test bot number 7"))'), 'mes cartes')
   const bot = (await call<{ id: string; title: string }[]>('bots', 'list')).find((b) => b.title.endsWith('number 7'))!
   await call('bots', 'update', bot.id, { personalityRaw: long + long, scenario: long, exampleDialogs: long, bio: { theme: 'grimoire', accent: null, blocks: [], manualHtml: `<p><img src="https://ella.janitorai.com/a.webp"></p><p>${long}</p>` } })
   const [first] = await call<{ id: string }[]>('messages', 'list', bot.id)
