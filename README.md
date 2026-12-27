@@ -5,10 +5,10 @@
 **Free and open source. No ads, no tracking.**
 
 <p>
-  <a href="https://github.com/AnonReifr/Evanitor/releases/latest"><img src="https://img.shields.io/github/v/release/AnonReifr/Evanitor?label=Latest&style=for-the-badge&color=f2645a&labelColor=12141f" alt="Latest version" /></a>
-  <a href="https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.exe"><img src="https://img.shields.io/badge/Windows-Download-f5f2f7?style=for-the-badge&labelColor=12141f" alt="Download for Windows" /></a>
-  <a href="https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.apk"><img src="https://img.shields.io/badge/Android-Download-f5f2f7?style=for-the-badge&labelColor=12141f&logo=android&logoColor=white" alt="Download for Android" /></a>
-  <a href="#download"><img src="https://img.shields.io/badge/Linux-Download-f5f2f7?style=for-the-badge&labelColor=12141f&logo=linux&logoColor=white" alt="Download for Linux" /></a>
+  <a href="https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.exe"><img src="./resources/page/badge-windows.svg" alt="Download for Windows" height="38" /></a>
+  <a href="https://github.com/AnonReifr/Evanitor/releases/latest/download/Evanitor.apk"><img src="./resources/page/badge-android.svg" alt="Download for Android" height="38" /></a>
+  <a href="#download"><img src="./resources/page/badge-linux.svg" alt="Download for Linux" height="38" /></a>
+  <a href="https://github.com/AnonReifr/Evanitor/releases/latest"><img src="./resources/page/badge-news.svg" alt="What’s new in the latest version" height="38" /></a>
 </p>
 
 **[Download](#download)** · **[What it does](#what-it-does)** · **[Get started](#get-started)** · **[Your data](#your-data)** · **[Problems?](#problems)** · **[Source code](#source-code)**

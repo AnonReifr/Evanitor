@@ -66,7 +66,7 @@ Tes données et ta connexion restent en place. Si GitHub ne répond pas, l'app m
 2. `npm run release` augmente le numéro de version et fabrique l'AppImage, le .deb, le .exe et l'APK. Compte quelques minutes. `npm run release -- minor` ou `-- 1.2.3` choisit le numéro. Les fichiers arrivent dans `~/.local/share/janitor-creator-studio-updates/` : ouvre l'AppImage pour l'essayer.
 3. `npm run publish` la met en ligne pour tout le monde. Les apps installées la voient dans la journée.
 
-La page est `README.md`, ses images sont dans `resources/page/`. `node scripts/page/captures.mjs` refait les images avec la vraie interface et un compte d'exemple (après `npm run ui:build`) ; `npm run publish -- code` met en ligne le code et la page, sans nouvelle version.
+La page est `README.md`, ses images sont dans `resources/page/`. `node scripts/page/captures.mjs` refait les images avec la vraie interface et un compte d'exemple (après `npm run ui:build`) ; les badges `badge-*.svg` y sont aussi, car GitHub affiche mal ceux qui viennent d’un site trop lent ; `npm run publish -- code` met en ligne le code et la page, sans nouvelle version.
 
 `npm run publish` envoie aussi le code tel qu’il est enregistré dans Git (dernier commit), sans l’historique ni le journal `docs/AVANCEMENT.txt`. Il s’arrête s’il y trouve une clé ou un chemin de ce PC. Il faut être connecté à GitHub une fois : `~/.local/share/janitor-creator-studio-tools/gh auth login`.
 
