@@ -24,7 +24,7 @@ function Fold({ label, value, open, onToggle, children }: { label: string; value
   return (
     <div>
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-12 w-full items-center gap-3 text-left text-sm">
-        <span className="shrink-0 font-medium text-white">{label}</span>
+        <span className="shrink-0 font-medium text-heading">{label}</span>
         <span className="min-w-0 flex-1 truncate text-right text-muted-foreground">{value}</span>
         <ChevronRight className={cn('size-4 shrink-0 text-faint transition-transform', open && 'rotate-90')} />
       </button>
@@ -81,7 +81,7 @@ function Memory({ chat, live, busy, modelName, options }: Pick<PanelProps, 'chat
   return (
     <section className="grid gap-3">
       <div>
-        <label htmlFor="chat-memory" className="text-base font-semibold text-white">Summary of this chat</label>
+        <label htmlFor="chat-memory" className="text-base font-semibold text-heading">Summary of this chat</label>
         <p className="mt-1 text-sm text-muted-foreground">The character reads it before every reply, as long-term memory. What you write is saved by itself.</p>
       </div>
       <p className="text-sm text-foreground tabular-nums" role="status">
@@ -119,7 +119,7 @@ export function ChatPanel({ tab, onTab, onClose, folded, onFold, chat, live, mod
         : <Loader2 className="mx-auto my-10 size-5 animate-spin text-muted-foreground" aria-label="Reading your chat settings" />
   if (small) return <Sheet open onClose={onClose} title="Chat panel" className="chat-sheet" aside={<div className="shrink-0"><TabBar value={tab} onChange={onTab} tabs={TABS} /></div>}><div data-slide className="px-2 pt-4 pb-2">{body}</div></Sheet>
   return (
-    <aside role="dialog" data-state="open" aria-label="Chat panel" className="chat-side" data-folded={folded || undefined}>
+    <aside role="dialog" data-state="open" aria-label="Chat panel" className="chat-side cut" data-folded={folded || undefined}>
       <header className="flex shrink-0 items-center gap-1 p-2">
         <Button size="icon-sm" variant="ghost" aria-label="Close the panel" title="Close" onClick={onClose}><X /></Button>
         <Button size="icon-sm" variant="ghost" aria-label={folded ? 'Unfold the panel' : 'Fold the panel'} title={folded ? 'Unfold' : 'Fold'} aria-expanded={!folded} onClick={() => onFold(!folded)}>{folded ? <Plus /> : <Minus />}</Button>

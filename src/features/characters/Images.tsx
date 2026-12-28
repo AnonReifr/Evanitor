@@ -54,7 +54,7 @@ function Tile({ image, siblings, onOpen }: { image: BotImage; siblings: BotImage
     <figure className="w-44 shrink-0">
       <button type="button" onClick={onOpen} className="relative block h-52 w-full overflow-hidden rounded-[14px] bg-well" aria-label={`Enlarge ${image.file}`}>
         <img src={thumb(image.src, 480)} alt="" loading="lazy" className={cn('size-full object-cover', image.qcStatus === 'rejected' && 'opacity-40')} />
-        {image.chosen && <span className="absolute top-1.5 left-1.5 rounded-full bg-ink/90 px-2 text-xs">Chosen</span>}
+        {image.chosen && <span className="absolute top-1.5 left-1.5 rounded-full bg-chip/90 px-2 text-xs text-on-chip">Chosen</span>}
       </button>
       <Choice label={`Quality of ${image.file}`} className="mt-1.5 h-8 w-full" value={qualityOf(image)} options={QUALITY} onChange={(v) => void update(image.id, {
         qcStatus: v === 'ok' || v === 'todo' ? v : 'rejected', qc: v === 'ok' ? ALL_GOOD : v === 'todo' || v === 'rejected' ? {} : { ...ALL_GOOD, [v]: false }

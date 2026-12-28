@@ -36,7 +36,7 @@ const Row = memo(function Row({ entry, at, last, top, open, lit, held, movable, 
       <span aria-hidden title={movable ? 'Drag to change the priority' : undefined} onPointerDown={(e) => { if (movable && e.pointerType === 'mouse' && e.button === 0) act.grab(e, at) }}
         className={cn('grid h-full w-6 shrink-0 place-items-center text-faint', movable ? 'cursor-grab touch-none' : 'opacity-30')}><GripVertical className="size-4" /></span>
       <button type="button" aria-current={open || undefined} aria-label={`Open the entry ${v.label}`} onClick={() => act.open(entry.id)} className="h-full min-w-0 flex-1 rounded-[10px] text-left">
-        <span className="block truncate text-sm font-semibold text-white">{v.label}</span>
+        <span className="block truncate text-sm font-semibold text-heading">{v.label}</span>
         <span className={cn('block truncate text-xs', note ? 'text-link' : 'text-faint')}>{note ?? (v.always ? 'Always on' : v.advanced && !v.keys.length ? 'Script' : v.keys.slice(0, 3).join(', '))}</span>
       </button>
       {team && <Writers bare of={team} field={entryPlace(entry.id)} />}

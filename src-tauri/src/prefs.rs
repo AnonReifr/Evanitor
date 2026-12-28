@@ -1,11 +1,12 @@
 //! « Compatibility mode » : désactivé par défaut, jamais imposé. À lire avant le premier appel à GTK.
 use std::path::PathBuf;
 
-use tauri::{AppHandle, Manager};
+use tauri::{window::Color, AppHandle, Manager};
 
 use crate::error::{AppError, Res};
 
 const FILE: &str = "compatibility-mode";
+const LOOK: &str = "window-colour";
 
 fn early_dir() -> Option<PathBuf> {
     #[cfg(target_os = "linux")]
@@ -99,5 +100,43 @@ pub fn set_compatibility(app: &AppHandle, on: bool) -> Res<()> {
         std::fs::remove_file(dir.join(FILE)).map_err(fail)
     } else {
         Ok(())
+    }
+}
+/// « #4455a5 » → couleur. Le fichier n'est qu'un confort : illisible, la couleur du thème par défaut.
+fn colour(text: &str) -> Option<Color> {
+    let hex = text.trim().strip_prefix('#').filter(|h| h.len() == 6 && h.is_ascii())?;
+    let part = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).ok();
+    Some(Color(part(0)?, part(2)?, part(4)?, 255))
+}
+/// La couleur de la fenêtre avant la première image : celle du thème choisi la dernière fois.
+#[cfg(desktop)]
+pub fn look(app: &AppHandle) -> Color {
+    let kept = app.path().app_config_dir().ok().and_then(|dir| std::fs::read_to_string(dir.join(LOOK)).ok());
+    kept.as_deref().and_then(colour).unwrap_or(Color(11, 12, 22, 255))
+}
+pub fn set_look(app: &AppHandle, text: &str) -> Res<()> {
+    let chosen = colour(text).ok_or_else(|| AppError::new("This isn’t a colour.", "APP"))?;
+    #[cfg(desktop)]
+    if let Some(window) = app.get_webview_window(crate::MAIN) {
+        let _ = window.set_background_color(Some(chosen));
+    }
+    #[cfg(mobile)]
+    let _ = chosen;
+    let dir = app.path().app_config_dir()?;
+    let fail = |e: std::io::Error| AppError::new(format!("The theme couldn’t be saved: {e}"), "APP");
+    std::fs::create_dir_all(&dir).map_err(fail)?;
+    std::fs::write(dir.join(LOOK), text.trim()).map_err(fail)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_a_window_colour() {
+        assert_eq!(colour("#4455a5\n"), Some(Color(0x44, 0x55, 0xa5, 255)));
+        for wrong in ["", "4455a5", "#4455a", "#4455zz", "#é455a"] {
+            assert_eq!(colour(wrong), None, "{wrong}");
+        }
     }
 }

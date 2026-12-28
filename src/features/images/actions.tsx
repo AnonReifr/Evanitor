@@ -22,7 +22,7 @@ function ForCharacter({ image, onClose }: { image: StudioImage; onClose(): void 
         <Choice label="Image type" showLabel value={slot} options={PUBLIC_SLOTS.map((t) => [t, SLOT_SPECS[t].label] as const)} onChange={(t) => { setSlot(t); localStorage.setItem(LAST, t) }} />
         <ul aria-label="Characters" className="min-h-0 flex-1 overflow-y-auto">
           {bots.map((b) => (
-            <li key={b.id}><button type="button" className="flex w-full items-center gap-3 rounded-[14px] p-2 text-left text-white hover:bg-hover" onClick={() => { onClose(); void attempt(() => api.studio.useFor(image.id, b.id, slot), `Added to ${b.title || 'this character'}.`).then(() => refresh('images', 'bots')) }}>
+            <li key={b.id}><button type="button" className="flex w-full items-center gap-3 rounded-[14px] p-2 text-left text-heading hover:bg-hover" onClick={() => { onClose(); void attempt(() => api.studio.useFor(image.id, b.id, slot), `Added to ${b.title || 'this character'}.`).then(() => refresh('images', 'bots')) }}>
               <span className="size-10 shrink-0 overflow-hidden rounded-[10px] bg-well">{b.avatarImage && <img src={thumb(b.avatarImage, 128)} alt="" className="size-full object-cover" />}</span><span className="truncate font-semibold">{b.title || 'Untitled'}</span>
             </button></li>
           ))}

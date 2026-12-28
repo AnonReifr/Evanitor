@@ -60,12 +60,12 @@ export const TagPicker = memo(function TagPicker(): ReactNode {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <label htmlFor="tag-input" className="text-sm font-medium text-white">Tags</label>
+        <label htmlFor="tag-input" className="text-sm font-medium text-heading">Tags</label>
         <span className={cn('text-xs tabular-nums', full ? 'text-link' : 'text-faint')}>{chosen.length}/{MAX_TAGS}</span>
       </div>
       <div className="glass-2 mt-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-[22px] p-2">
         {chosen.map((tag) => (
-          <span key={tag} className={cn('inline-flex h-8 items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm text-white', bot.customTags.includes(tag) ? 'border-dashed border-edge-strong' : 'border-edge bg-white/10')}>
+          <span key={tag} className={cn('inline-flex h-8 items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm text-heading', bot.customTags.includes(tag) ? 'border-dashed border-edge-strong' : 'border-edge bg-tint/10')}>
             {tag}
             <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-hover" aria-label={`Remove ${tag}`} onClick={() => remove(tag)}><X className="size-3.5" /></button>
           </span>
@@ -79,12 +79,12 @@ export const TagPicker = memo(function TagPicker(): ReactNode {
             } else if (e.key === 'Backspace' && !query && chosen.length) remove(chosen[chosen.length - 1])
           }}
           placeholder={full ? 'Tag limit reached' : 'Type a tag, press Enter'}
-          className="h-8 min-w-40 flex-1 bg-transparent px-2 text-sm text-white outline-none placeholder:text-faint" />
+          className="h-8 min-w-40 flex-1 bg-transparent px-2 text-sm text-heading outline-none placeholder:text-faint" />
       </div>
       <p className="mt-1.5 text-xs text-faint" aria-live="polite">
         {problem ?? (value ? (exact ? `Enter adds the official tag “${exact}”.` : `Enter adds “${value}” as a custom tag.`) : `${MIN_LEN} to ${MAX_LEN} characters. Dashed tags are custom.`)}
       </p>
-      {!full && q && options.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{options.slice(0, 18).map((t) => <button key={t} type="button" className="h-8 rounded-full border border-edge px-3 text-sm text-muted-foreground hover:border-edge-strong hover:text-white" onClick={() => add(t, false)}>{t}</button>)}</div>}
+      {!full && q && options.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{options.slice(0, 18).map((t) => <button key={t} type="button" className="h-8 rounded-full border border-edge px-3 text-sm text-muted-foreground hover:border-edge-strong hover:text-heading" onClick={() => add(t, false)}>{t}</button>)}</div>}
       <AddChoice label="Add one of Janitor’s tags" className="mt-2" disabled={full} options={presets.filter((t) => !bot.tags.includes(t)).map((t) => [t, t] as const)} onPick={(t) => add(t, false)} />
     </div>
   )

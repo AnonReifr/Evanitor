@@ -43,9 +43,9 @@ function TagLookup({ tag }: { tag: string }): ReactNode {
     <div className="glass-2 mb-5 flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3 text-sm">
       <Search className="size-[18px] text-link" />
       {stat ? (
-        <span className="flex-1"><b className="text-white">#{stat.tag}</b> · {formatNumber(stat.total)} bots on Janitor · the #1 has {formatNumber(stat.topChats)} chats{stat.topTitle && <> (“{stat.topTitle}”)</>}</span>
+        <span className="flex-1"><b className="text-heading">#{stat.tag}</b> · {formatNumber(stat.total)} bots on Janitor · the #1 has {formatNumber(stat.topChats)} chats{stat.topTitle && <> (“{stat.topTitle}”)</>}</span>
       ) : (
-        <span className="flex-1 text-muted-foreground">How big is the tag <b className="text-white">#{tag}</b> on Janitor?</span>
+        <span className="flex-1 text-muted-foreground">How big is the tag <b className="text-heading">#{tag}</b> on Janitor?</span>
       )}
       <ActionButton size="sm" variant="secondary" disabled={!connected} action={async () => {
         const result = await attempt(() => api.sync.tag(tag, false))
@@ -159,7 +159,7 @@ function SearchBox({ value, onChange, label, placeholder }: { value: string; onC
     <label className="glass-2 flex h-11 min-w-[200px] flex-1 items-center max-[900px]:basis-[70%] gap-2.5 rounded-full px-4 focus-within:border-edge-strong">
       <Search className="size-[18px] text-muted-foreground" />
       <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label}
-        className="h-full flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-faint" />
+        className="h-full flex-1 bg-transparent text-[15px] text-heading outline-none placeholder:text-faint" />
     </label>
   )
 }

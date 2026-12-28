@@ -7,6 +7,7 @@ import { api } from '@/platform/api'
 import { attempt, go, goBack, useUi } from '@/lib/state'
 import { setFollow, useConnected, useFollowing } from '@/lib/browse'
 import { ActionButton, Choice, Empty, Page } from '@/components/common'
+import { BigTitle } from '@/components/BigTitle'
 import { PhoneHead } from '@/components/PhoneHead'
 import { SheetField } from '@/components/Sheet'
 import { useSmall } from '@/lib/screen'
@@ -31,7 +32,7 @@ export function CreatorCard({ creator }: { creator: Creator }): ReactNode {
     <li className="glass-2 flex items-center gap-3 rounded-[18px] p-3">
       <button type="button" onClick={() => go({ name: 'creator', id: creator.id, title: creator.name })} className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] text-left hover:bg-hover">
         <CreatorFace creator={creator} />
-        <span className="min-w-0"><span className="block leading-snug font-semibold text-white [overflow-wrap:anywhere]">@{creator.name}</span>{creator.followers !== null && <span className="text-sm text-faint">{compact(creator.followers)} followers</span>}</span>
+        <span className="min-w-0"><span className="block leading-snug font-semibold text-heading [overflow-wrap:anywhere]">@{creator.name}</span>{creator.followers !== null && <span className="text-sm text-faint">{compact(creator.followers)} followers</span>}</span>
       </button>
       <FollowButton creator={creator} label={creator.name} />
     </li>
@@ -112,7 +113,7 @@ function PlainPage({ id, title, profile }: { id: string; title?: string; profile
         <header className="mt-4 mb-8 flex flex-wrap items-center gap-5 small:mt-0 small:mb-4 small:gap-3">
           <CreatorFace creator={creator} className="size-24 small:size-14" />
           <div className="min-w-0 flex-1">
-            {!small && <h1 className="page-title text-[38px]">@{creator.name}</h1>}
+            {!small && <BigTitle className="page-title text-[38px]">{`@${creator.name}`}</BigTitle>}
             <p className="mt-1 text-muted-foreground">{[creator.followers !== null && `${compact(creator.followers)} followers`, bots.total !== null && `${bots.total} ${bots.total === 1 ? 'bot' : 'bots'}`].filter(Boolean).join(' · ')}</p>
           </div>
           {!small && <FollowButton creator={creator} />}

@@ -116,7 +116,7 @@ export const BioField = memo(function BioField(): ReactNode {
   return (
     <div>
       <div className="mb-1.5 flex min-h-8 items-center gap-2">
-        <h2 className="text-sm font-medium text-white">Bio<span className="font-normal text-muted-foreground"> (optional)</span></h2>
+        <h2 className="text-sm font-medium text-heading">Bio<span className="font-normal text-muted-foreground"> (optional)</span></h2>
         <Writers field="bio" />
         {final.trim() !== '' && <CopyButton variant="ghost" size="icon-sm" className="ml-auto" title="Copy the HTML" aria-label="Copy: Bio" text={final} />}
       </div>

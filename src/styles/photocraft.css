@@ -2,12 +2,12 @@
 .craft-room {
   border-radius: 20px;
   overflow: hidden;
-  background: rgba(6, 7, 12, 0.55);
-  border: 1px solid var(--edge);
+  background: var(--room);
+  border: 1px solid var(--border);
 }
 /* Le damier : ici, l'image est transparente. */
 .craft-clear {
-  background: repeating-conic-gradient(#ffffff14 0 25%, #ffffff05 0 50%) 0 0 / 20px 20px;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--tint) 7.843%, transparent) 0 25%, color-mix(in srgb, var(--tint) 1.961%, transparent) 0 50%) 0 0 / 20px 20px;
 }
 .craft-grip {
   position: absolute;
@@ -31,8 +31,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+  background: var(--on-chip);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--shade) 50%, transparent);
 }
 /* La poignée d'avant/après reste au milieu de ce qu'on voit, même de près. */
 .craft-split {
@@ -49,19 +49,19 @@
   height: 44px;
   margin-left: -22px;
   border-radius: 50%;
-  color: var(--ink);
-  background: #fff;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  color: var(--chip);
+  background: var(--on-chip);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--shade) 50%, transparent);
 }
 .peer:focus-visible + .craft-split b {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--accent);
 }
 .craft-grip i {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--primary);
+  background: var(--on-chip);
+  border: 2px solid var(--accent);
 }
 .craft-grip i.side {
   width: 11px;
@@ -74,16 +74,16 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  color: var(--ink);
-  background: #fff;
+  color: var(--chip);
+  background: var(--on-chip);
 }
 /* Téléphone : une rangée d'outils, ou le panneau de l'un d'eux à sa place. */
 .craft-tools {
   display: flex;
   flex-shrink: 0;
   height: 60px;
-  border-top: 1px solid var(--edge);
-  background: var(--panel);
+  border-top: 1px solid var(--border);
+  background: var(--sheet);
 }
 .craft-tools button {
   display: flex;
@@ -95,7 +95,7 @@
   min-width: 0;
   font-size: 11px;
   font-weight: 500;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .craft-tools svg {
   width: 21px;
@@ -107,9 +107,9 @@
   flex-direction: column;
   flex-shrink: 0;
   height: 32%;
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--border);
   border-radius: 22px 22px 0 0;
-  background: var(--panel);
+  background: var(--sheet);
 }
 .craft-mini {
   display: grid;
@@ -118,14 +118,14 @@
   min-width: 0;
   padding: 10px 4px 9px;
   overflow: hidden;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--glass-2);
+  background: var(--field);
   font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff;
+  color: var(--title);
 }
 .craft-mini > span {
   display: grid;
@@ -137,7 +137,7 @@
 }
 .craft-mini i {
   display: block;
-  border: 1px dashed var(--edge-strong);
+  border: 1px dashed var(--border-strong);
   border-radius: 4px;
 }
 @media (max-width: 699px) {

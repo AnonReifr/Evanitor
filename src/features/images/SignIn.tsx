@@ -22,11 +22,11 @@ function Shown(page: Page): ReactNode {
   const { site, checking, asked, filled, missing } = page, { name } = SITES[site], [title, hint] = said(page)
   const frame = usePage(site, { show: (b) => api.studio.signShow(b).catch(showError), move: api.studio.signMove, hide: api.studio.signHide })
   return (
-    <section aria-label={site === 'tensor' ? 'Sign in to Tensor.Art' : 'PixAI page'} className="absolute inset-0 z-30 flex flex-col bg-ink">
+    <section aria-label={site === 'tensor' ? 'Sign in to Tensor.Art' : 'PixAI page'} className="absolute inset-0 z-30 flex flex-col bg-app">
       <div className="flex items-center gap-2 border-b border-edge px-4 py-2.5">
         {(checking || (asked && !filled)) && <Loader2 className="size-5 shrink-0 animate-spin text-link" />}
         <div className="min-w-0 flex-1 text-sm" role="status">
-          <p className="font-semibold text-white">{title}</p>
+          <p className="font-semibold text-heading">{title}</p>
           {hint && <p className={missing.length ? 'text-link' : 'text-muted-foreground'}>{hint}</p>}
         </div>
         {site === 'tensor' ? <>

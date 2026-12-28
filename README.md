@@ -77,6 +77,7 @@ The same app, laid out for a small screen. Only background removal, redraw and u
 - **Discover**: Trending, a **Creators** tab with the ones Janitor picks for you, search by name, `#tag` or `@creator`, creators’ own pages, comments with their GIFs and stickers.
 - **Create with a friend**: send a link, or invite them from Discord, then write the same character or lorebook at the same time, or each on your own time. Pass each other prompts with their settings, too. Only the owner can publish.
 - **Gallery**: your Janitor Media Library, with its folders.
+- **Two themes**: Paris 3.0, soft glass over Tokyo at dusk, and District, a neon city at night with sharp corners. Switch in one click, nothing reloads.
 - **Backup**: one ZIP with everything, which opens on any of your devices.
 
 <sub>The screenshots show the real app with made-up characters and numbers.</sub>

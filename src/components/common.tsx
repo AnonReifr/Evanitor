@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, CircleX, Info, Loader2, MoreHorizontal, ty
 import { cn } from '@/lib/utils'
 import { useSmall } from '@/lib/screen'
 import { turned, turnTo } from '@/lib/turn'
+import { BigTitle } from './BigTitle'
 import { Pill } from './Morph'
 import { PhoneHead, type Tools } from './PhoneHead'
 import { keepTyping } from './Sheet'
@@ -47,13 +48,13 @@ export function Panel({ title, actions, children, className }: { title?: ReactNo
   )
 }
 
-/** En-tête de page : petit label japonais, grand titre blanc. */
+/** En-tête de page : petit label japonais, grand titre. */
 function PageHeader({ jp, title, intro, actions, size = 'text-[48px] max-[900px]:text-[38px]' }: { jp?: string; title: string; intro?: ReactNode; actions?: ReactNode; size?: string }): ReactNode {
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {jp && <p className="jp-label mb-2" lang="ja">{jp}</p>}
-        <h1 className={cn('page-title', size)}>{title}</h1>
+        <BigTitle className={cn('page-title', size)}>{title}</BigTitle>
         {intro && <p className="mt-3 max-w-[68ch] text-muted-foreground">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -86,7 +87,7 @@ export function Page({ jp, title, intro, actions, tabs, tools, back, compact = f
             <div className="flex items-end justify-between gap-3">
               <div data-slide className="min-w-0">
                 {jp && <p className="jp-label mb-1.5" lang="ja">{jp}</p>}
-                <h1 className="page-title text-[38px]">{title}</h1>
+                <BigTitle className="page-title text-[38px]">{title}</BigTitle>
               </div>
               <div className="shrink-0">{tabs}</div>
             </div>
@@ -123,10 +124,14 @@ export function Issue({ level, children, detail }: { level: keyof typeof ISSUE; 
   )
 }
 
+/** La signature d'un thème, montrée seulement par ceux qui en ont une (styles/themes). */
+export const Mark = ({ className }: { className?: string }): ReactNode => <span aria-hidden className={cn('mark', className)} />
+
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }): ReactNode {
   return (
     <div className="rounded-[22px] border border-dashed border-edge-strong bg-card px-6 py-12 text-center">
-      <p className="text-xl font-bold text-white">{title}</p>
+      <Mark />
+      <p className="text-xl font-bold text-heading">{title}</p>
       {children && <p className="mx-auto mt-1 max-w-[56ch] text-muted-foreground">{children}</p>}
       {action && <div className="mt-4 flex justify-center gap-2">{action}</div>}
     </div>
@@ -147,7 +152,7 @@ export function Range({ id, value, min, max, step, onChange, label, disabled }: 
   const done = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
   return (
     <input id={id} type="range" aria-label={label} min={min} max={max} step={step} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))}
-      className="h-2 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-40" style={{ background: `linear-gradient(90deg, #f2645a ${done}%, rgba(255,255,255,.12) 0)`, borderRadius: 999 }} />
+      className="h-2 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-40" style={{ background: `linear-gradient(90deg, var(--decor) ${done}%, var(--track) 0)`, borderRadius: 999 }} />
   )
 }
 
@@ -173,10 +178,10 @@ export function TabBar<T extends string>({ value, tabs, plain = false, className
     if (small && line && tab) line.scrollLeft = tab.offsetLeft - (line.clientWidth - tab.offsetWidth) / 2
   }, [small, value])
   return (
-    <div ref={bar} role="tablist" className={cn(small ? 'phone-tabs' : plain ? 'isolate inline-flex gap-0.5' : 'glass-2 isolate inline-flex rounded-full p-1', className)}>
+    <div ref={bar} role="tablist" className={cn(small ? 'phone-tabs' : plain ? 'tab-bar isolate inline-flex gap-0.5' : 'tab-bar glass-2 isolate inline-flex rounded-full p-1', className)}>
       {tabs.map(([id, label]) => (
         <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => choose(id)}
-          className={small ? undefined : cn('relative h-8 rounded-full text-sm', plain ? 'px-3.5' : 'px-5', 'font-semibold transition-colors', value === id ? 'text-ink' : 'text-muted-foreground hover:bg-hover hover:text-white')}>{value === id && <Pill bar={group} on={value} stretch={stretch} className={small ? 'phone-line' : 'inset-0 rounded-full bg-white'} />}{label}</button>
+          className={small ? undefined : cn('relative h-8 rounded-full text-sm', plain ? 'px-3.5' : 'px-5', 'font-semibold transition-colors', value === id ? 'text-on-selected' : 'text-muted-foreground hover:bg-hover hover:text-heading')}>{value === id && <Pill bar={group} on={value} stretch={stretch} className={small ? 'phone-line' : 'tab-pill inset-0 rounded-full bg-selected'} />}{label}</button>
       ))}
     </div>
   )
@@ -233,7 +238,7 @@ export function SettingRow({ label, hint, htmlFor, aside, kept, stack = false, q
   return (
     <div className={cn('grid gap-x-8 gap-y-2.5 py-3.5', !stack && children && 'items-center @lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]')}>
       <div className="min-w-0">
-        <div className={cn('flex items-baseline justify-between gap-3', quiet && 'sr-only')}><span className="flex min-w-0 flex-wrap items-baseline gap-x-2"><label htmlFor={htmlFor} className="text-sm font-medium text-white">{label}</label><KeptNote at={kept} /></span>{aside}</div>
+        <div className={cn('flex items-baseline justify-between gap-3', quiet && 'sr-only')}><span className="flex min-w-0 flex-wrap items-baseline gap-x-2"><label htmlFor={htmlFor} className="text-sm font-medium text-heading">{label}</label><KeptNote at={kept} /></span>{aside}</div>
         {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
       </div>
       {children && <div className="min-w-0">{children}</div>}
@@ -244,7 +249,7 @@ export function SettingRow({ label, hint, htmlFor, aside, kept, stack = false, q
 export function SettingSwitch({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange(on: boolean): void }): ReactNode {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-6 py-3.5">
-      <span className="min-w-0"><span className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-white">{label}<KeptNote /></span>{hint && <span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span>}</span>
+      <span className="min-w-0"><span className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-heading">{label}<KeptNote /></span>{hint && <span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span>}</span>
       <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
     </label>
   )

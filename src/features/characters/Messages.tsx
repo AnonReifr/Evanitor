@@ -79,7 +79,7 @@ export const Messages = memo(function Messages({ shown, show }: { shown: Shown; 
   }
   return (
     <section id="messages">
-      <h2 className="mb-1 text-sm font-medium text-white">Initial messages<span className="text-link"> *</span> <span className="font-normal text-muted-foreground tabular-nums">({messages.length}/{MOST})</span></h2>
+      <h2 className="mb-1 text-sm font-medium text-heading">Initial messages<span className="text-link"> *</span> <span className="font-normal text-muted-foreground tabular-nums">({messages.length}/{MOST})</span></h2>
       <div className="flex items-end border-b border-edge">
         <div ref={bar} role="tablist" aria-label="Initial messages" className="phone-tabs message-tabs">
           {messages.map((m, i) => (

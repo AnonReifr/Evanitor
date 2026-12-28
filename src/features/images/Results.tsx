@@ -24,13 +24,13 @@ const saveFile = (i: StudioImage): void => void attempt(() => api.studio.downloa
 function Tile({ image: i, width, height, onOpen }: { image: StudioImage; width: number; height: number; onOpen(id: string): void }): ReactNode {
   // Trois tailles suffisent : une miniature resservie vaut mieux qu'une de plus.
   const size = width * Math.min(2, devicePixelRatio) > 720 ? 1200 : width * Math.min(2, devicePixelRatio) > 400 ? 720 : 400
-  const round = 'bg-black/60 text-white hover:bg-black/80 border-0'
+  const round = 'bg-shade/60 text-on-chip hover:bg-shade/80 border-0'
   return (
     <figure className="group/tile relative shrink-0 overflow-hidden rounded-[14px] bg-well" style={{ width, height }}>
       <button type="button" aria-label={`Open ${i.file}`} onClick={() => (i.kind === 'video' ? void attempt(() => api.studio.play(i.id)) : onOpen(i.id))} className="block size-full">
         {i.kind === 'video' ? <span className="grid size-full place-items-center text-muted-foreground"><Film className="size-9" /></span> : <img src={thumb(i.src, size)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
       </button>
-      {i.status === 'failed' && <span className="absolute top-2 left-2 rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-white">Failed</span>}
+      {i.status === 'failed' && <span className="absolute top-2 left-2 rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-on-danger">Failed</span>}
       <div className={cn('absolute right-2 bottom-2 flex gap-1.5', !MOBILE && 'opacity-0 transition-opacity group-focus-within/tile:opacity-100 group-hover/tile:opacity-100 has-[[data-state=open]]:opacity-100')}>
         <Button size={width > 260 && !MOBILE ? 'sm' : 'icon-sm'} variant="secondary" aria-label="Reuse" title="Prompt, model, LoRAs, format and seed" className={round} onClick={() => void reuseImage(i)}><RotateCcw />{width > 260 && !MOBILE && 'Reuse'}</Button>
         {!i.perso && <Button size="icon-sm" variant="secondary" aria-label="Download" title="Download" className={round} onClick={() => saveFile(i)}><Download /></Button>}
@@ -53,11 +53,11 @@ function Facts({ image: i, count }: { image: StudioImage; count: number }): Reac
   ]
   return (
     <div className="min-w-0 text-sm">
-      <p className="truncate font-semibold text-white" title={m.model}>{m.model ? nameOf(m, m.model) : 'Model not written in the file'}</p>
+      <p className="truncate font-semibold text-heading" title={m.model}>{m.model ? nameOf(m, m.model) : 'Model not written in the file'}</p>
       {m.prompt && <p className="mt-1.5 line-clamp-3 break-words text-muted-foreground" title={m.prompt}>{m.prompt}</p>}
-      {loras.length > 0 && <ul aria-label="LoRAs used" className="mt-2.5 flex flex-wrap gap-1.5">{loras.map((l) => <li key={l.name} className="flex max-w-full gap-1.5 rounded-full bg-white/8 px-2.5 py-1 text-xs text-white"><span className="truncate">{nameOf(m, l.name)}</span><span className="text-faint tabular-nums">{l.strength}</span></li>)}</ul>}
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-2.5 flex h-8 items-center gap-1.5 text-sm font-semibold text-white"><ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />Details</button>
-      {open && <dl className="mt-1 grid grid-cols-[72px_minmax(0,1fr)] gap-y-1 text-muted-foreground">{facts.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => <div key={k} className="contents"><dt className="text-faint">{k}</dt><dd className="break-words text-white tabular-nums">{v}</dd></div>)}</dl>}
+      {loras.length > 0 && <ul aria-label="LoRAs used" className="mt-2.5 flex flex-wrap gap-1.5">{loras.map((l) => <li key={l.name} className="flex max-w-full gap-1.5 rounded-full bg-tint/8 px-2.5 py-1 text-xs text-heading"><span className="truncate">{nameOf(m, l.name)}</span><span className="text-faint tabular-nums">{l.strength}</span></li>)}</ul>}
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-2.5 flex h-8 items-center gap-1.5 text-sm font-semibold text-heading"><ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />Details</button>
+      {open && <dl className="mt-1 grid grid-cols-[72px_minmax(0,1fr)] gap-y-1 text-muted-foreground">{facts.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => <div key={k} className="contents"><dt className="text-faint">{k}</dt><dd className="break-words text-heading tabular-nums">{v}</dd></div>)}</dl>}
     </div>
   )
 }
@@ -92,17 +92,17 @@ export function Working({ group: g, state }: { group: StudioGroup; state: Studio
       <div className="flex min-w-0 flex-1 flex-col py-1.5 pr-2" role="status">
         {failed ? (
           <>
-            <p className="font-semibold text-white">{ask !== null ? `This costs ${creditsText(ask * g.failed)}` : <>Failed{g.count > 1 && `: ${g.failed} of ${g.count}`}</>}</p>
+            <p className="font-semibold text-heading">{ask !== null ? `This costs ${creditsText(ask * g.failed)}` : <>Failed{g.count > 1 && `: ${g.failed} of ${g.count}`}</>}</p>
             <p className="mt-1 text-sm text-muted-foreground">{g.error}</p>
           </>
         ) : (
           <>
-            <p className="font-semibold text-white tabular-nums">{line}</p>
+            <p className="font-semibold text-heading tabular-nums">{line}</p>
             <p className="mt-1 text-sm text-muted-foreground tabular-nums">{[g.count > 1 && `Image ${Math.min(g.count, done + g.failed + 1)} of ${g.count}`, g.secondsLeft ? `about ${lasts(g.secondsLeft)} left` : ''].filter(Boolean).join(' · ')}</p>
           </>
         )}
         <p className="mt-1 truncate text-sm text-faint">{g.settings.prompt}</p>
-        {!failed && <div role="progressbar" aria-label="Progress" aria-valuenow={Math.round(((done + step) / g.count) * 100)} className="mt-auto mb-2 h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${((done + step) / g.count) * 100}%` }} /></div>}
+        {!failed && <div role="progressbar" aria-label="Progress" aria-valuenow={Math.round(((done + step) / g.count) * 100)} className="mt-auto mb-2 h-1.5 overflow-hidden rounded-full bg-tint/10"><span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${((done + step) / g.count) * 100}%` }} /></div>}
         <div className={cn('flex flex-wrap items-center gap-2', failed && 'mt-auto pt-2')}>
           {failed ? <>
             <Button size="sm" variant="secondary" onClick={() => void attempt(() => api.studio.retry(g.id))}>{ask !== null ? <>{g.failed > 1 ? 'Make them' : 'Make it'}</> : <><RotateCcw />Retry</>}</Button>
@@ -131,17 +131,17 @@ export function useFilters(): { on: boolean; body: ReactNode } {
     <SheetField label="View"><Choice label="View" className="w-full" value={view} options={LOOK} onChange={(v) => useCreate.setState({ view: v })} /></SheetField>
     <SheetField label="Words"><Input aria-label="Words in the prompt" placeholder="Words in the prompt or name" value={words} onChange={(e) => useCreate.setState({ words: e.target.value })} /></SheetField>
     {folders.length > 0 && <SheetField label="Folder"><Choice list label="Folder" className="w-full" value={folder} options={[['', 'All folders'], ...folders.map((f) => [f.name, `${f.name} (${f.count})`] as const)]} onChange={(v) => useCreate.setState({ folder: v })} /></SheetField>}
-    <label className="flex min-h-12 items-center justify-between gap-3 px-3 text-sm text-white"><span>Show perso folders<span className="block text-xs text-faint">They stay on this device.</span></span><Switch checked={perso} onCheckedChange={(v) => useCreate.setState({ perso: v })} aria-label="Show perso folders" /></label>
+    <label className="flex min-h-12 items-center justify-between gap-3 px-3 text-sm text-heading"><span>Show perso folders<span className="block text-xs text-faint">They stay on this device.</span></span><Switch checked={perso} onCheckedChange={(v) => useCreate.setState({ perso: v })} aria-label="Show perso folders" /></label>
     {on && <Button size="sm" variant="ghost" className="mt-1 self-start" onClick={clear}>Clear the filter</Button>}
   </> }
 }
 function Tools({ folders }: { folders: { name: string; count: number }[] }): ReactNode {
   const { kind, view, words, folder, perso } = useCreate()
-  const on = Boolean(words.trim() || folder || perso), pressed = 'data-[on=true]:bg-white data-[on=true]:text-ink'
+  const on = Boolean(words.trim() || folder || perso), pressed = 'data-[on=true]:bg-selected data-[on=true]:text-on-selected'
   return (
     <div className="flex items-center gap-2">
       <div role="group" aria-label="Kind" className="glass-2 inline-flex rounded-full p-1">
-        {([['', 'All'], ['image', 'Image'], ['video', 'Video']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={kind === id} onClick={() => useCreate.setState({ kind: id })} className={cn('h-8 rounded-full px-4 text-sm font-semibold max-[899px]:h-10 max-[519px]:px-3', kind === id ? 'bg-white text-ink' : 'text-muted-foreground hover:text-white')}>{label}</button>)}
+        {([['', 'All'], ['image', 'Image'], ['video', 'Video']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={kind === id} onClick={() => useCreate.setState({ kind: id })} className={cn('h-8 rounded-full px-4 text-sm font-semibold max-[899px]:h-10 max-[519px]:px-3', kind === id ? 'bg-selected text-on-selected' : 'text-muted-foreground hover:text-heading')}>{label}</button>)}
       </div>
       <div className="ml-auto flex items-center gap-1.5">
         <Button size="icon-sm" variant="ghost" aria-label="List" aria-pressed={view === 'list'} data-on={view === 'list'} className={pressed} onClick={() => useCreate.setState({ view: 'list' })}><Rows3 /></Button>
@@ -151,7 +151,7 @@ function Tools({ folders }: { folders: { name: string; count: number }[] }): Rea
           <PopoverContent align="end" className="grid gap-3">
             <Input aria-label="Words in the prompt" placeholder="Words in the prompt or name" value={words} onChange={(e) => useCreate.setState({ words: e.target.value })} />
             {folders.length > 0 && <Choice list label="Folder" showLabel value={folder} options={[['', 'All folders'], ...folders.map((f) => [f.name, `${f.name} (${f.count})`] as const)]} onChange={(v) => useCreate.setState({ folder: v })} />}
-            <label className="flex items-center justify-between gap-3 text-sm text-white"><span>Show perso folders<span className="block text-xs text-faint">They stay on this computer.</span></span><Switch checked={perso} onCheckedChange={(v) => useCreate.setState({ perso: v })} aria-label="Show perso folders" /></label>
+            <label className="flex items-center justify-between gap-3 text-sm text-heading"><span>Show perso folders<span className="block text-xs text-faint">They stay on this computer.</span></span><Switch checked={perso} onCheckedChange={(v) => useCreate.setState({ perso: v })} aria-label="Show perso folders" /></label>
             {on && <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => useCreate.setState({ words: '', folder: '', perso: false })}>Clear the filter</Button>}
           </PopoverContent>
         </Popover>

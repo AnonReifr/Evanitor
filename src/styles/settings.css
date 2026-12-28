@@ -9,19 +9,19 @@
   border-radius: 12px;
   font-size: 14px;
   text-align: left;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .settings-line:hover {
   background: var(--hover);
-  color: #fff;
+  color: var(--title);
 }
 .settings-line[aria-current] {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
   font-weight: 600;
-  color: #fff;
+  color: var(--title);
 }
 .settings-line[aria-current] svg:first-child {
-  color: var(--primary);
+  color: var(--accent);
 }
 .settings-group {
   margin-bottom: 16px;
@@ -32,15 +32,15 @@
     padding: 0 14px;
     border-radius: 0;
     font-size: 15px;
-    color: var(--foreground);
+    color: var(--text);
   }
   .settings-line + .settings-line {
-    border-top: 1px solid var(--edge);
+    border-top: 1px solid var(--border);
   }
   .settings-group {
     overflow: hidden;
-    border: 1px solid var(--edge);
+    border: 1px solid var(--border);
     border-radius: 18px;
-    background: var(--glass-2);
+    background: var(--field);
   }
 }

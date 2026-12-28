@@ -12,11 +12,11 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-left: 1px solid var(--edge);
+  border-left: 1px solid var(--border);
 }
 .lore-test {
   min-height: 0;
-  border-left: 1px solid var(--edge);
+  border-left: 1px solid var(--border);
 }
 @media (min-width: 1200px) {
   .lore-zones[data-test] {
@@ -31,14 +31,14 @@
     position: absolute;
     inset: 0;
     z-index: 5;
-    background: rgba(11, 12, 22, 0.35);
+    background: var(--scrim-soft);
   }
   .lore-test {
     position: absolute;
     inset: 0 0 0 auto;
     z-index: 6;
     width: 360px;
-    background: var(--glass-3);
+    background: var(--menu);
   }
 }
 @media (max-width: 899px) {
@@ -75,7 +75,7 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
-  color: #fff;
+  color: var(--title);
 }
 .lore-title:is(:hover, :focus) {
   background: var(--hover);
@@ -92,15 +92,15 @@
   padding: 0 12px;
   border-radius: 999px;
   font-size: 14px;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .lore-status:hover,
 .lore-status[data-state='open'] {
   background: var(--hover);
-  color: #fff;
+  color: var(--title);
 }
 .lore-status[data-dirty] {
-  color: var(--link);
+  color: var(--accent-text);
 }
 @media (max-width: 899px) {
   .lore-named {
@@ -143,30 +143,30 @@
 }
 @media (hover: hover) {
   .lore-row:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: color-mix(in srgb, var(--tint) 5%, transparent);
   }
 }
 .lore-row.is-open {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
 }
 .lore-row.is-off > button:first-of-type {
   opacity: 0.45;
 }
 .lore-row.is-held {
   z-index: 2;
-  border-color: var(--edge-strong);
-  background: #1b1e2c;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  border-color: var(--border-strong);
+  background: var(--held);
+  box-shadow: var(--shadow-held);
   transition: none;
 }
 /* Réveillée par la phrase du test. En pointillés : cela dépend du hasard ou d'un script. */
 .lore-row[data-lit] {
-  border-color: var(--primary);
-  background: rgba(242, 100, 90, 0.16);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .lore-row[data-lit='maybe'] {
   border-style: dashed;
-  background: rgba(242, 100, 90, 0.07);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .lore-chip {
@@ -175,15 +175,15 @@
   max-width: 100%;
   min-height: 30px;
   padding-left: 12px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--tint) 8%, transparent);
   font-size: 13.5px;
-  color: #fff;
+  color: var(--title);
 }
 .lore-chip.is-wrong {
-  border-color: var(--primary);
-  color: var(--link);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 .lore-chip button {
   display: grid;
@@ -195,7 +195,7 @@
   color: var(--faint);
 }
 .lore-chip button:hover {
-  color: #fff;
+  color: var(--title);
 }
 .lore-chip svg {
   width: 14px;
@@ -208,14 +208,14 @@
 /* Une copie invisible du texte, dans la même case, donne sa hauteur à la zone de saisie. */
 .lore-grow {
   display: grid;
-  border: 1px solid var(--input);
+  border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--card);
+  background: var(--field);
   font-size: 15px;
   line-height: 1.6;
 }
 .lore-grow:focus-within {
-  border-color: var(--edge-strong);
+  border-color: var(--border-strong);
 }
 .lore-grow::after {
   content: attr(data-text);
@@ -235,18 +235,18 @@
   letter-spacing: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #f5f2f7;
+  color: var(--text);
 }
 
 .lore-swatch {
   width: 34px;
   height: 34px;
-  border: 3px solid #12141f;
+  border: 3px solid var(--sheet);
   border-radius: 50%;
   background-clip: padding-box;
 }
 .lore-swatch[aria-checked='true'] {
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--title);
 }
 .phone .lore-swatch {
   min-width: 48px;
@@ -257,7 +257,7 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--border);
   background: var(--well);
   font-family: ui-monospace, monospace;
   font-size: 13px;
@@ -278,8 +278,8 @@
   left: 0;
   height: 20px;
   margin-top: 12px;
-  border-right: 3px solid var(--primary);
-  background: rgba(242, 100, 90, 0.25);
+  border-right: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .lore-json textarea {
   flex: 1;
@@ -290,7 +290,7 @@
   background: none;
   font: inherit;
   white-space: pre;
-  color: #f5f2f7;
+  color: var(--text);
 }
 .lore-json pre {
   padding-bottom: 40vh;

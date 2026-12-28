@@ -78,7 +78,7 @@ export function BotCard({ title, image, tokens, chats, messages, description, ta
   const about = useMemo(() => plainText(description ?? '').slice(0, 400), [description])
   const style = theme && { '--bar': theme.bar, '--bar-text': theme.text, '--card-accent': theme.accent } as CSSProperties
   return (
-    <article className="bot-card" data-theme={theme?.id} style={style}>
+    <article className="bot-card cut" data-theme={theme?.id} style={style}>
       {/* Couvre la carte : elle s'ouvre d'un clic n'importe où, et au clavier. */}
       {onOpen && <button type="button" className="bot-open" data-opens={opens} aria-label={name} onClick={onOpen} />}
       <div className={onOpen ? 'bot-head cursor-pointer' : 'bot-head'} title={name} onClick={onOpen}>
@@ -116,11 +116,11 @@ const short = (n: number | null): string => (n === null ? '–' : n < 1000 ? Str
 /** Même taille que la vraie carte : rien ne bouge quand elle arrive. */
 export function BotCardSkeleton(): ReactNode {
   return (
-    <div className="bot-card animate-pulse" aria-hidden="true">
-      <div className="bot-head"><span className="h-3 w-3/4 rounded-full bg-white/10" /></div>
-      <div className="bot-img bg-white/5" />
+    <div className="bot-card cut animate-pulse" aria-hidden="true">
+      <div className="bot-head"><span className="h-3 w-3/4 rounded-full bg-tint/10" /></div>
+      <div className="bot-img bg-tint/5" />
       <div className="bot-text"><div className="bot-creator" /><div className="bot-desc" /></div>
-      <div className="bot-foot"><span className="h-2.5 w-1/3 rounded-full bg-white/10" /></div>
+      <div className="bot-foot"><span className="h-2.5 w-1/3 rounded-full bg-tint/10" /></div>
     </div>
   )
 }

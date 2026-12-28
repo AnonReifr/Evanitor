@@ -20,7 +20,7 @@ export const useShared = create<{ open: boolean; board: string }>(() => ({ open:
 /** L'avatar Janitor d'une personne ; sa première lettre si elle n'en a pas. */
 function Face({ person, className = 'size-7' }: { person: TeamPerson; className?: string }): ReactNode {
   return (
-    <span title={person.me ? `${person.name} (you)` : person.name} className={cn('grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-panel bg-well text-xs font-bold text-white', className)}>
+    <span title={person.me ? `${person.name} (you)` : person.name} className={cn('grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-sheet bg-well text-xs font-bold text-heading', className)}>
       {person.avatar ? <img src={person.avatar} alt={person.name} className="size-full object-cover" /> : person.name.charAt(0).toUpperCase()}
     </span>
   )
@@ -117,14 +117,14 @@ export function Together({ kind, id, around, follow = false, short = false }: { 
             </DialogDescription>
           </DialogHeader>
           {team.link && (
-            <button type="button" onClick={() => copyLink(team.link!)} title="Copy the link" className="flex min-h-14 w-full items-center gap-3 rounded-[18px] border border-edge bg-well px-4 py-3 text-left font-semibold text-white hover:border-edge-strong">
+            <button type="button" onClick={() => copyLink(team.link!)} title="Copy the link" className="flex min-h-14 w-full items-center gap-3 rounded-[18px] border border-edge bg-well px-4 py-3 text-left font-semibold text-heading hover:border-edge-strong">
               <span className="min-w-0 flex-1 break-all select-all">{team.link}</span><CopyIcon done={copied} className="size-4 text-muted-foreground" />
             </button>
           )}
-          {team.link && discord?.open && <p className="text-sm text-muted-foreground">Or in Discord: open a chat, press <b className="text-white">+</b>, then invite them to Evanitor.</p>}
+          {team.link && discord?.open && <p className="text-sm text-muted-foreground">Or in Discord: open a chat, press <b className="text-heading">+</b>, then invite them to Evanitor.</p>}
           {team.people.length > 0 && (
             <ul aria-label="People here" className="grid gap-2">
-              {team.people.map((p) => <li key={p.id} className="flex items-center gap-3"><Face person={p} className="size-9" /><span className="min-w-0 flex-1 truncate text-white">{p.name}{p.me && <span className="text-faint"> (you)</span>}</span><span className="text-sm text-faint">{p.owner ? 'Owner' : 'Helping'}</span></li>)}
+              {team.people.map((p) => <li key={p.id} className="flex items-center gap-3"><Face person={p} className="size-9" /><span className="min-w-0 flex-1 truncate text-heading">{p.name}{p.me && <span className="text-faint"> (you)</span>}</span><span className="text-sm text-faint">{p.owner ? 'Owner' : 'Helping'}</span></li>)}
             </ul>
           )}
           {waits(team) && <p className="text-sm text-muted-foreground">{waits(team)}</p>}

@@ -21,7 +21,7 @@ export function Viewer({ images, at, onMove, onClose }: { images: StudioImage[];
   return (
     <Primitive.Root open onOpenChange={(open) => !open && onClose()}>
       <Primitive.Portal>
-        <Primitive.Overlay className="fixed inset-0 z-50 bg-black/85" />
+        <Primitive.Overlay className="fixed inset-0 z-50 bg-shade/85" />
         <Primitive.Content aria-describedby={undefined} className="fixed inset-0 z-50 flex flex-col outline-none" onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
           onInteractOutside={(e) => { if ((e.target as Element | null)?.closest('[data-sonner-toaster]')) e.preventDefault() }}>
           <Primitive.Title className="sr-only">Image {index + 1} of {images.length}</Primitive.Title>

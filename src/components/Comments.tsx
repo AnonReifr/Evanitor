@@ -55,10 +55,10 @@ function Comment({ review, owner, isReply = false, onRemoved }: { review: Review
   const answer = (r: Review): ReactNode => <Comment key={r.id} review={r} owner={owner} isReply onRemoved={() => replies.refetch()} />
   const visit = (): void => go({ name: 'creator', id: review.userId, title: review.userName })
   if (small) return (
-    <li className={cn(isReply ? 'pt-2.5' : 'py-3')}>
+    <li className={cn('comment', isReply ? 'pt-2.5' : 'py-3')}>
       <div className="flex min-h-8 items-center gap-2 text-sm">
-        <button type="button" data-bare onClick={visit} className="relative flex min-w-0 items-center gap-2 font-semibold text-white after:absolute after:-inset-2 after:content-['']"><CreatorFace creator={review} className="size-8" /><span className="truncate">@{review.userName}</span></button>
-        {review.positive !== null && (review.positive ? <ThumbsUp className="size-3.5 shrink-0 text-white" aria-label="Recommends it" /> : <ThumbsDown className="size-3.5 shrink-0 text-faint" aria-label="Doesn’t recommend it" />)}
+        <button type="button" data-bare onClick={visit} className="relative flex min-w-0 items-center gap-2 font-semibold text-heading after:absolute after:-inset-2 after:content-['']"><CreatorFace creator={review} className="size-8" /><span className="truncate">@{review.userName}</span></button>
+        {review.positive !== null && (review.positive ? <ThumbsUp className="size-3.5 shrink-0 text-heading" aria-label="Recommends it" /> : <ThumbsDown className="size-3.5 shrink-0 text-faint" aria-label="Doesn’t recommend it" />)}
         <span className="shrink-0 text-xs text-faint">{shortDate(review.at)}</span>
         {owner && !isReply ? <ActionButton size="icon-sm" variant="ghost" className="-my-1 ml-auto" aria-label={review.pinned ? 'Unpin the comment' : 'Pin the comment'} action={pin}><Pin className={cn('size-4', review.pinned ? 'fill-primary text-primary' : 'text-faint')} /></ActionButton>
           : review.pinned && <Pin className="size-3.5 shrink-0 fill-primary text-primary" aria-label="Pinned" />}
@@ -82,10 +82,10 @@ function Comment({ review, owner, isReply = false, onRemoved }: { review: Review
     </li>
   )
   return (
-    <li className={cn(!isReply && 'glass-2 rounded-[18px] p-4')}>
+    <li className={cn('comment', !isReply && 'glass-2 rounded-[18px] p-4')}>
       <div className="flex items-center gap-2.5 text-sm">
-        <button type="button" onClick={() => go({ name: 'creator', id: review.userId, title: review.userName })} className="flex min-w-0 items-center gap-2.5 rounded-full pr-2 font-semibold text-white hover:bg-hover"><CreatorFace creator={review} className="size-8" /><span className="truncate">@{review.userName}</span></button>
-        {review.positive !== null && (review.positive ? <ThumbsUp className="size-4 text-white" aria-label="Recommends it" /> : <ThumbsDown className="size-4 text-faint" aria-label="Doesn’t recommend it" />)}
+        <button type="button" onClick={() => go({ name: 'creator', id: review.userId, title: review.userName })} className="flex min-w-0 items-center gap-2.5 rounded-full pr-2 font-semibold text-heading hover:bg-hover"><CreatorFace creator={review} className="size-8" /><span className="truncate">@{review.userName}</span></button>
+        {review.positive !== null && (review.positive ? <ThumbsUp className="size-4 text-heading" aria-label="Recommends it" /> : <ThumbsDown className="size-4 text-faint" aria-label="Doesn’t recommend it" />)}
         <span className="text-faint">{review.at && formatDate(review.at)}{review.pinned && ' · pinned'}</span>
       </div>
       <div className="mt-1.5 break-words"><Said review={review} /></div>
@@ -142,15 +142,15 @@ export function Comments({ characterId, ready, owner }: { characterId: string; r
       }}>
         <Textarea value={text} onChange={(e) => setText(e.target.value)} onFocus={() => setWriting(true)} rows={open ? 2 : 1} maxLength={2048} placeholder={small ? 'Write a comment…' : 'Write a comment. It’s public on Janitor.'} aria-label="Write a comment" className={cn(!open && 'min-h-11 rounded-full py-2.5')} />
         {open && <div className="mt-2 flex items-center justify-end gap-1">
-          <Button type="button" size="icon-sm" variant="ghost" aria-pressed={positive} aria-label="I recommend it" title="I recommend it" onClick={() => setPositive(true)}><ThumbsUp className={cn(positive && 'fill-white text-white')} /></Button>
-          <Button type="button" size="icon-sm" variant="ghost" aria-pressed={!positive} aria-label="I don’t recommend it" title="I don’t recommend it" onClick={() => setPositive(false)}><ThumbsDown className={cn(!positive && 'fill-white text-white')} /></Button>
+          <Button type="button" size="icon-sm" variant="ghost" aria-pressed={positive} aria-label="I recommend it" title="I recommend it" onClick={() => setPositive(true)}><ThumbsUp className={cn(positive && 'fill-heading text-heading')} /></Button>
+          <Button type="button" size="icon-sm" variant="ghost" aria-pressed={!positive} aria-label="I don’t recommend it" title="I don’t recommend it" onClick={() => setPositive(false)}><ThumbsDown className={cn(!positive && 'fill-heading text-heading')} /></Button>
           <Button type="submit" size="sm" variant="secondary" disabled={!ready || !text.trim()}>Comment</Button>
         </div>}
       </form>
       {list.isError && <Empty title="The comments couldn’t be read" action={<Button variant="secondary" onClick={() => void list.refetch()}>Try again</Button>}>{list.error.message}</Empty>}
       {ready && list.isPending && <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Reading comments" />}
       {list.isSuccess && items.length === 0 && <p className="glass-2 rounded-[18px] px-4 py-6 text-center text-sm text-muted-foreground">No comments yet.</p>}
-      <ul aria-label="Comments" className={small ? 'divide-y divide-edge' : 'space-y-2'}>{items.map((r) => <Comment key={r.id} review={r} owner={owner} onRemoved={reload} />)}</ul>
+      <ul aria-label="Comments" className={small ? 'comments divide-y divide-edge' : 'comments space-y-2'}>{items.map((r) => <Comment key={r.id} review={r} owner={owner} onRemoved={reload} />)}</ul>
       {list.hasNextPage && <div className="mt-4 flex justify-center"><Button variant="secondary" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{list.isFetchingNextPage && <Loader2 className="animate-spin" />}Show more comments</Button></div>}
     </section>
   )

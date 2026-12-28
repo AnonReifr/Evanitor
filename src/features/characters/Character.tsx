@@ -39,7 +39,7 @@ import { CopyButton } from '@/components/Morph'
 function Block({ id, title, required, children }: { id?: string; title: string; required?: boolean; children: ReactNode }): ReactNode {
   return (
     <section id={id}>
-      <h2 className="mb-2 text-sm font-medium text-white">{title}{required && <span className="text-link"> *</span>}</h2>
+      <h2 className="mb-2 text-sm font-medium text-heading">{title}{required && <span className="text-link"> *</span>}</h2>
       {children}
     </section>
   )
@@ -86,7 +86,7 @@ const Rating = memo(function Rating(): ReactNode {
     <button type="button" role="radio" aria-checked={nsfw === value} onClick={() => patch({ nsfw: value })}
       className={cn('flex flex-1 items-center gap-3 rounded-[18px] border px-4 py-3 text-left', nsfw === value ? 'border-primary bg-primary/10' : 'glass-2 hover:border-edge-strong')}>
       <span className={cn('grid size-5 shrink-0 place-items-center rounded-full border-2', nsfw === value ? 'border-primary' : 'border-edge-strong')}>{nsfw === value && <span className="size-2.5 rounded-full bg-primary" />}</span>
-      <span><span className="block font-semibold text-white">{title}</span><span className="text-sm text-faint">{sub}</span></span>
+      <span><span className="block font-semibold text-heading">{title}</span><span className="text-sm text-faint">{sub}</span></span>
     </button>
   )
   return (
@@ -115,7 +115,7 @@ const Personality = memo(function Personality(): ReactNode {
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-3">
-        {!single && <><h2 className="text-sm font-medium text-white">Personality <span className="text-link">*</span></h2>
+        {!single && <><h2 className="text-sm font-medium text-heading">Personality <span className="text-link">*</span></h2>
           <span className="text-xs text-muted-foreground tabular-nums">{tokens === null ? '…' : formatNumber(tokens)} tokens</span>
           <CopyButton variant="ghost" size="icon-sm" aria-label="Copy the personality" text={text} /></>}
         <Choice label="Write the personality in" className="ml-auto" value={single ? 'text' : 'sections'} onChange={change} options={[['text', 'One text'], ['sections', 'Sections']]} />
@@ -176,7 +176,7 @@ const LinkedLorebooks = memo(function LinkedLorebooks(): ReactNode {
       <div className="flex flex-wrap items-center gap-2">
         {linked.map((id) => {
           const name = all.find((l) => l.janitorId === id)?.name ?? 'Unknown lorebook'
-          return <span key={id} className="inline-flex h-9 items-center gap-1 rounded-full border border-edge bg-white/10 pr-1 pl-4 text-sm text-white">{name}<button type="button" className="grid size-7 place-items-center rounded-full hover:bg-hover" aria-label={`Unlink ${name}`} onClick={() => patch({ lorebooks: linked.filter((x) => x !== id) })}><X className="size-3.5" /></button></span>
+          return <span key={id} className="inline-flex h-9 items-center gap-1 rounded-full border border-edge bg-tint/10 pr-1 pl-4 text-sm text-heading">{name}<button type="button" className="grid size-7 place-items-center rounded-full hover:bg-hover" aria-label={`Unlink ${name}`} onClick={() => patch({ lorebooks: linked.filter((x) => x !== id) })}><X className="size-3.5" /></button></span>
         })}
         {free.length > 0 && <AddChoice label="Add a lorebook" options={free.map((l) => [l.janitorId, l.name || 'Untitled'] as const)} onPick={(id) => patch({ lorebooks: [...linked, id] })} />}
         {all.length === 0 && <p className="text-sm text-muted-foreground">None on your account yet. Published lorebooks show up here.</p>}
@@ -338,7 +338,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
         <div className="mx-auto grid max-w-[1060px] grid-cols-[minmax(0,1fr)_230px] gap-10 max-[1100px]:gap-6 max-[899px]:block">
           <div className="grid min-w-0 gap-8 small:gap-6">
             {small ? <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <p className="mr-auto text-sm text-muted-foreground tabular-nums"><b className="text-white">{permanent === null ? '…' : formatNumber(permanent)}</b> tokens{heavy && <span className="text-link">, over 2,500</span>}<span role="status" className={cn('block', saving === 'error' ? 'text-link' : 'text-faint')}>{SAVING[saving]}</span></p>
+              <p className="mr-auto text-sm text-muted-foreground tabular-nums"><b className="text-heading">{permanent === null ? '…' : formatNumber(permanent)}</b> tokens{heavy && <span className="text-link">, over 2,500</span>}<span role="status" className={cn('block', saving === 'error' ? 'text-link' : 'text-faint')}>{SAVING[saving]}</span></p>
               {guest ? <span className="text-sm text-muted-foreground">Only @{guest} can publish</span> : seen}
               {trial}
               <Together kind="bot" id={bot.id} around={switchTeam} follow />
@@ -360,7 +360,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
             <Rating />
             {whole && <>
             <div className="border-t border-edge pt-7">
-              <h2 className="text-2xl font-semibold text-white">Definition</h2>
+              <h2 className="text-2xl font-semibold text-heading">Definition</h2>
               <p className="mt-1 text-sm text-muted-foreground">What the model reads to play the character.</p>
             </div>
             <Personality />
@@ -381,7 +381,7 @@ export function Character({ startTool }: { startTool?: BotTool }): ReactNode {
         </div>
       </div>
       {!small && <footer className="glass-3 absolute right-6 bottom-5 flex items-center justify-end gap-3 rounded-[24px] py-2.5 pr-2.5 pl-5 max-[899px]:right-3 max-[899px]:left-3">
-        <p className="text-sm text-muted-foreground tabular-nums"><b className="text-white">{permanent === null ? '…' : formatNumber(permanent)}</b> tokens{heavy && <span className="text-link">, over 2,500</span>}<span className="text-faint max-[899px]:hidden" title="With the first message and the example dialogs"> · {total === null ? '…' : formatNumber(total)} in total</span></p>
+        <p className="text-sm text-muted-foreground tabular-nums"><b className="text-heading">{permanent === null ? '…' : formatNumber(permanent)}</b> tokens{heavy && <span className="text-link">, over 2,500</span>}<span className="text-faint max-[899px]:hidden" title="With the first message and the example dialogs"> · {total === null ? '…' : formatNumber(total)} in total</span></p>
         <span role="status" className={cn('text-sm', saving === 'error' ? 'text-link' : 'text-faint')}>{SAVING[saving]}</span>
         {guest ? <span className="pr-3 text-sm text-muted-foreground">Only @{guest} can publish</span> : <>
         {seen}

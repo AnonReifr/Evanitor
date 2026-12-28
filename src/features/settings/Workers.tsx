@@ -53,8 +53,8 @@ function Journal(): ReactNode {
         {log.map((e) => (
           <li key={e.id}>
             <details className="group">
-              <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5 text-sm hover:text-white [&::-webkit-details-marker]:hidden">
-                <span className="text-faint tabular-nums">{formatDateTime(e.at)}</span><span className="text-white">{e.action}</span><span className="text-muted-foreground">{e.field}{e.botTitle && `, ${e.botTitle}`}</span>
+              <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5 text-sm hover:text-heading [&::-webkit-details-marker]:hidden">
+                <span className="text-faint tabular-nums">{formatDateTime(e.at)}</span><span className="text-heading">{e.action}</span><span className="text-muted-foreground">{e.field}{e.botTitle && `, ${e.botTitle}`}</span>
                 <span className={e.ok ? 'ml-auto text-faint' : 'ml-auto text-link'}>{e.ok ? 'Sent' : `Failed. ${e.detail}`}</span>
               </summary>
               <div className="grid gap-3 pb-4 sm:grid-cols-2">

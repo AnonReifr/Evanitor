@@ -146,7 +146,7 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
   const tools = (
     <>
       <Together kind="lorebook" id={doc.id} around={draft.switching} short={narrow} />
-      <Button variant={narrow ? 'ghost' : 'secondary'} size={narrow ? 'icon' : 'default'} aria-label="Test" aria-pressed={testing} className={cn(testing && !narrow && 'bg-white/15 text-white')} onClick={() => showTest(!testing)}><FlaskConical />{!narrow && 'Test'}</Button>
+      <Button variant={narrow ? 'ghost' : 'secondary'} size={narrow ? 'icon' : 'default'} aria-label="Test" aria-pressed={testing} className={cn(testing && !narrow && 'bg-tint/15 text-heading')} onClick={() => showTest(!testing)}><FlaskConical />{!narrow && 'Test'}</Button>
       <More plain={narrow} label="Lorebook actions" items={loreMenu({ id: doc.id, janitorId: doc.janitorId, name: doc.title }, (p) => { setFile(null); setPanel(p) }, home)} />
     </>
   )
@@ -177,7 +177,7 @@ export default function Editor({ id, entry, panel: wanted }: { id: string; entry
             {full && shown && (
               <div className="flex shrink-0 items-center gap-2 border-b border-edge px-2 py-1">
                 <Button variant="ghost" size="icon" aria-label="Back to the entries" onClick={() => { if (!useUi.getState().back()) go({ name: 'lorebook', id }) }}><ArrowLeft /></Button>
-                <p className="mr-auto min-w-0 truncate text-sm font-semibold text-white">{view(shown).label}</p>
+                <p className="mr-auto min-w-0 truncate text-sm font-semibold text-heading">{view(shown).label}</p>
                 {team && <Writers bare of={team.id} field={entryPlace(shown.id)} />}
                 <Switch checked={view(shown).on} onCheckedChange={(on) => change(shown.id, { enabled: on })} aria-label="Active" />
                 <More plain label="Entry actions" items={[
@@ -255,7 +255,7 @@ function Status({ draft, broken, short, onJson, onClash }: { draft: Draft; broke
             <DropdownMenuLabel className="px-2 pt-2 pb-1 text-xs font-semibold text-faint">{day}</DropdownMenuLabel>
             {some.map((v) => (
               <DropdownMenuItem key={v.number} onSelect={() => void load(v.number)}>
-                <span className="font-semibold text-white">v{v.number}</span>
+                <span className="font-semibold text-heading">v{v.number}</span>
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">{v.note}</span>
                 <span className="shrink-0 text-xs text-faint">{v === live ? 'Published' : v.at ? new Date(v.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''}</span>
               </DropdownMenuItem>

@@ -72,7 +72,9 @@ class ListenArgs {
 }
 
 private const val HOME = "https://janitorai.com/"
+/** Sans thème choisi : le fond de Paris 3.0. */
 private val INK = Color.rgb(11, 12, 22)
+private const val LOOK = "look"
 
 /** Dit à l'app que la page répond, puis quand Janitor a répondu à l'enregistrement d'une fiche : son adresse et son code, rien d'autre. */
 private const val OBSERVE = """(() => {
@@ -95,6 +97,8 @@ class JanitorPlugin(private val activity: Activity) : Plugin(activity) {
     private lateinit var app: WebView
     private lateinit var root: ViewGroup
     private var events: Channel? = null
+    /** La couleur du thème : elle se voit derrière les barres du système, et avant la première image. */
+    private var ink = INK
 
     /** La page Janitor et sa barre du haut. */
     private var panel: LinearLayout? = null
@@ -112,9 +116,10 @@ class JanitorPlugin(private val activity: Activity) : Plugin(activity) {
 
     override fun load(webView: WebView) {
         app = webView
+        ink = activity.getPreferences(Activity.MODE_PRIVATE).getInt(LOOK, INK)
         activity.runOnUiThread {
             root = activity.findViewById(android.R.id.content)
-            root.setBackgroundColor(INK)
+            root.setBackgroundColor(ink)
             // Encoche, barres du système et clavier : l'app s'arrête où ils commencent.
             ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -162,11 +167,20 @@ class JanitorPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve()
     }
 
+    /** Le thème change : les barres du système suivent tout de suite, et au prochain démarrage. */
+    @Command
+    fun look(invoke: Invoke) = onUi(invoke) {
+        ink = Color.parseColor(invoke.getArgs().getString("bg"))
+        activity.getPreferences(Activity.MODE_PRIVATE).edit().putInt(LOOK, ink).apply()
+        root.setBackgroundColor(ink)
+        invoke.resolve()
+    }
+
     // ───────────── Vues web ─────────────
     @SuppressLint("SetJavaScriptEnabled")
     private fun webView(): WebView {
         val view = WebView(activity)
-        view.setBackgroundColor(INK)
+        view.setBackgroundColor(ink)
         view.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -324,7 +338,7 @@ class JanitorPlugin(private val activity: Activity) : Plugin(activity) {
             page = view
             panel = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundColor(INK)
+                setBackgroundColor(ink)
                 visibility = View.INVISIBLE
                 addView(bar(), LinearLayout.LayoutParams.MATCH_PARENT, dp(56.0))
                 addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))

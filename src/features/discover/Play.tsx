@@ -41,7 +41,7 @@ export default function Play({ page: start, url, tabs }: { page: 'chats' | 'foll
         <Button size="icon-sm" variant="ghost" aria-label="Back" disabled={!page?.canGoBack} onClick={() => navigate('back')}><ArrowLeft /></Button>
         <Button size="icon-sm" variant="ghost" aria-label="Forward" disabled={!page?.canGoForward} onClick={() => navigate('forward')}><ArrowRight /></Button>
         <Button size="icon-sm" variant="ghost" aria-label="Reload" onClick={() => navigate('reload')}>{page?.loading ? <Loader2 className="animate-spin" /> : <RotateCw />}</Button>
-        <p className="ml-2 min-w-0 flex-1 truncate text-sm font-medium text-white max-[899px]:hidden">{page?.title || 'Janitor'}</p>
+        <p className="ml-2 min-w-0 flex-1 truncate text-sm font-medium text-heading max-[899px]:hidden">{page?.title || 'Janitor'}</p>
         {start === 'chats' && <p className="hidden shrink-0 text-xs text-faint min-[1100px]:block">Real Janitor chats: they count, and use your Janitor proxy settings.</p>}
       </div>
       {/* Emplacement de la page Janitor, posée par-dessus par le process principal. */}

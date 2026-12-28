@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Bell, ChevronRight, Cloud, Cpu, DatabaseBackup, Heart, Image, Info, LogOut, MessageCircle, Palette, ScrollText, Search, SlidersHorizontal, Trash2, Upload, UserRound, Wrench, type LucideIcon } from 'lucide-react'
+import { Bell, ChevronRight, Cloud, Cpu, DatabaseBackup, Heart, Image, Info, LogOut, type LucideIcon, MessageCircle, Paintbrush, Palette, ScrollText, Search, SlidersHorizontal, Trash2, Upload, UserRound, Wrench } from 'lucide-react'
 import type { Settings, StudioSite } from '@shared/types'
 import { SITES } from '@rules/create'
 import { DEFAULT_NEGATIVE } from '@rules/images'
@@ -14,6 +14,8 @@ import { GoogleHint, SavedSignIn } from '@/components/Credentials'
 import { dayOf } from '@/lib/format'
 import { RichText } from '@/components/RichText'
 import { useSmall } from '@/lib/screen'
+import { useTheme } from '@/lib/theme'
+import { ThemePicker } from './ThemePicker'
 import { LEVELS, setMotion, useMotion, type Level } from '@/lib/motion'
 import { ChatSettingsPanel, type ChatSection } from './ChatSettings'
 import { Button } from '@/components/ui/button'
@@ -49,7 +51,7 @@ function Account({ settings }: { settings: Settings }): ReactNode {
         <SavedSignIn />
       </SettingGroup>
       <details className="group">
-        <summary className="cursor-pointer px-1 text-sm text-muted-foreground hover:text-white">Page addresses, only if Janitor moves its pages</summary>
+        <summary className="cursor-pointer px-1 text-sm text-muted-foreground hover:text-heading">Page addresses, only if Janitor moves its pages</summary>
         <div className="mt-3"><SettingGroup hint={<>{'{param}'} becomes the UUID or the tag.</>}>
           {(Object.entries({ home: 'Home', login: 'Sign in', myCharacters: 'My Characters', create: 'Create character', media: 'Media Library', bot: 'Bot page', search: 'Tag search', lorebooks: 'Scripts & Lorebooks' }) as [keyof Settings['pages'], string][]).map(([key, label]) => (
             <PageUrl key={key} settings={settings} name={key} label={label} />
@@ -80,7 +82,7 @@ function Sharing(): ReactNode {
   )
 }
 const Copyable = ({ text }: { text: string }): ReactNode => (
-  <div className="flex items-center gap-2"><code className="min-w-0 flex-1 rounded-[12px] bg-well px-3 py-2.5 text-[13px] break-all text-white select-text">{text}</code><CopyButton variant="secondary" size="sm" className="px-2.5" text={text}>Copy</CopyButton></div>
+  <div className="flex items-center gap-2"><code className="min-w-0 flex-1 rounded-[12px] bg-well px-3 py-2.5 text-[13px] break-all text-heading select-text">{text}</code><CopyButton variant="secondary" size="sm" className="px-2.5" text={text}>Copy</CopyButton></div>
 )
 function Workflows(): ReactNode {
   const flows = useFlows(), hidden = useHidden()
@@ -89,7 +91,7 @@ function Workflows(): ReactNode {
     <SettingRow stack label="Workflows" hint="In ComfyUI: Workflow menu > Export (API). The app finds the prompt, the model, the LoRAs and the sizes by itself.">
       <ul aria-label="Workflows" className="mb-2 grid gap-1">
         {flows.filter((f) => f.engine === 'comfy' && !hidden.has(f.id)).map((f) => (
-          <li key={f.id} className="flex h-11 items-center gap-3 rounded-[12px] bg-white/5 pr-1.5 pl-3.5 text-sm"><span className="min-w-0 flex-1 truncate text-white">{f.name}</span><span className="text-faint">{MODES[f.mode]}</span>
+          <li key={f.id} className="flex h-11 items-center gap-3 rounded-[12px] bg-tint/5 pr-1.5 pl-3.5 text-sm"><span className="min-w-0 flex-1 truncate text-heading">{f.name}</span><span className="text-faint">{MODES[f.mode]}</span>
             {f.mine ? <Button size="icon-sm" variant="ghost" aria-label={`Remove ${f.name}`} onClick={() => removeLater([f.id], `“${f.name}” removed.`, async () => { await api.studio.removeFlow(f.id); refresh('studioFlows') })}><Trash2 /></Button> : <span className="w-8" />}
           </li>
         ))}
@@ -160,7 +162,7 @@ function About(): ReactNode {
             <div className="text-sm leading-relaxed text-foreground select-text">{found.notes ? <RichText text={found.notes} /> : 'No notes for this version.'}</div>
             <div className="mt-4 flex items-center gap-3">
               <ActionButton disabled={progress !== null} action={installUpdate}>{state.how === 'page' ? 'Download on GitHub' : progress === null ? 'Update' : `Downloading… ${progress}%`}</ActionButton>
-              {progress !== null && <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${progress}%` }} /></span>}
+              {progress !== null && <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-tint/10"><span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${progress}%` }} /></span>}
             </div>
             <p className="mt-3 text-sm text-faint">{state.how === 'page' ? 'This copy was installed with the .deb package. Install the new one the same way.' : MOBILE ? 'Android’s installer opens. Your data stays.' : 'The app reopens by itself. Your data stays.'}</p>
           </div>
@@ -219,21 +221,21 @@ function Backup({ settings }: { settings: Settings }): ReactNode {
 const SECTIONS = [
   ['chat', 'Replies', MessageCircle], ['prompt', 'Instructions', ScrollText], ['look', 'Chat look', Palette],
   ['comfy', 'ComfyUI', Image], ['online', 'Online engines', Cloud],
-  ['general', 'General', SlidersHorizontal], ['backup', 'Backup', DatabaseBackup], ['about', 'About and updates', Info],
+  ['theme', 'Theme', Paintbrush], ['general', 'General', SlidersHorizontal], ['backup', 'Backup', DatabaseBackup], ['about', 'About and updates', Info],
   ['account', 'Janitor account', UserRound], ['advanced', 'Advanced', Wrench]
 ] as const
 type SectionId = (typeof SECTIONS)[number][0]
-const GROUPS: [string, SectionId[]][] = [['Chat', ['chat', 'prompt', 'look']], ['Images', ['comfy', 'online']], ['App', ['general', 'backup', 'about']], ['Account', ['account']], ['', ['advanced']]]
+const GROUPS: [string, SectionId[]][] = [['Chat', ['chat', 'prompt', 'look']], ['Images', ['comfy', 'online']], ['App', ['theme', 'general', 'backup', 'about']], ['Account', ['account']], ['', ['advanced']]]
 const isChat = (id: SectionId): id is ChatSection => id === 'chat' || id === 'prompt' || id === 'look'
 const names = Object.fromEntries(SECTIONS.map(([id, label]) => [id, label])) as Record<SectionId, string>
 
 /** Ce que vaut une section, en gris sur sa ligne. Rien n'est demandé à Janitor pour ça. */
 function useValues(settings: Settings): Partial<Record<SectionId, string>> {
-  const auth = useUi((s) => s.auth), version = useInfo().data?.version, update = useUpdate((s) => s.state)
+  const auth = useUi((s) => s.auth), version = useInfo().data?.version, theme = useTheme((t) => t.name), update = useUpdate((s) => s.state)
   const secrets = useQuery({ queryKey: ['secrets'], queryFn: () => api.settings.secretStatus() }).data
   const keys = (Object.keys(SITES) as StudioSite[]).filter((site) => secrets && (secrets[SITES[site].secret] ?? 'absent') !== 'absent').map((site) => SITES[site].name)
   return {
-    comfy: settings.comfyUrl.replace(/^https?:\/\//, ''), online: keys.join(', '), general: settings.autoSync ? '' : 'Sync off',
+    comfy: settings.comfyUrl.replace(/^https?:\/\//, ''), online: keys.join(', '), theme, general: settings.autoSync ? '' : 'Sync off',
     about: update?.found ? `${update.found.version} available` : version, account: auth.status === 'connected' ? auth.username : 'Signed out'
   }
 }
@@ -244,6 +246,7 @@ function Section({ id, settings }: { id: SectionId; settings: Settings }): React
     case 'account': return <Account settings={settings} />
     case 'comfy': return <Comfy settings={settings} />
     case 'online': return <SettingGroup hint="Keys stay in your device’s vault. They are never shown."><PixaiAccount /><SiteKey site="pixai" /><SiteKey site="tensor" /></SettingGroup>
+    case 'theme': return <ThemePicker />
     case 'general': return <General settings={settings} />
     case 'backup': return <Backup settings={settings} />
     case 'about': return <About />
@@ -258,7 +261,7 @@ function Line({ icon: Icon, label, value, badge, current, onClick }: { icon: Luc
       <Icon aria-hidden className="size-[19px] shrink-0 stroke-[1.75]" />
       <span className="shrink-0">{label}</span>
       <span className="min-w-0 flex-1 truncate text-right text-sm text-faint">{value}</span>
-      {badge ? <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-white tabular-nums" aria-label={`${badge} new`}>{badge}</span> : null}
+      {badge ? <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground tabular-nums" aria-label={`${badge} new`}>{badge}</span> : null}
       <ChevronRight aria-hidden className="size-4 shrink-0 text-faint min-[900px]:hidden" />
     </button>
   )
@@ -272,7 +275,7 @@ function Index({ settings, current }: { settings: Settings; current?: SectionId 
     <nav aria-label="Settings sections">
       <div className="mb-4 flex items-center gap-3 px-1">
         {auth.avatarUrl ? <img src={auth.avatarUrl} alt="" className="size-14 rounded-full border-2 border-primary object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-primary bg-card"><UserRound className="size-6" /></span>}
-        <p className="min-w-0 flex-1 truncate text-lg font-bold text-white">{connected ? auth.username || 'Account' : 'Not signed in'}</p>
+        <p className="min-w-0 flex-1 truncate text-lg font-bold text-heading">{connected ? auth.username || 'Account' : 'Not signed in'}</p>
         {!connected && <ActionButton size="sm" action={() => attempt(() => api.auth.openLogin())}>Sign in</ActionButton>}
       </div>
       <div className="settings-group"><Line icon={Bell} label="Notifications" badge={unread} onClick={() => go({ name: 'notifications' })} /></div>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Download, ExternalLink, Loader2, UserRound } from 'lucide-react'
 import type { BrowseBot } from '@shared/types'
@@ -11,7 +11,8 @@ import { attempt, go, useSettings, useUi } from '@/lib/state'
 import { exportPng, openCreator, startChat, toggleSaved, useConnected, useSaved } from '@/lib/browse'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { ActionButton, Empty, More } from '@/components/common'
+import { BigTitle } from '@/components/BigTitle'
+import { ActionButton, Empty, Mark, More } from '@/components/common'
 import { PhoneHead } from '@/components/PhoneHead'
 import { useSmall } from '@/lib/screen'
 import { Comments } from '@/components/Comments'
@@ -38,6 +39,7 @@ export function BotPage({ id, from }: { id: string; from?: BrowseBot }): ReactNo
   const others = useBotList({ sort: 'popular', creatorId: full?.creatorId ?? '' }, Boolean(full?.creatorId))
   const more = others.bots.filter((b) => b.id !== id).slice(0, 4)
   const small = useSmall()
+  const [fill, setFill] = useState<string | null>(null)
   const back = (): void => { if (!useUi.getState().back()) go({ name: 'discover', tab: 'explore' }) }
   if (!bot) {
     return (
@@ -69,22 +71,23 @@ export function BotPage({ id, from }: { id: string; from?: BrowseBot }): ReactNo
 
         <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-8 max-[900px]:grid-cols-1 small:gap-4">
           <aside className="self-start min-[900px]:order-2 min-[900px]:sticky min-[900px]:top-0">
-            <div className="glass-2 overflow-hidden rounded-[22px] p-2">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-well">
-                {bot.avatarUrl ? <Poster src={bot.avatarUrl.replace(/width=\d+/, 'width=1200')} low={thumb(bot.avatarUrl, 600)} /> : <span className="grid size-full place-items-center text-7xl font-extrabold text-white/20">{bot.title.charAt(0)}</span>}
-                <button type="button" onClick={() => toggleSaved({ ...bot, creatorId: creator.id })} aria-pressed={saved} aria-label={saved ? 'Unlike' : 'Like'} className="glass-3 absolute top-3 right-3 grid size-10 place-items-center !rounded-full">
+            <div className="bot-side glass-2 overflow-hidden rounded-[22px] p-2">
+              <div className="bot-hero cut relative aspect-[4/5] overflow-hidden rounded-[16px] bg-well">
+                {bot.avatarUrl ? <Poster src={bot.avatarUrl.replace(/width=\d+/, 'width=1200')} low={thumb(bot.avatarUrl, 600)} /> : <span className="grid size-full place-items-center text-7xl font-extrabold text-heading/20">{bot.title.charAt(0)}</span>}
+                <button type="button" onClick={() => toggleSaved({ ...bot, creatorId: creator.id })} aria-pressed={saved} aria-label={saved ? 'Unlike' : 'Like'} className="bot-like glass-3 absolute top-3 right-3 grid size-10 place-items-center !rounded-full">
                   <HeartIcon on={saved} className="size-[18px]" />
                 </button>
               </div>
-              {small ? <p className="px-2 pt-3 text-lg leading-snug font-bold text-white">{bot.title}</p> : <h1 className="px-2 pt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">{bot.title}</h1>}
+              <Mark className="bot-mark" />
+              {small ? <BigTitle as="p" className="bot-title px-2 pt-3 text-lg leading-snug font-bold text-heading">{bot.title}</BigTitle> : <BigTitle className="bot-title px-2 pt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">{bot.title}</BigTitle>}
               {creator.name && (
                 <button type="button" onClick={() => openCreator({ ...bot, creatorId: creator.id, creator: creator.name })} className="mx-1 mt-1 flex max-w-full items-center gap-2 rounded-full px-1 py-1 pr-3 text-left text-link hover:bg-hover"><UserRound className="size-4 shrink-0" /><span className="truncate">@{creator.name}</span></button>
               )}
-              <dl className="grid grid-cols-2 gap-2 p-2">
+              <dl className="bot-stats grid grid-cols-2 gap-2 p-2">
                 {stats.map(([label, value]) => (
-                  <div key={label} className="rounded-[14px] bg-white/5 px-3 py-2">
+                  <div key={label} className="rounded-[14px] bg-tint/5 px-3 py-2">
                     <dt className="text-xs text-faint">{label}</dt>
-                    <dd className="font-semibold text-white tabular-nums">{value}</dd>
+                    <dd className="font-semibold text-heading tabular-nums">{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -97,17 +100,17 @@ export function BotPage({ id, from }: { id: string; from?: BrowseBot }): ReactNo
 
           <div className="min-w-0">
             {page.isError && <div className="mb-6"><Empty title="Janitor didn’t send the full page" action={<Button variant="secondary" onClick={() => void page.refetch()}>Try again</Button>}>{page.error.message}</Empty></div>}
-            <section className="glass-read rounded-[22px] p-6 small:p-4">
-              {full?.bioHtml ? <BioFrame html={full.bioHtml} /> : <div className="leading-relaxed whitespace-pre-line">{bot.description ? <WithPictures text={bot.description} /> : (page.isFetching ? 'Reading the page…' : 'No description.')}</div>}
-              {bot.tags.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{bot.tags.map((t) => <span key={t} className="rounded-full border border-edge px-3 py-1 text-sm text-muted-foreground">{t}</span>)}</div>}
+            <section className="bio glass-read rounded-[22px] p-6 small:p-4" data-filled={fill !== null || undefined} style={fill ? { '--bio-fill': fill } as CSSProperties : undefined}>
+              {full?.bioHtml ? <BioFrame html={full.bioHtml} onFill={setFill} /> : <div className="leading-relaxed whitespace-pre-line">{bot.description ? <WithPictures text={bot.description} /> : (page.isFetching ? 'Reading the page…' : 'No description.')}</div>}
+              {bot.tags.length > 0 && <div className="bio-tags mt-4 flex flex-wrap gap-1.5">{bot.tags.map((t) => <span key={t} className="rounded-full border border-edge px-3 py-1 text-sm text-muted-foreground">{t}</span>)}</div>}
             </section>
             {full && full.greetings.length > 0 && (
-              <details className="glass-2 mt-4 rounded-[22px] p-5"><summary className="cursor-pointer font-semibold text-white">First message{full.greetings.length > 1 && ` (${full.greetings.length} versions)`}</summary>
+              <details className="fold glass-2 mt-4 rounded-[22px] p-5"><summary className="cursor-pointer font-semibold text-heading">First message{full.greetings.length > 1 && ` (${full.greetings.length} versions)`}</summary>
                 <div className="mt-3 space-y-4 leading-relaxed">{full.greetings.map((g, i) => <div key={i} className={cn(i > 0 && 'border-t border-edge pt-4')}><RichText text={fillNames(g, 'you', full.name)} /></div>)}</div>
               </details>
             )}
             {full?.definition && (
-              <details className="glass-2 mt-4 rounded-[22px] p-5"><summary className="cursor-pointer font-semibold text-white">Definition, shown by its creator</summary>
+              <details className="fold glass-2 mt-4 rounded-[22px] p-5"><summary className="cursor-pointer font-semibold text-heading">Definition, shown by its creator</summary>
                 <div className="mt-3 space-y-4">{([['Personality', full.definition.personality], ['Scenario', full.definition.scenario], ['Example dialogs', full.definition.examples]] as const).filter(([, t]) => t).map(([label, t]) => <div key={label}><p className="mb-1 text-sm text-faint">{label}</p><div className="whitespace-pre-wrap"><WithPictures text={t} /></div></div>)}</div>
               </details>
             )}

@@ -12,9 +12,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 50px auto auto 36px;
     overflow: hidden;
-    background: #12141f;
-    border: 1px solid var(--card-accent, rgba(255, 255, 255, 0.13));
-    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--card-accent, var(--card-line));
+    border-radius: var(--radius-card);
     transition: transform var(--quick) var(--quick-ease);
     content-visibility: auto;
     contain-intrinsic-size: auto 430px;
@@ -23,16 +23,16 @@
   .bot-card:has(.bot-open):hover {
     transform: translateY(-3px);
     transition-delay: var(--pause);
-    border-color: color-mix(in srgb, var(--card-accent, rgba(255, 255, 255, 0.3)) 70%, #fff 30%);
+    border-color: color-mix(in srgb, var(--card-accent, var(--card-line-hover)) 70%, var(--on-card) 30%);
   }
   .bot-card:not([data-theme]):has(.bot-open):hover {
-    border-color: rgba(255, 255, 255, 0.34);
+    border-color: var(--card-line-hover);
   }
   .bot-open {
     position: absolute;
     inset: 0;
     z-index: 1;
-    border-radius: 13px;
+    border-radius: calc(var(--radius-card) - 1px);
     outline-offset: -2px !important;
   }
   .bot-head {
@@ -41,7 +41,7 @@
     display: flex;
     align-items: center;
     padding: 0 10px;
-    border-bottom: 1px solid var(--card-accent, rgba(255, 255, 255, 0.13));
+    border-bottom: 1px solid var(--card-accent, var(--card-line));
     background: var(--bar, transparent);
   }
   .bot-name {
@@ -55,7 +55,7 @@
     line-height: 1.28;
     letter-spacing: normal;
     text-wrap: wrap;
-    color: var(--bar-text, #fff);
+    color: var(--bar-text, var(--on-card));
   }
   .bot-pic {
     position: relative;
@@ -73,7 +73,7 @@
     background: var(--well);
     font-size: 60px;
     font-weight: 800;
-    color: rgba(255, 255, 255, 0.2);
+    color: color-mix(in srgb, var(--on-card) 20%, transparent);
   }
   .bot-text {
     padding: 9px 10px 2px;
@@ -81,7 +81,7 @@
   .bot-creator {
     height: 17px;
     font-size: 11.5px;
-    color: var(--card-accent, #ff8a7a);
+    color: var(--card-accent, var(--card-link));
   }
   .bot-creator > * {
     display: block;
@@ -112,7 +112,7 @@
     height: 50px;
     font-size: 11.5px;
     line-height: 16.6px;
-    color: #d9d5e0;
+    color: var(--on-card-soft);
   }
   .bot-foot {
     display: flex;
@@ -127,7 +127,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: 10.5px;
-    color: #8d8a9c;
+    color: var(--on-card-faint);
   }
   .bot-chats {
     display: inline-flex;
@@ -135,35 +135,35 @@
     align-items: center;
     gap: 7px;
     padding: 3px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    border: 1px solid var(--count-line);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--count);
     font-size: 11px;
     font-weight: 600;
-    color: #fff;
+    color: var(--on-count);
   }
   .bot-chats svg {
     width: 12px;
     height: 12px;
-    color: var(--card-accent, #f2645a);
+    color: var(--card-accent, var(--accent));
   }
   .bot-badge {
     position: absolute;
     top: 8px;
     left: 8px;
     padding: 2px 8px;
-    border: 1px solid var(--edge-strong);
+    border: 1px solid color-mix(in srgb, var(--on-chip) 30%, transparent);
     border-radius: 999px;
-    background: rgba(11, 12, 22, 0.8);
+    background: color-mix(in srgb, var(--chip) 80%, transparent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.05em;
-    color: #fff;
+    color: var(--on-chip);
   }
   .bot-badge.is-public {
-    border-color: #fff;
-    background: #fff;
-    color: var(--ink);
+    border-color: var(--on-chip);
+    background: var(--on-chip);
+    color: var(--chip);
   }
   /* Le « ⋯ » : un rond de verre sur l'image, montré au survol ou au clavier. */
   .bot-more {
@@ -178,10 +178,10 @@
     width: 32px;
     height: 32px;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(14, 15, 26, 0.78);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    color: #fff;
+    border: 1px solid color-mix(in srgb, var(--on-chip) 30%, transparent);
+    background: var(--chip-button);
+    box-shadow: var(--chip-shine);
+    color: var(--on-chip);
   }
   .bot-card:hover .bot-more,
   .bot-card:focus-within .bot-more,
@@ -206,7 +206,7 @@
     display: block;
     font-size: 16px;
     line-height: 20px;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+    filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--shade) 55%, transparent));
   }
   .bot-year {
     padding: 0 6px;
@@ -224,12 +224,12 @@
     place-items: center;
     width: 20px;
     height: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid color-mix(in srgb, var(--on-chip) 30%, transparent);
     border-radius: 50%;
-    background: rgba(11, 12, 22, 0.82);
+    background: color-mix(in srgb, var(--chip) 82%, transparent);
     font-size: 12px;
     line-height: 1;
-    color: #fff;
+    color: var(--on-chip);
   }
   .bot-lights {
     right: 0;

@@ -62,7 +62,7 @@ const PAGES: [string, () => Promise<unknown>, (() => Promise<unknown>)?][] = [
   ['notifications', async () => { await settings(); await press(/^Notifications/) }],
   ['following', async () => { await settings(); await press(/^Following/) }],
   ['settings', () => settings()],
-  ...['Replies', 'Instructions', 'Chat look', 'ComfyUI', 'Online engines', 'General', 'Backup', 'About and updates', 'Janitor account', 'Advanced'].map((row) => [`settings-${row.toLowerCase().replaceAll(' ', '-')}`, () => settings(row)] as [string, () => Promise<unknown>]),
+  ...['Replies', 'Instructions', 'Chat look', 'ComfyUI', 'Online engines', 'Theme', 'General', 'Backup', 'About and updates', 'Janitor account', 'Advanced'].map((row) => [`settings-${row.toLowerCase().replaceAll(' ', '-')}`, () => settings(row)] as [string, () => Promise<unknown>]),
   ['workers', async () => { await settings('Advanced'); await page.getByRole('main').getByRole('button', { name: 'Workers' }).click() }]
 ]
 

@@ -17,7 +17,7 @@ export type TextKey = keyof typeof TEXT_DEFAULTS
 export const BACKGROUND_DEFAULTS = { backgroundOpacity: 10, backgroundBlur: 0 } as const
 
 /** Couleurs de l'app tant que le compte garde celles de départ de Janitor : récit plus doux, dialogues en blanc. */
-const OURS = { text: '#f5f2f7', italic: '#b8b5c6', strong: '#ffffff' }
+const OURS = { text: 'var(--text)', italic: 'var(--muted)', strong: 'var(--title)' }
 const chosen = (colour: string | null | undefined, start: string): string | null => (colour && colour.toLowerCase() !== start.toLowerCase() ? colour : null)
 /** Style à poser sur un bloc `chat-text`. */
 export function textLook(s: ChatSettings | undefined): CSSProperties {

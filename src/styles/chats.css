@@ -2,7 +2,7 @@
 .chat-veil {
   position: fixed;
   inset: 0;
-  background: rgba(11, 12, 22, 0.88);
+  background: var(--veil-chat);
 }
 @media (min-width: 900px) {
   .screen[data-chat] {
@@ -46,7 +46,7 @@
   gap: 4px;
   min-width: 0;
   padding: 0 8px;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 1px solid var(--border);
 }
 .chat-who {
   position: relative;
@@ -75,12 +75,16 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff;
+  color: var(--title);
 }
 .chat-name:hover,
 .chat-name[aria-expanded='true'] {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* La conversation ouverte, dans la liste. */
+.chat-row[aria-current='true']:not(:hover) {
+  background: var(--row-active);
 }
 /* Un menu posé sur son texte : le doigt a 40 px, sans prendre la place du nom au-dessus ; l'œil n'a que le nom. */
 .chat-pick {
@@ -125,7 +129,7 @@
   inset: -10px -12px;
   z-index: -1;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--mine);
 }
 .msg-head {
   display: flex;
@@ -166,7 +170,7 @@
   display: flex;
   align-items: center;
   margin: 6px 0 0 -8px;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .phone .msg-tools {
   margin-left: -14px;
@@ -179,10 +183,10 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--edge-strong);
+  border: 1px solid var(--border-strong);
   border-radius: 50%;
-  background: #12141f;
-  color: #fff;
+  background: var(--sheet);
+  color: var(--title);
 }
 /* Le panneau du chat (ChatPanel.tsx) : à côté des messages s'il y a la place, par-dessus sinon. */
 .chat-side {
@@ -194,13 +198,13 @@
   display: flex;
   flex-direction: column;
   width: min(384px, calc(100% - 24px));
-  border: 1px solid var(--edge-strong);
+  border: 1px solid var(--border-strong);
   border-radius: 22px;
-  background: #12141f;
+  background: var(--sheet);
 }
 .chat-side[data-folded] {
   bottom: auto;
-  background: rgba(18, 20, 31, 0.92);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
 }
 @media (min-width: 1200px) {
   .chat[data-side='open'] {
@@ -222,10 +226,10 @@
   position: fixed;
   z-index: 45;
   overflow: hidden;
-  border: 1px solid var(--edge-strong);
+  border: 1px solid var(--border-strong);
   border-radius: 18px;
-  background: #12141f;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  background: var(--sheet);
+  box-shadow: var(--shadow-float);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -252,14 +256,15 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid color-mix(in srgb, var(--on-chip) 30%, transparent);
   border-radius: 50%;
-  background: rgba(11, 12, 22, 0.78);
-  color: #fff;
+  background: color-mix(in srgb, var(--chip) 78%, transparent);
+  color: var(--on-chip);
 }
 .chat-picture-tools button:hover {
-  border-color: var(--primary);
-  background: var(--primary);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .chat-picture-tools svg {
   width: 16px;
@@ -281,10 +286,10 @@
   bottom: 8px;
   width: 12px;
   height: 12px;
-  border: solid #fff;
+  border: solid var(--on-chip);
   border-width: 0 2px 2px 0;
   border-radius: 0 0 5px;
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--shade) 80%, transparent));
 }
 .composer {
   width: calc(100% - 24px);
@@ -292,12 +297,12 @@
   max-width: 784px;
   margin: 0 auto 10px;
   padding: 10px 12px;
-  background: #12141f;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--composer);
+  border: var(--composer-line);
   border-radius: 20px;
 }
 .composer:focus-within {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--composer-focus);
 }
 .composer textarea {
   display: block;
@@ -310,7 +315,7 @@
   font: inherit;
   font-size: 16px;
   line-height: 24px;
-  color: #f5f2f7;
+  color: var(--text);
 }
 .composer textarea::placeholder {
   overflow: hidden;
@@ -331,10 +336,10 @@
   height: 32px;
   max-width: 200px;
   padding: 0 10px 0 4px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: 999px;
   font-size: 13px;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .phone .chat-persona::after {
   inset: -9px 0;
@@ -347,17 +352,17 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--accent);
   background-clip: padding-box;
-  color: #fff;
+  color: var(--on-accent);
 }
 .chat-send:disabled {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: color-mix(in srgb, var(--tint) 12%, transparent);
   color: var(--faint);
 }
 .chat-send.is-stop {
-  background-color: #fff;
-  color: var(--ink);
+  background-color: var(--selected);
+  color: var(--on-selected);
 }
 /* 48 px pour le doigt, 40 pour l'œil. */
 .phone :is(.chat-send, .chat-down) {

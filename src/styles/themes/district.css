@@ -1,0 +1,578 @@
+/*
+ * District : une affiche néon. Un quartier la nuit, presque noir, lignes violettes de 1 px, un peu de rose vif ; les images des bots apportent le reste.
+ * D'abord les mêmes variables que Paris 3.0, puis ce qui n'existe que dans ce thème.
+ */
+:root[data-theme='district'] {
+  color-scheme: dark;
+
+  /* ── Fond ── */
+  --bg: #050408;
+  /* Le quartier la nuit (assets/district-night.webp), déjà assombri : un texte posé dessus garde son contraste (tests/themes.test.ts). */
+  --photo-top: rgba(5, 4, 8, 0.06);
+  --photo-bottom: rgba(5, 4, 8, 0.16);
+
+  /* ── Surfaces ── */
+  --panel: #110c1b;
+  --field: #110c1b;
+  --well: #050408;
+  --sheet: #110c1b;
+  --menu: #110c1b;
+  --read: #110c1b;
+  --held: #1a1229;
+  --room: rgba(5, 4, 8, 0.6);
+  --veil-chat: rgba(5, 4, 8, 0.5);
+  --veil-page: rgba(5, 4, 8, 0.2);
+  --scrim: rgba(5, 4, 8, 0.76);
+  --scrim-wide: rgba(5, 4, 8, 0.76);
+  --scrim-soft: rgba(5, 4, 8, 0.5);
+
+  /* ── Textes ── */
+  --title: #f0ebfa;
+  --text: #f0ebfa;
+  --muted: #a79fbd;
+  --faint: #a79fbd;
+  --accent-text: #b48aff;
+
+  /* ── Actions et états ── */
+  --accent: #d60c94;
+  --accent-hover: #b90a80;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(143, 84, 245, 0.18);
+  --decor: #f102a9;
+  --glow: none;
+  --selected: #d60c94;
+  --on-selected: #ffffff;
+  --button: #1a1229;
+  --on-button: #f0ebfa;
+  --button-line: 1px solid rgba(143, 84, 245, 0.34);
+  --success: #5fd08a;
+  --danger: #ff6b81;
+  --on-danger: #050408;
+  --alert: #ff6b81;
+  --focus: #b48aff;
+  --focus-width: 2px;
+
+  /* ── Traits, voiles légers, ombres ── */
+  --border: rgba(143, 84, 245, 0.34);
+  --border-strong: #8f54f5;
+  --hover: rgba(143, 84, 245, 0.14);
+  --tint: #b48aff;
+  --track: rgba(143, 84, 245, 0.5);
+  --scrollbar: #4a2f7d;
+  --shade: #000000;
+  --shine: none;
+  --shadow-panel: none;
+  --shadow-menu: none;
+  --shadow-float: none;
+  --shadow-held: none;
+
+  /* ── Posé sur une image ── */
+  --chip: #050408;
+  --on-chip: #f0ebfa;
+  --chip-button: #110c1b;
+  --chip-shine: none;
+
+  /* ── Carte de bot ── */
+  --card: #110c1b;
+  --card-line: rgba(143, 84, 245, 0.34);
+  --card-line-hover: #8f54f5;
+  --on-card: #f0ebfa;
+  --on-card-soft: #a79fbd;
+  --on-card-faint: #a79fbd;
+  --card-link: #b48aff;
+  --count: transparent;
+  --count-line: transparent;
+  --on-count: #f0ebfa;
+
+  /* ── Menu : à gauche, puis en bas sous 900 px ── */
+  --nav: #050408;
+  --nav-line: rgba(143, 84, 245, 0.34);
+  --nav-rule: rgba(143, 84, 245, 0.34);
+  --nav-hover: transparent;
+  --nav-pill: transparent;
+  --on-nav: #a79fbd;
+  --on-nav-active: #f0ebfa;
+  --nav-icon-active: #ff5cc4;
+  --nav-ring: rgba(143, 84, 245, 0.34);
+  --nav-low: #050408;
+  --nav-low-pill: transparent;
+  --on-nav-low: #a79fbd;
+  --on-nav-low-active: #f0ebfa;
+  --nav-low-icon-active: #ff5cc4;
+  --nav-low-ring: rgba(143, 84, 245, 0.34);
+
+  /* ── Conversation ── */
+  --mine: #1a1229;
+  --row-active: linear-gradient(90deg, rgba(143, 84, 245, 0.24), transparent);
+  --composer: #110c1b;
+  --composer-line: 1px solid #8f54f5;
+  --composer-focus: #b48aff;
+
+  /* ── Bio d'un bot, dans son cadre à part ── */
+  --bio-text: #f0ebfa;
+
+  /* ── Graphiques ── */
+  --series-1: #f102a9;
+  --series-2: #b48aff;
+  --series-3: #a79fbd;
+
+  /* ── Formes et police ── */
+  --radius-panel: 0px;
+  --radius-sheet: 0px;
+  --radius-menu: 0px;
+  --radius-card: 0px;
+  --cut: 12px;
+  --cut-large: 30px;
+  --slant: skewX(-14deg);
+  --slant-back: skewX(14deg);
+  --font: 'Figtree Variable', system-ui, sans-serif;
+  --font-title: 'League Spartan Variable', 'Figtree Variable', 'Noto Sans SC', 'Noto Sans CJK SC', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --title-fit: 3;
+}
+
+/* ═════════════ Ce qui n'existe que dans District ═════════════ */
+@layer base {
+  /* Ici, « !important » passe aussi devant les classes qui en ont un. */
+  /* L'aperçu d'un autre thème (Settings) garde ses propres arrondis. */
+  html[data-theme='district'] :not(.mini, .mini *),
+  html[data-theme='district'] ::before,
+  html[data-theme='district'] ::after {
+    border-radius: 0 !important;
+  }
+  /* Un bloc coupé porte son trait en travers ; un bloc déjà placé ailleurs (fenêtre, panneau) garde sa position. */
+  html[data-theme='district'] :where(.cut) {
+    position: relative;
+  }
+  html[data-theme='district'] :where([data-slot='button'], .cr-follow) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+html[data-theme='district'] {
+  /* Rose puis violet : la double barre, signature du thème. Une seule règle, posée à quatre endroits. */
+  --mark: linear-gradient(90deg, var(--decor) 0 36%, transparent 0 64%, var(--border-strong) 0);
+
+  /* ── Coins coupés : en haut à droite et en bas à gauche. Le trait fin suit la coupe. ── */
+  .cut {
+    --size: var(--cut);
+    --edge: var(--border);
+    --thick: 1px;
+    clip-path: polygon(0 0, calc(100% - var(--size)) 0, 100% var(--size), 100% 100%, var(--size) 100%, 0 calc(100% - var(--size)));
+  }
+  .cut::after {
+    content: '';
+    position: absolute;
+    z-index: 5;
+    inset: -1px;
+    background:
+      linear-gradient(225deg, var(--edge) calc(var(--size) * 0.7071 + var(--thick)), transparent 0),
+      linear-gradient(45deg, var(--edge) calc(var(--size) * 0.7071 + var(--thick)), transparent 0);
+    pointer-events: none;
+  }
+
+  /* ── Boutons d'action : un parallélogramme derrière un texte droit. ── */
+  :where([data-slot='button']:is([data-variant='default'], [data-variant='destructive'], :is([data-variant='secondary'], [data-variant='outline']):not([data-size^='icon'])), .cr-follow) {
+    --face: var(--button);
+    --line: var(--border);
+    border-color: transparent;
+    background: none;
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 4px;
+      border: 1px solid var(--line);
+      background: var(--face);
+      transform: var(--slant);
+      transition: background-color var(--quick) var(--quick-ease), border-color var(--quick) var(--quick-ease);
+    }
+    &:hover {
+      --line: var(--border-strong);
+    }
+    &:focus-visible {
+      outline-offset: 3px;
+    }
+  }
+  [data-slot='button'][data-variant='default'] {
+    --face: var(--accent);
+    --line: var(--accent);
+    &:hover {
+      --face: var(--accent-hover);
+      --line: var(--accent-hover);
+    }
+  }
+  [data-slot='button'][data-variant='destructive'] {
+    --face: var(--danger);
+    --line: var(--danger);
+  }
+  [data-slot='button']:is([data-variant='secondary'], [data-variant='outline'])[data-size^='icon']:hover {
+    border-color: var(--border-strong);
+  }
+
+  /* ── Grands titres : dégradé vertical, trois lignes au plus (lib/fit.ts). ── */
+  .big-title {
+    overflow-wrap: anywhere;
+    /* De la place pour les accents et les polices de secours, que le dégradé couperait. */
+    padding-block: 0.12em 0.06em;
+    background: linear-gradient(180deg, var(--border-strong) 18%, var(--decor) 92%) text;
+    font-weight: 800;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    -webkit-text-fill-color: transparent;
+  }
+  .title-emoji {
+    -webkit-text-fill-color: initial;
+  }
+  .page-title {
+    font-size: 56px;
+  }
+  .phone-title {
+    font-family: var(--font-title);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--border-strong);
+  }
+
+  /* ── La signature : menu du PC, sous l'image d'un bot, écrans vides, chargement. ── */
+  .mark {
+    display: block;
+    width: 22px;
+    height: 24px;
+    margin: 0 auto 16px;
+    background: var(--mark);
+    transform: var(--slant);
+  }
+  .bot-mark {
+    height: 18px;
+    width: 18px;
+    margin: 18px 0 10px 6px;
+  }
+  svg.animate-spin:is(.size-5, .size-6) {
+    background: var(--mark);
+    transform: var(--slant);
+    animation: district-wait var(--beat) ease-in-out infinite alternate;
+    > * {
+      visibility: hidden;
+    }
+  }
+
+  /* ── Menu du PC : toute la hauteur, séparé par une ligne. ── */
+  @media (min-width: 900px) {
+    .rail {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      justify-content: center;
+      width: 124px;
+      padding: 0 24px;
+      border-width: 0 1px 0 0;
+      translate: none;
+    }
+    .rail::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      width: 22px;
+      height: 24px;
+      margin-left: -11px;
+      background: var(--mark);
+      transform: var(--slant);
+    }
+    .rail-pill::before {
+      content: '';
+      position: absolute;
+      inset: 8px auto 8px -24px;
+      width: 7px;
+      background: linear-gradient(90deg, var(--decor) 0 2px, transparent 0 5px, var(--border-strong) 0);
+    }
+    .screen,
+    .screen[data-chat] {
+      inset: 0 0 0 124px;
+      border: 0;
+      background: none;
+    }
+  }
+  /* ── Menu du bas : une ligne, et un petit trait penché au-dessus du choix actif. ── */
+  @media (max-width: 899px) {
+    .rail {
+      inset: auto 0 0;
+      height: 68px;
+      border-width: 1px 0 0;
+    }
+    .rail-pill::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 26px;
+      height: 3px;
+      margin-left: -13px;
+      background: var(--decor);
+      transform: skewX(-40deg);
+    }
+    .screen:not([data-chat='open'], [data-full]) {
+      inset: 0 0 68px;
+      border: 0;
+      background: none;
+    }
+  }
+
+  /* ── Onglets : du texte, et un trait sous l'actif. ── */
+  .tab-bar {
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .tab-bar button {
+    padding: 0 14px;
+  }
+  .tab-bar button:hover {
+    background: none;
+  }
+  .tab-bar [aria-selected='true'] {
+    color: var(--title);
+  }
+  .tab-pill {
+    inset: auto 14px 0;
+    height: 2px;
+    background: var(--decor);
+  }
+
+  /* ── Carte de bot ── */
+  .bot-card {
+    --edge: var(--card-accent, var(--card-line));
+  }
+  .bot-card:has(.bot-open):hover {
+    --edge: var(--card-accent, var(--card-line-hover));
+  }
+  .bot-card:has(.bot-open:focus-visible) {
+    --thick: 2px;
+  }
+  .bot-chats {
+    padding: 0;
+    border: 0;
+    svg {
+      display: none;
+    }
+    &::before {
+      content: '';
+      width: 3px;
+      height: 12px;
+      background: var(--card-accent, var(--decor));
+      transform: var(--slant);
+    }
+  }
+  .bot-creator {
+    font-weight: 600;
+  }
+
+  /* ── Page d'un bot ── */
+  .bot-side {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .bot-hero {
+    --size: var(--cut-large);
+    border: 1px solid var(--border);
+  }
+  /* Le cœur est dans le coin coupé : il est coupé pareil. */
+  .bot-like {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+  .bot-title {
+    margin-inline: 4px;
+    padding-inline: 0;
+    font-size: 74px;
+  }
+  .bot-stats {
+    display: flex;
+    gap: 0;
+    padding: 14px 0 10px;
+    > div {
+      flex: 1 1 auto;
+      padding: 0 10px;
+      border-left: 1px solid var(--border);
+      background: none;
+    }
+    > :first-child {
+      padding-left: 4px;
+      border-left: 0;
+    }
+    > :last-child {
+      padding-right: 0;
+    }
+    dd {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+  }
+  .bio {
+    border-top-color: var(--border-strong);
+  }
+  .bio[data-filled] {
+    padding: 0;
+    background: var(--bio-fill);
+    .bio-tags {
+      margin: 0;
+      padding: 14px 20px;
+      background: var(--read);
+    }
+  }
+  .fold {
+    margin-top: 0;
+    padding: 18px 4px;
+    border-width: 0 0 1px;
+    background: none;
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary::after {
+      content: '';
+      flex: none;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border: solid var(--accent-text);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      transition: transform var(--quick) var(--quick-ease);
+    }
+    &[open] summary::after {
+      transform: rotate(225deg);
+    }
+  }
+  .comments > * {
+    border: 0;
+  }
+  .comments > * + * {
+    margin-top: 10px;
+  }
+  &.phone .comments > * + * {
+    margin-top: 0;
+  }
+  .comment button > .border-2 {
+    border-width: 0;
+  }
+  .comment {
+    padding-inline: 4px;
+    background: none;
+    border: 0;
+  }
+
+  /* ── Conversation ── */
+  .chat-row[aria-current='true'] {
+    position: relative;
+    background: var(--row-active);
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--decor);
+    }
+  }
+  .composer {
+    --edge: var(--border-strong);
+  }
+  .composer:focus-within {
+    --edge: var(--composer-focus);
+  }
+  .msg-mine::before {
+    border: 1px solid var(--border);
+  }
+
+  /* ── Fenêtres, panneaux et menus : une ligne violette en haut. ── */
+  :is(.glass-3, [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], [data-slot='select-content'], [data-slot='tooltip-content']) {
+    border-color: var(--border);
+    border-top-color: var(--border-strong);
+  }
+  .app-list [aria-selected='true'][data-at] {
+    background: rgba(143, 84, 245, 0.3);
+  }
+  [data-slot='dialog-content'] {
+    border-color: var(--border);
+    border-top-color: var(--border-strong);
+  }
+  .sheet[data-slot='dialog-content'] {
+    border-top-color: var(--border-strong);
+  }
+  /* Collé au bas de l'écran, un panneau n'a que son coin du haut de coupé. */
+  @media (max-width: 899px) {
+    .sheet[data-slot='dialog-content'] {
+      --edge: var(--border-strong);
+      clip-path: polygon(0 0, calc(100% - var(--size)) 0, 100% var(--size), 100% 100%, 0 100%);
+    }
+    .sheet[data-slot='dialog-content']::after {
+      background: linear-gradient(225deg, var(--edge) calc(var(--size) * 0.7071 + var(--thick)), transparent 0);
+    }
+  }
+  .chat-side {
+    --edge: var(--border-strong);
+  }
+
+  /* ── Interrupteurs et curseurs : une piste fine, la partie active en rose. ── */
+  [data-slot='switch'] {
+    border-color: transparent;
+    background: linear-gradient(var(--track), var(--track)) center / 100% 3px no-repeat;
+    &[data-state='checked'] {
+      background-image: linear-gradient(var(--decor), var(--decor));
+    }
+  }
+  [data-slot='switch-thumb'] {
+    scale: 0.72 1;
+    background: var(--muted);
+    transition: transform var(--quick) var(--quick-ease), background-color var(--quick) var(--quick-ease);
+    [data-state='checked'] > & {
+      background: var(--decor);
+    }
+  }
+  input[type='range'] {
+    height: 20px;
+    padding: 8.5px 0;
+    appearance: none;
+    background-clip: content-box !important;
+    &::-webkit-slider-thumb {
+      width: 10px;
+      height: 18px;
+      margin-top: 0;
+      appearance: none;
+      background: var(--decor);
+      transform: var(--slant);
+    }
+  }
+  &.phone input[type='range'] {
+    height: 48px;
+    padding: 22.5px 0;
+  }
+
+  /* ── Au survol, la ligne fine devient violet plein. ── */
+  :is([data-slot='input'], [data-slot='textarea'], .cr-card, .segments):hover {
+    border-color: var(--border-strong);
+    --edge: var(--border-strong);
+  }
+}
+/* Un bloc coupé couperait aussi le contour du clavier : il passe à l'intérieur, et le trait de la coupe prend sa couleur. */
+html.keys[data-theme='district'] .cut:is(:focus-visible, :has(> .bot-open:focus-visible)) {
+  --edge: var(--focus);
+  outline-offset: -2px;
+}
+@keyframes district-wait {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}

@@ -41,7 +41,7 @@ function deleteChat(characterId: string, chatId: string, alone: boolean): void {
 
 function Face({ src, name, className }: { src: string | null; name: string; className?: string }): ReactNode {
   return (
-    <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-full bg-well font-bold text-white/40', className)}>
+    <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-full bg-well font-bold text-heading/40', className)}>
       {src ? <img src={src} alt="" loading="lazy" className="size-full object-cover object-top" /> : name.charAt(0)}
     </span>
   )
@@ -70,25 +70,25 @@ function Partners({ current, tabs, onHide }: { current: string | undefined; tabs
       <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">{tabs}{onHide && <Hint text="Hide your chats"><Button size="icon-sm" variant="ghost" aria-label="Hide your chats" className="max-[899px]:hidden" onClick={onHide}><PanelLeftClose /></Button></Hint>}</div>
       <label data-slide className="glass-2 mx-4 mb-3 flex h-10 items-center gap-2 rounded-full px-4 focus-within:border-edge-strong">
         <Search className="size-4 text-muted-foreground" />
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your chats" aria-label="Search your chats" className="h-full min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-faint" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your chats" aria-label="Search your chats" className="h-full min-w-0 flex-1 bg-transparent text-sm text-heading outline-none placeholder:text-faint" />
       </label></>}
       <div data-slide className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {!connected && <Empty title="Sign in to chat" action={<ActionButton action={() => attempt(() => api.auth.openLogin())}>Sign in</ActionButton>} />}
         {list.isError && <Empty title="Your chats couldn’t be read">{list.error.message}</Empty>}
-        {connected && list.isPending && Array.from({ length: 6 }, (_, i) => <div key={i} className="mx-2 mb-2 h-14 animate-pulse rounded-[14px] bg-white/5" />)}
+        {connected && list.isPending && Array.from({ length: 6 }, (_, i) => <div key={i} className="mx-2 mb-2 h-14 animate-pulse rounded-[14px] bg-tint/5" />)}
         {list.isSuccess && items.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted-foreground">{search ? 'No chat matches.' : 'No chats yet. Open a bot in Discover and start one.'}</p>}
         <ul>
           {items.map((p) => (
             <li key={p.characterId} className="flex items-center">
               <button type="button" aria-current={current === p.characterId ? 'true' : undefined} onClick={() => go({ name: 'chats', tab: 'chats', characterId: p.characterId })}
-                className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-[14px] px-3 py-2.5 text-left hover:bg-hover', current === p.characterId && 'bg-white/10')}>
+                className={cn('chat-row flex min-w-0 flex-1 items-center gap-3 rounded-[14px] px-3 py-2.5 text-left hover:bg-hover')}>
                 <Face src={p.avatarUrl} name={p.name} className="size-11" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-white">{p.name}</span>
+                  <span className="block truncate font-medium text-heading">{p.name}</span>
                   <span className="block text-xs text-faint">{p.count === 1 ? '1 chat' : `${p.count} chats`}</span>
                 </span>
               </button>
-              <More plain label={`Actions for ${p.name}`} className="shrink-0 text-faint hover:text-white" items={[
+              <More plain label={`Actions for ${p.name}`} className="shrink-0 text-faint hover:text-heading" items={[
                 { label: 'New chat', icon: Plus, run: () => startChat(p.characterId) },
                 // La ligne ouvre la conversation la plus récente : c'est aussi celle qui s'efface.
                 { label: p.count > 1 ? 'Delete the latest chat' : 'Delete chat', icon: Trash2, danger: true, run: async () => {
@@ -108,7 +108,7 @@ function Partners({ current, tabs, onHide }: { current: string | undefined; tabs
 }
 
 // ───────────── Un message ─────────────
-const TOOL = 'text-muted-foreground hover:text-white'
+const TOOL = 'text-muted-foreground hover:text-heading'
 const HOLD_MS = 450
 /** Appui long du doigt. Un glissement l'annule : la page défile. */
 function useHold(run: () => void): Pick<HTMLAttributes<HTMLElement>, 'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel' | 'onContextMenu'> {
@@ -156,11 +156,11 @@ function Message({ message, chat, name, face, names, tools, live, thinking, colo
         {isBot && face
           ? <button type="button" data-bare className="relative shrink-0 rounded-full after:absolute after:-inset-1" aria-label={`Show the picture of ${name}`} onClick={onFace}><Face src={face} name={name} className="size-9" /></button>
           : <Face src={face} name={name} className="size-9" />}
-        <b className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white">{name}</b>
+        <b className="min-w-0 flex-1 truncate text-[15px] font-semibold text-heading">{name}</b>
         {known && editing === null && (
           <>
-            {!MOBILE && <More plain label="Message actions" className="msg-tool msg-more hover:text-white" items={actions} />}
-            <Button size="icon-sm" variant="ghost" className="msg-tool hover:text-white" aria-label="Edit" title="Edit" onClick={() => setEditing(text)}><Pencil /></Button>
+            {!MOBILE && <More plain label="Message actions" className="msg-tool msg-more hover:text-heading" items={actions} />}
+            <Button size="icon-sm" variant="ghost" className="msg-tool hover:text-heading" aria-label="Edit" title="Edit" onClick={() => setEditing(text)}><Pencil /></Button>
           </>
         )}
       </div>
@@ -216,7 +216,7 @@ function ChatActions({ chat, rows, onSwitch, onPanel }: { chat: ChatDetail; rows
         )}
         {part === 'chats' && (
           <>
-            {!small && <p className="px-3 py-2 text-sm font-semibold text-white">Conversations with {chat.name}</p>}
+            {!small && <p className="px-3 py-2 text-sm font-semibold text-heading">Conversations with {chat.name}</p>}
             {all.map((r) => (
               <SheetItem key={r.id} active={r.id === chat.id} note={shortDate(r.updatedAt)} onClick={then(() => { if (r.id !== chat.id) onSwitch(r.id) })}>
                 {r.label || (r.messages === null ? 'Untitled chat' : r.messages === 1 ? '1 message' : `${r.messages} messages`)}
@@ -444,7 +444,7 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
         {up && <button type="button" className="chat-down" aria-label="Go to the last message" title="Last message" onClick={() => { const el = scroller.current!; stick.current = true; el.scrollTop = el.scrollHeight }}><ArrowDown className="size-[18px]" /></button>}
       </div>
 
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); void send() }} onClick={(e) => { if (e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest('button')) box.current?.focus() }}>
+      <form className="composer cut" onSubmit={(e) => { e.preventDefault(); void send() }} onClick={(e) => { if (e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest('button')) box.current?.focus() }}>
         <textarea ref={box} rows={1} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message ${chat.name}…`} aria-label="Your message" autoFocus={!MOBILE} enterKeyHint={MOBILE ? 'enter' : 'send'} onKeyDown={(e) => {
           // Au doigt, Entrée va à la ligne : la flèche envoie.
           if (MOBILE || e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
@@ -456,7 +456,7 @@ function Conversation({ chatId, startModel, onSwitch, onShowList }: { chatId: st
             face={<><Face src={persona ? persona.avatarUrl : myFace} name={me} className="size-6 text-xs" /><span className="truncate">{me}</span></>} />
           {proxyRefused && <span className="min-w-0 flex-1 text-xs leading-4 text-link">This character doesn’t allow proxies.</span>}
           {/* La flèche ne prend pas le curseur : le clavier reste ouvert après l'envoi. */}
-          <button type={halt ? 'button' : 'submit'} className={cn('chat-send', halt && 'is-stop')} aria-label={halt ?? 'Send'} title={halt ?? 'Send'} disabled={!halt && (!draft.trim() || sending !== null)} onMouseDown={(e) => e.preventDefault()} onClick={halt ? () => void api.chats.stop(chatId) : undefined}>
+          <button type={halt ? 'button' : 'submit'} className={cn('chat-send slant', halt && 'is-stop')} aria-label={halt ?? 'Send'} title={halt ?? 'Send'} disabled={!halt && (!draft.trim() || sending !== null)} onMouseDown={(e) => e.preventDefault()} onClick={halt ? () => void api.chats.stop(chatId) : undefined}>
             <Swap on={Boolean(halt)} from={<ArrowUp className="size-5" />} to={<Square className="size-3.5 fill-current" />} />
           </button>
         </div>

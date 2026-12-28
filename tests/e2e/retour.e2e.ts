@@ -111,6 +111,8 @@ it('ouvre et ferme 30 fois, puis très vite : rien ne s’accumule', async () =>
   const line = await page.context().newCDPSession(page)
   await line.send('Performance.enable')
   const nodes = async (): Promise<number> => {
+    // Au repos : juste après un aller-retour, les pages fermées ne sont pas encore toutes rendues.
+    await wait(1500)
     await line.send('HeapProfiler.collectGarbage')
     return (await line.send('Performance.getMetrics')).metrics.find((m) => m.name === 'Nodes')!.value
   }

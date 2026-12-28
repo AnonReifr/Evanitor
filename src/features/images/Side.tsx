@@ -39,7 +39,7 @@ function Lora({ at, c, family }: { at: number; c: StudioCatalog; family: string 
       <div className="flex items-center gap-2.5">
         <Thumb file={file} title={title} className="size-10 text-sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white" title={l.name}>{title}</p>
+          <p className="truncate text-sm font-semibold text-heading" title={l.name}>{title}</p>
           <p className="flex items-center text-xs text-muted-foreground">{file ? <Family file={file} /> : site ? SITES[site].name : 'Missing from ComfyUI'}</p>
         </div>
         <Switch checked={l.on} onCheckedChange={(on) => patchLora(at, { on })} aria-label={`${title} on`} />
@@ -67,7 +67,7 @@ function Models({ c }: { c: StudioCatalog }): ReactNode {
       <div className="glass-2 flex items-center gap-3 rounded-[18px] p-2.5">
         <button type="button" aria-label={`Model: ${title}`} onClick={() => setPicking('model')} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <Thumb file={base} title={title} className="size-16" />
-          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Base model</span><span className="block truncate font-semibold text-white" title={model}>{title}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Base model</span><span className="block truncate font-semibold text-heading" title={model}>{title}</span></span>
         </button>
         <span className="text-xs text-muted-foreground">{base && <Family file={base} />}</span>
         <Button size="icon-sm" variant="ghost" aria-label="Change the model" onClick={() => setPicking('model')}><ChevronRight /></Button>
@@ -102,7 +102,7 @@ function StartImage({ c }: { c: StudioCatalog }): ReactNode {
           {image ? <img src={thumb(image, 256)} alt="Start" className="size-full object-cover" /> : <ImagePlus className="size-6" />}
         </button>
         {c.accepts.denoise ? <div className="min-w-0 flex-1 text-sm">
-          <p className="mb-1.5 flex justify-between text-white"><span>Change</span><span className="text-faint tabular-nums">{Math.round(denoise * 100)}%</span></p>
+          <p className="mb-1.5 flex justify-between text-heading"><span>Change</span><span className="text-faint tabular-nums">{Math.round(denoise * 100)}%</span></p>
           <Range label="How much it changes" min={0.05} max={1} step={0.05} value={denoise} onChange={(v) => set({ denoise: v })} />
           <p className="mt-1.5 text-xs text-muted-foreground">Low keeps the image, high redraws it.</p>
         </div> : <p className="min-w-0 flex-1 text-sm text-muted-foreground">{c.mode === 'video' ? 'Optional: the video starts from it.' : 'The image to change.'}</p>}
@@ -124,7 +124,7 @@ function Settings({ c, last }: { c: StudioCatalog; last: number | null }): React
   const nothing = !c.accepts.size && !c.accepts.seed && !advanced && !c.more.length && !modes.length
   const custom = !c.formats.some((f) => f.value === s.format), warning = c.warnings['scheduler']?.[s.scheduler]
   if (nothing) return null
-  const tile = (on: boolean): string => cn('glass-2 flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] small:h-[70px] small:gap-1 small:text-xs text-sm font-semibold transition-colors', on ? 'border-primary bg-primary/15 text-white' : 'text-muted-foreground hover:text-white')
+  const tile = (on: boolean): string => cn('glass-2 flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] small:h-[70px] small:gap-1 small:text-xs text-sm font-semibold transition-colors', on ? 'border-primary bg-primary/15 text-heading' : 'text-muted-foreground hover:text-heading')
   return (
     <section aria-label="Settings">
       <Title>Settings</Title>
@@ -143,19 +143,19 @@ function Settings({ c, last }: { c: StudioCatalog; last: number | null }): React
         {modes.length > 0 && <Choice label="Quality" showLabel className="min-w-max flex-1" value={modes.includes(s.more.mode ?? '') ? s.more.mode! : ''} options={['', ...modes].map((m) => [m, m ? m[0]!.toUpperCase() + m.slice(1) : 'Default'] as const)} onChange={(mode) => set({ more: { ...s.more, mode } })} />}
       </div>}
       {c.accepts.seed && <div className="mt-4">
-        <p className="mb-1.5 text-sm text-white">Seed</p>
+        <p className="mb-1.5 text-sm text-heading">Seed</p>
         <div className="flex items-center gap-2">
           <div role="group" aria-label="Seed" className="glass-2 inline-flex shrink-0 rounded-full p-1">
-            {([[false, 'Random', Dices], [true, 'Fixed', Lock]] as const).map(([fixed, label, Icon]) => <button key={label} type="button" aria-pressed={(s.seed !== null) === fixed} onClick={() => set({ seed: fixed ? s.seed ?? last ?? Math.floor(Math.random() * Math.min(seeds, 2 ** 40)) : null })} className={cn('flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', (s.seed !== null) === fixed ? 'bg-white text-ink' : 'text-muted-foreground hover:text-white')}><Icon className="size-4" />{label}</button>)}
+            {([[false, 'Random', Dices], [true, 'Fixed', Lock]] as const).map(([fixed, label, Icon]) => <button key={label} type="button" aria-pressed={(s.seed !== null) === fixed} onClick={() => set({ seed: fixed ? s.seed ?? last ?? Math.floor(Math.random() * Math.min(seeds, 2 ** 40)) : null })} className={cn('flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', (s.seed !== null) === fixed ? 'bg-selected text-on-selected' : 'text-muted-foreground hover:text-heading')}><Icon className="size-4" />{label}</button>)}
           </div>
           {s.seed !== null && <Num label="Seed value" max={seeds} value={s.seed} onChange={(v) => set({ seed: Math.round(v) })} className="min-w-0 flex-1" />}
           <Button size="icon-sm" variant="ghost" className={cn(s.seed === null && 'ml-auto')} aria-label="Use the last seed" title={last === null ? 'No image yet' : `Last seed: ${last}`} disabled={last === null} onClick={() => set({ seed: last })}><History /></Button>
         </div>
       </div>}
-      {advanced && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-4 flex h-9 w-full items-center gap-2 text-sm font-semibold text-white"><ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />Advanced<span className="ml-auto truncate font-normal text-faint">{[steps && `${s.steps} steps`, c.accepts.cfg && `CFG ${s.cfg}`, s.sampler !== 'default' && titleOf(s.sampler)].filter(Boolean).join(' · ')}</span></button>}
+      {advanced && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-4 flex h-9 w-full items-center gap-2 text-sm font-semibold text-heading"><ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />Advanced<span className="ml-auto truncate font-normal text-faint">{[steps && `${s.steps} steps`, c.accepts.cfg && `CFG ${s.cfg}`, s.sampler !== 'default' && titleOf(s.sampler)].filter(Boolean).join(' · ')}</span></button>}
       {advanced && open && <div className="mt-2 grid gap-3">
         {([['steps', 'Steps', 1, Math.min(60, c.limits?.steps[1] ?? 60), 1], ['cfg', 'CFG', 1, Math.min(15, c.limits?.cfg[1] ?? 15), 0.5]] as const).map(([key, label, min, max, step]) => (key === 'steps' ? steps : c.accepts.cfg) && (
-          <div key={key} className="flex items-center gap-3 text-sm"><span className="w-12 text-white">{label}</span><Range label={label} min={min} max={max} step={step} value={s[key]} onChange={(v) => set({ [key]: v })} /><Num label={`${label} value`} min={key === 'steps' || c.limits ? 1 : 0} max={c.limits?.[key][1] ?? (key === 'steps' ? 150 : 30)} value={s[key]} onChange={(v) => set({ [key]: key === 'steps' ? Math.round(v) : v })} className="w-14 shrink-0" /></div>
+          <div key={key} className="flex items-center gap-3 text-sm"><span className="w-12 text-heading">{label}</span><Range label={label} min={min} max={max} step={step} value={s[key]} onChange={(v) => set({ [key]: v })} /><Num label={`${label} value`} min={key === 'steps' || c.limits ? 1 : 0} max={c.limits?.[key][1] ?? (key === 'steps' ? 150 : 30)} value={s[key]} onChange={(v) => set({ [key]: key === 'steps' ? Math.round(v) : v })} className="w-14 shrink-0" /></div>
         ))}
         {c.samplers.length > 0 && <Choice label="Sampler" showLabel value={s.sampler} options={c.samplers.map((x) => [x, x === 'default' ? 'Default' : x] as const)} onChange={(sampler) => set({ sampler })} />}
         {c.schedulers.length > 0 && <Choice label="Scheduler" showLabel value={s.scheduler} options={c.schedulers.map((x) => [x, x === 'default' ? 'Default' : x] as const)} onChange={(scheduler) => set({ scheduler })} />}
@@ -180,7 +180,7 @@ function Presets(): ReactNode {
           {presets.map((p) => (
             <DropdownMenuItem key={p.name} onSelect={(e) => { if ((e.target as Element).closest('[data-remove]')) return; void applyPreset(p) }} className="pr-1">
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              <button type="button" data-remove tabIndex={-1} aria-label={`Delete ${p.name}`} className="grid size-8 place-items-center rounded-full hover:bg-white/10" onClick={(e) => { e.stopPropagation(); removePreset(p.name) }}><Trash2 className="size-4" /></button>
+              <button type="button" data-remove tabIndex={-1} aria-label={`Delete ${p.name}`} className="grid size-8 place-items-center rounded-full hover:bg-tint/10" onClick={(e) => { e.stopPropagation(); removePreset(p.name) }}><Trash2 className="size-4" /></button>
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
@@ -206,7 +206,7 @@ export function Side({ c, last }: { c: StudioCatalog | undefined; last: number |
       <div className="grid min-h-0 flex-1 auto-rows-min gap-6 overflow-y-auto p-4 small:gap-4 small:px-2 small:pt-0 small:pb-3">
         <Choice list label="Engine" showLabel className="h-11 w-full" value={engine} options={ENGINES} onChange={pickEngine} />
         {modes.length > 1 && <div role="group" aria-label="Mode" className="glass-2 flex rounded-full p-1">
-          {modes.map(([id, label]) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => { if (mode !== id) void pickFlow(flows.find((f) => f.mode === id)!.id) }} className={cn('h-9 flex-1 rounded-full text-sm font-semibold max-[899px]:h-11', mode === id ? 'bg-white text-ink' : 'text-muted-foreground hover:text-white')}>{label}</button>)}
+          {modes.map(([id, label]) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => { if (mode !== id) void pickFlow(flows.find((f) => f.mode === id)!.id) }} className={cn('h-9 flex-1 rounded-full text-sm font-semibold max-[899px]:h-11', mode === id ? 'bg-selected text-on-selected' : 'text-muted-foreground hover:text-heading')}>{label}</button>)}
         </div>}
         {!c ? <p className="text-sm text-muted-foreground">Your models and LoRAs show up here once ComfyUI answers.</p> : <>
           {c.missing.length > 0 && <p role="alert" className="flex items-start gap-2 text-sm text-link"><TriangleAlert className="mt-0.5 size-4 shrink-0" /><span>Missing from ComfyUI: {c.missing.join(', ')}. “{c.name}” can’t run without {c.missing.length > 1 ? 'them' : 'it'}.</span></p>}

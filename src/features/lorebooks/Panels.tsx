@@ -65,7 +65,7 @@ function SettingsPanel({ draft }: { draft: Draft }): ReactNode {
   const online = doc.janitorId !== null
   return (
     <Body>
-      <p className="mb-5 rounded-[14px] border border-edge-strong px-4 py-2.5 text-sm text-white">{online ? 'Goes live immediately: these settings have no draft.' : 'Sent with your first Publish.'}</p>
+      <p className="mb-5 rounded-[14px] border border-edge-strong px-4 py-2.5 text-sm text-heading">{online ? 'Goes live immediately: these settings have no draft.' : 'Sent with your first Publish.'}</p>
       <div className="grid gap-6">
         <Field label="Name" htmlFor="ls-name"><Text id="ls-name" max={100} value={doc.title} needed={online} onSave={(title) => set({ title })} /></Field>
         <Field label="Description" htmlFor="ls-about"><Text id="ls-about" max={500} area value={doc.description} onSave={(description) => set({ description })} /></Field>
@@ -123,7 +123,7 @@ function Pictures({ onPick }: { onPick(url: string): void }): ReactNode {
     <div className="mt-3 rounded-[18px] border border-edge p-3">
       <Input type="search" aria-label="Search the Media Library" placeholder="Search the Media Library" value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="mt-3 grid max-h-72 grid-cols-4 gap-2 overflow-y-auto">
-        {files.slice(0, shown).map((f) => <button key={f.url} type="button" aria-label={`Use ${f.name}`} title={f.name} onClick={() => onPick(f.url)} className="aspect-square overflow-hidden rounded-[10px] border border-edge hover:border-white"><img src={f.url} alt="" loading="lazy" decoding="async" className="size-full object-cover" /></button>)}
+        {files.slice(0, shown).map((f) => <button key={f.url} type="button" aria-label={`Use ${f.name}`} title={f.name} onClick={() => onPick(f.url)} className="aspect-square overflow-hidden rounded-[10px] border border-edge hover:border-heading"><img src={f.url} alt="" loading="lazy" decoding="async" className="size-full object-cover" /></button>)}
       </div>
       {files.length > shown && <Button size="sm" variant="ghost" className="mt-2" onClick={() => setShown(shown + 60)}>Show more</Button>}
       {files.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{media.isSuccess ? 'No image in your Media Library.' : 'Reading your Media Library…'}</p>}
@@ -150,7 +150,7 @@ function Cloning({ id }: { id: string }): ReactNode {
       <p className="text-sm text-muted-foreground">{unknown ? 'Janitor didn’t say how this is set. Change it on the Script page.' : 'Other creators can copy this lorebook to their account.'}</p>
       {asking && (
         <div role="alert" ref={(box) => box?.scrollIntoView({ block: 'nearest' })} className="mt-3 rounded-[14px] border border-edge-strong p-4">
-          <p className="text-sm text-white">Let others copy it? You can switch this off later, but copies already made can’t be taken back.</p>
+          <p className="text-sm text-heading">Let others copy it? You can switch this off later, but copies already made can’t be taken back.</p>
           <div className="mt-3 flex gap-2"><ActionButton size="sm" action={() => send(true)}>Allow cloning</ActionButton><Button size="sm" variant="ghost" onClick={() => setAsking(false)}>Cancel</Button></div>
         </div>
       )}
@@ -223,7 +223,7 @@ function CharactersPanel({ draft }: { draft: Draft }): ReactNode {
                   <label className="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3">
                     <Checkbox checked={on} disabled={!on && doc.characters.length >= MOST} onCheckedChange={(v) => toggle(uuid, v === true)} aria-label={name} />
                     {b.avatarImage ?? b.avatarUrl ? <img src={(b.avatarImage ?? b.avatarUrl)!} alt="" loading="lazy" className="size-9 shrink-0 rounded-[10px] object-cover object-top" /> : <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-well font-bold text-faint">{name.charAt(0)}</span>}
-                    <span className="truncate text-sm font-medium text-white">{name}</span>
+                    <span className="truncate text-sm font-medium text-heading">{name}</span>
                   </label>
                   {on && online && <Button size="sm" variant="ghost" className="text-muted-foreground" aria-expanded={open === uuid} aria-label={`Order of the lorebooks of ${name}`} onClick={() => void (async () => { if (open === uuid) return setOpen(null); if (await send()) setOpen(uuid) })()}>Order<ChevronDown className={cn('transition-transform', open === uuid && 'rotate-180')} /></Button>}
                 </div>
@@ -256,8 +256,8 @@ function Order({ characterId }: { characterId: string }): ReactNode {
   return (
     <ol className="grid gap-1 px-2 pb-2">
       {rows.map((s, i) => (
-        <li key={s.id} className="flex items-center gap-1 rounded-[10px] bg-white/5 pr-1 pl-3 text-sm">
-          <span className="w-5 text-faint tabular-nums">{i + 1}</span><span className="min-w-0 flex-1 truncate text-white">{s.name || 'Untitled'}</span>
+        <li key={s.id} className="flex items-center gap-1 rounded-[10px] bg-tint/5 pr-1 pl-3 text-sm">
+          <span className="w-5 text-faint tabular-nums">{i + 1}</span><span className="min-w-0 flex-1 truncate text-heading">{s.name || 'Untitled'}</span>
           <Button variant="ghost" size="icon-sm" disabled={i === 0} aria-label={`Move ${s.name} up`} onClick={() => move(i, -1)}><ArrowUp /></Button>
           <Button variant="ghost" size="icon-sm" disabled={i === rows.length - 1} aria-label={`Move ${s.name} down`} onClick={() => move(i, 1)}><ArrowDown /></Button>
         </li>
@@ -320,8 +320,8 @@ function ImportPanel({ draft, kind, file, onDone }: { draft: Draft; kind: 'impor
       <Body>
         <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); const f = e.dataTransfer.files[0]; if (f) void attempt(() => readFile(f)).then((t) => t && take(t)) }}
-          className={cn('rounded-[18px] border border-dashed border-edge-strong px-5 py-6 text-center', over && 'border-white bg-hover')}>
-          {picked && <p className="mb-3 truncate text-sm font-semibold text-white">{picked.file.name}</p>}
+          className={cn('rounded-[18px] border border-dashed border-edge-strong px-5 py-6 text-center', over && 'border-heading bg-hover')}>
+          {picked && <p className="mb-3 truncate text-sm font-semibold text-heading">{picked.file.name}</p>}
           <ActionButton variant="secondary" action={choose}><FileInput />{picked ? 'Choose another file' : 'Choose a file'}</ActionButton>
           <p className="mt-3 text-sm text-muted-foreground">{kind === 'text' ? 'A .txt or .md file. Each Markdown heading makes an entry; a “Keys: …” line gives its keys.' : 'A lorebook from Janitor, SillyTavern or Chub.'}</p>
         </div>
@@ -343,8 +343,8 @@ function ImportPanel({ draft, kind, file, onDone }: { draft: Draft; kind: 'impor
 function Preview({ entry }: { entry: LoreEntry }): ReactNode {
   const v = view(entry)
   return (
-    <li className="rounded-[12px] bg-white/5 px-3 py-2">
-      <p className="truncate text-sm font-semibold text-white">{v.label}{!v.on && <span className="font-normal text-faint"> (inactive)</span>}</p>
+    <li className="rounded-[12px] bg-tint/5 px-3 py-2">
+      <p className="truncate text-sm font-semibold text-heading">{v.label}{!v.on && <span className="font-normal text-faint"> (inactive)</span>}</p>
       <p className="truncate text-xs text-faint">{v.always ? 'Always on' : v.keys.join(', ') || entryNote(entry)}</p>
       <p className="line-clamp-2 text-sm text-muted-foreground">{v.content}</p>
     </li>

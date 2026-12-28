@@ -9,15 +9,15 @@
   overflow: hidden;
   padding: 0;
   border-width: 1px 0 0;
-  border-color: var(--edge);
-  border-radius: 22px 22px 0 0;
-  background: var(--panel);
+  border-color: var(--border);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--sheet);
   translate: none;
   --tw-enter-scale: 1;
   --tw-exit-scale: 1;
   /* Il glisse de toute sa hauteur, sans fondu. */
-  --tw-duration: var(--sheet);
-  --tw-ease: var(--sheet-ease);
+  --tw-duration: var(--slide);
+  --tw-ease: var(--slide-ease);
   --tw-enter-translate-y: 100%;
   --tw-exit-translate-y: 100%;
   --tw-enter-opacity: 1;
@@ -29,7 +29,7 @@
   height: 4px;
   margin: 8px auto 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.26);
+  background: color-mix(in srgb, var(--tint) 26%, transparent);
 }
 .sheet-body {
   display: flex;
@@ -58,9 +58,9 @@
     width: 360px;
     max-height: 80%;
     border-width: 1px;
-    border-color: var(--edge-strong);
-    border-radius: 18px;
-    background: var(--glass-3);
+    border-color: var(--border-strong);
+    border-radius: var(--radius-menu);
+    background: var(--menu);
     padding-top: 6px;
     --tw-duration: var(--fade);
     --tw-enter-translate-y: -8px;
@@ -85,16 +85,16 @@
   max-width: 100%;
   height: 36px;
   padding: 0 12px 0 16px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--glass-2);
-  box-shadow: inset 0 1px 0 var(--shine);
+  background: var(--field);
+  box-shadow: var(--shine);
   font-size: 14px;
-  color: #fff;
+  color: var(--title);
 }
 .app-select:hover,
 .app-select[aria-expanded='true'] {
-  border-color: var(--edge-strong);
+  border-color: var(--border-strong);
 }
 .app-select:disabled {
   opacity: 0.5;
@@ -106,9 +106,9 @@
   max-height: min(320px, var(--radix-popover-content-available-height));
   overflow: hidden;
   padding: 5px;
-  border-color: var(--edge);
+  border-color: var(--border);
   border-radius: 14px;
-  background: var(--panel);
+  background: var(--sheet);
 }
 .app-list {
   flex: 1;
@@ -125,18 +125,18 @@
   padding: 0 11px;
   border-radius: 10px;
   font-size: 14px;
-  color: #f5f2f7;
+  color: var(--text);
   cursor: pointer;
 }
 .app-list [data-at] {
   background: var(--hover);
 }
 .app-list [aria-selected='true'] {
-  background: rgba(242, 100, 90, 0.14);
-  color: #ff8a7a;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .app-list [aria-selected='true'][data-at] {
-  background: rgba(242, 100, 90, 0.22);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .app-find {
   display: flex;
@@ -146,13 +146,13 @@
   height: 36px;
   margin-bottom: 5px;
   padding: 0 12px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--well);
   color: var(--faint);
 }
 .app-find:focus-within {
-  border-color: var(--edge-strong);
+  border-color: var(--border-strong);
 }
 .app-find input {
   flex: 1;
@@ -162,7 +162,7 @@
   outline: 0;
   background: none;
   font-size: 14px;
-  color: #f5f2f7;
+  color: var(--text);
 }
 .sheet.is-list .app-list {
   scrollbar-width: none;
@@ -197,9 +197,9 @@
   max-width: 100%;
   height: 36px;
   padding: 3px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--glass-2);
+  background: var(--field);
 }
 .segments button {
   flex: 1 1 auto;
@@ -209,15 +209,15 @@
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .segments button:hover {
-  color: #fff;
+  color: var(--title);
 }
 .segments [aria-checked='true'] {
-  background: rgba(242, 100, 90, 0.14);
+  background: var(--accent-soft);
   font-weight: 600;
-  color: #ff8a7a;
+  color: var(--accent-text);
 }
 .segments button:disabled {
   opacity: 0.5;
@@ -230,15 +230,15 @@
   height: 34px;
   place-items: center;
   border-radius: 10px;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .bio-tool:hover {
   background: var(--hover);
-  color: #fff;
+  color: var(--title);
 }
 .bio-tool[aria-pressed='true'] {
-  background: rgba(242, 100, 90, 0.14);
-  color: #ff8a7a;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .bio-tool:disabled {
   opacity: 0.35;
@@ -248,5 +248,5 @@
   width: 1px;
   height: 20px;
   margin: 0 5px;
-  background: var(--edge);
+  background: var(--border);
 }

@@ -46,7 +46,7 @@ export function PhoneHead({ title, back, search, filter, main, extra }: Tools & 
   return (
     <header className="phone-head" data-finding={open || undefined}>
       {back && <Button variant="ghost" size="icon" className="-ml-2" aria-label="Back" onClick={back}><ArrowLeft /></Button>}
-      <h1 className="min-w-0 flex-1 truncate text-[22px] leading-tight font-bold">{title}</h1>
+      <h1 className="phone-title min-w-0 flex-1 truncate text-[22px] leading-tight font-bold">{title}</h1>
       {search && <Button variant="ghost" size="icon" aria-label={search.label} ref={loupe} className="relative" onClick={() => setTyping(true)}><m.span layoutId={`find${id}`} transition={morph} className="absolute inset-0" style={{ borderRadius: 14 }} /><m.span layoutId={`loupe${id}`} layoutCrossfade={false} transition={morph}><Search /></m.span></Button>}
       {filter && (
         <>

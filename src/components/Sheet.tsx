@@ -61,7 +61,7 @@ export function Sheet({ open, onClose, title, heading = false, aside, className,
 }
 export function SheetItem({ icon: Icon, danger, active, note, disabled, onClick, children }: { icon?: LucideIcon; danger?: boolean; active?: boolean; note?: ReactNode; disabled?: boolean; onClick(): void; children: ReactNode }): ReactNode {
   return (
-    <button type="button" aria-current={active || undefined} disabled={disabled} onClick={onClick} className={cn('flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[15px] hover:bg-hover disabled:opacity-45', danger ? 'text-destructive' : 'text-foreground', active && 'bg-white/10 font-semibold text-white')}>
+    <button type="button" aria-current={active || undefined} disabled={disabled} onClick={onClick} className={cn('flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[15px] hover:bg-hover disabled:opacity-45', danger ? 'text-destructive' : 'text-foreground', active && 'bg-tint/10 font-semibold text-heading')}>
       {Icon && <Icon className="size-[18px] shrink-0 stroke-[1.75]" />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {note !== undefined && <span className="shrink-0 text-sm text-faint tabular-nums">{note}</span>}

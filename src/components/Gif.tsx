@@ -56,7 +56,7 @@ export function Gif({ gif: ref }: { gif: GifRef }): ReactNode {
   return (
     <div ref={box} className="mt-1.5 max-w-full" style={{ width }}>
       <div className={cn('overflow-hidden rounded-[12px]', ref.kind === 'gif' && 'bg-well')} style={{ aspectRatio: gif ? `${gif.width} / ${gif.height}` : '4 / 3' }}>
-        {gif && still ? <button type="button" data-bare aria-label={paused ? `Play ${title}` : `Pause ${title}`} onClick={() => setPlaying(!playing)} className="grid size-full place-items-center text-sm text-white">{body ?? 'Play'}</button> : body}
+        {gif && still ? <button type="button" data-bare aria-label={paused ? `Play ${title}` : `Pause ${title}`} onClick={() => setPlaying(!playing)} className="grid size-full place-items-center text-sm text-heading">{body ?? 'Play'}</button> : body}
       </div>
       <p aria-hidden className="mt-0.5 text-right text-[10px] leading-3 font-semibold tracking-wide text-faint">KLIPY</p>
     </div>

@@ -16,7 +16,7 @@ export function TextField({ id, label, value, onChange, rows = 4, placeholder, s
   return (
     <div>
       <div className="mb-1.5 flex min-h-8 items-center gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-white">
+        <label htmlFor={id} className="text-sm font-medium text-heading">
           {label}
           {required && <span className="text-link"> *</span>}
           {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}

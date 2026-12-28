@@ -78,6 +78,13 @@ pub async fn route(ns: &str, method: &str, args: Vec<Value>) -> Res<Value> {
         }
         ("app", "openExternal") => open_external(a.s(0)).and(NONE),
         ("app", "compatibility") => prefs::set_compatibility(app(), a.on(0)).and(NONE),
+        ("app", "look") => {
+            prefs::set_look(app(), a.s(0))?;
+            // Sur le téléphone, cette couleur se voit derrière les barres du système.
+            #[cfg(mobile)]
+            crate::phone::call("look", json!({ "bg": a.s(0) })).await?;
+            NONE
+        }
 
         ("app", "copy") => app().clipboard().write_text(a.s(0)).map_err(|_| fault("The clipboard refused the text.")).and(NONE),
 

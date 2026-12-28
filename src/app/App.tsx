@@ -199,7 +199,7 @@ export function App(): ReactNode {
       <Backdrop />
       {(chats || small) && <div aria-hidden className="chat-veil" data-chat={chats} />}
       <Rail />
-      <main data-chat={chats} data-full={(small && craftOpen(view)) || undefined} className="screen glass-1 absolute top-4 right-4 bottom-4 left-[124px] overflow-hidden rounded-[24px] max-[899px]:bottom-[100px] max-[899px]:left-4">
+      <main data-chat={chats} data-full={(small && craftOpen(view)) || undefined} className="screen glass-1 absolute top-4 right-4 bottom-4 left-[124px] overflow-hidden rounded-(--radius-panel) max-[899px]:bottom-[100px] max-[899px]:left-4">
         <div data-screen className="flex h-full flex-col">
           <div className="shrink-0 px-6 pt-4 empty:hidden small:px-4"><BlockedBanner /></div>
           <div className="min-h-0 flex-1">

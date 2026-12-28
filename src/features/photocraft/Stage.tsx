@@ -224,18 +224,18 @@ export function Stage({ design, children }: { design: Design; children?: ReactNo
           <div className={cn('relative touch-none select-none', painting ? 'cursor-none' : 'cursor-default')} style={{ width: design.width * view, height: design.height * view }}
             onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => setRing(null)}
             onWheel={(e) => { if (e.ctrlKey) setZoom((z) => Math.min(6, Math.max(1, z * (e.deltaY < 0 ? 1.15 : 0.87)))) }}>
-            <canvas ref={canvas} role="img" aria-label={`Design ${design.name}`} className={cn('size-full rounded-[4px] shadow-[0_18px_60px_rgba(0,0,0,.5)]', !design.background && 'craft-clear')} style={was && { clipPath: `inset(0 0 0 ${split}%)` }} />
+            <canvas ref={canvas} role="img" aria-label={`Design ${design.name}`} className={cn('size-full rounded-[4px] shadow-[0_18px_60px_color-mix(in_srgb,var(--shade)_50%,transparent)]', !design.background && 'craft-clear')} style={was && { clipPath: `inset(0 0 0 ${split}%)` }} />
             {guides.x !== undefined && <span className="pointer-events-none absolute inset-y-0 w-px bg-primary" style={{ left: guides.x * view }} />}
             {guides.y !== undefined && <span className="pointer-events-none absolute inset-x-0 h-px bg-primary" style={{ top: guides.y * view }} />}
             {was && (
               <div className="absolute inset-0 cursor-ew-resize touch-none" onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); slide(e) }} onPointerMove={(e) => { e.stopPropagation(); if (e.buttons) slide(e) }} onPointerUp={(e) => e.stopPropagation()}>
                 <canvas ref={old} aria-label="Before" role="img" className={cn('pointer-events-none size-full rounded-[4px]', !design.background && 'craft-clear')} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
-                <span className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(0,0,0,.7)]" style={{ left: `${split}%` }} />
+                <span className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-on-chip shadow-[0_0_8px_color-mix(in_srgb,var(--shade)_70%,transparent)]" style={{ left: `${split}%` }} />
                 <input type="range" aria-label="Before and after" min={0} max={100} value={Math.round(split)} onChange={(e) => setSplit(Number(e.target.value))} className="peer sr-only" />
                 <span className="craft-split pointer-events-none" style={{ left: `${split}%` }}><b><ChevronsLeftRight className="size-5" /></b></span>
               </div>
             )}
-            {painting && ring && <span className="pointer-events-none absolute rounded-full border-2 border-white mix-blend-difference" style={{ left: ring.x * view - brush / 2, top: ring.y * view - brush / 2, width: brush, height: brush }} />}
+            {painting && ring && <span className="pointer-events-none absolute rounded-full border-2 border-on-chip mix-blend-difference" style={{ left: ring.x * view - brush / 2, top: ring.y * view - brush / 2, width: brush, height: brush }} />}
             {box && (
               <div className="pointer-events-none absolute border-2 border-primary" style={{ left: (box.x - box.width / 2) * view, top: (box.y - box.height / 2) * view, width: box.width * view, height: box.height * view, transform: `rotate(${box.rotation}deg)` }}>
                 {!box.locked && <>
@@ -253,7 +253,7 @@ export function Stage({ design, children }: { design: Design; children?: ReactNo
         </div>
       </div>
       {was ? (
-        <div className="glass-3 absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full py-1 pr-1 pl-4 text-sm font-semibold text-white">
+        <div className="glass-3 absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full py-1 pr-1 pl-4 text-sm font-semibold text-heading">
           Before<ChevronsLeftRight className="size-4 text-link" />After
           <Button size="icon-sm" variant="ghost" aria-label="Close before and after" onClick={() => useCraft.setState({ compare: null })}><X /></Button>
         </div>

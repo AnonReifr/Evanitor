@@ -22,7 +22,7 @@ function Insight({ doc, verdicts, onOpen }: { doc: LorebookDoc; verdicts: Map<st
   const line = ({ e, v }: (typeof rows)[number]): ReactNode => (
     <li key={e.id}>
       <button type="button" onClick={() => onOpen(e.id)} className="block w-full rounded-[10px] px-2 py-1.5 text-left text-sm hover:bg-hover">
-        <span className={cn('font-semibold', v.state === 'off' ? 'text-muted-foreground' : 'text-white')}>{view(e).label}</span>
+        <span className={cn('font-semibold', v.state === 'off' ? 'text-muted-foreground' : 'text-heading')}>{view(e).label}</span>
         {v.state === 'maybe' && <span className="text-link"> may activate</span>}
         <span className="text-faint"> · {v.why}</span>
       </button>
@@ -31,7 +31,7 @@ function Insight({ doc, verdicts, onOpen }: { doc: LorebookDoc; verdicts: Map<st
   return (
     <div className="max-h-[42%] shrink-0 overflow-y-auto border-t border-edge px-2 py-2.5" aria-label="Activated entries" role="region">
       <p className="flex items-baseline justify-between gap-3 px-2 pb-1 text-sm" role="status">
-        <span className="font-semibold text-white">{lit.length === 0 ? 'No entry activates' : `${lit.length} ${lit.length === 1 ? 'entry activates' : 'entries activate'}`}</span>
+        <span className="font-semibold text-heading">{lit.length === 0 ? 'No entry activates' : `${lit.length} ${lit.length === 1 ? 'entry activates' : 'entries activate'}`}</span>
         <span className="text-faint tabular-nums">about +{formatNumber(sure)}{maybe > 0 && ` to ${formatNumber(sure + maybe)}`} tokens</span>
       </p>
       <ul>{lit.map(line)}</ul>

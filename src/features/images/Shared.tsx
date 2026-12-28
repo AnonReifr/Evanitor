@@ -24,7 +24,7 @@ function Row({ p, mine, onUse, onRemove }: { p: SharedPrompt; mine: boolean; onU
   return (
     <li className="glass-2 flex items-center gap-1 rounded-[16px] pr-1.5">
       <button type="button" title="Use this prompt and its settings" onClick={onUse} className="min-w-0 flex-1 rounded-[16px] px-3.5 py-2.5 text-left hover:bg-hover">
-        <span className="line-clamp-2 text-sm text-white [overflow-wrap:anywhere]">{p.prompt || 'No words, only settings'}</span>
+        <span className="line-clamp-2 text-sm text-heading [overflow-wrap:anywhere]">{p.prompt || 'No words, only settings'}</span>
         <span className="mt-1 block truncate text-xs text-faint">{facts(p)}</span>
       </button>
       <More plain label="Actions for this prompt" items={[
@@ -71,7 +71,7 @@ export function SharedPill({ className, phone }: { className: string; phone: boo
   const fresh = !open && newest > (localStorage.getItem(SEEN) ?? '')
   return (
     <>
-      <button type="button" aria-label={fresh ? 'Shared prompts, new ones' : 'Shared prompts'} onClick={() => useShared.setState({ open: true })} className={cn(className, 'relative text-muted-foreground hover:text-white')}><Users className="size-4" />{!phone && 'Shared'}{fresh && <i aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary" />}</button>
+      <button type="button" aria-label={fresh ? 'Shared prompts, new ones' : 'Shared prompts'} onClick={() => useShared.setState({ open: true })} className={cn(className, 'relative text-muted-foreground hover:text-heading')}><Users className="size-4" />{!phone && 'Shared'}{fresh && <i aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary" />}</button>
       <Shared phone={phone} />
     </>
   )

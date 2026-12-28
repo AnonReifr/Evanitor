@@ -38,7 +38,7 @@ function Name({ target, id, name }: { target: 'file' | 'folder'; id: string; nam
         if (!next) setValue(name)
         else if (next !== name) void sendWrite({ kind: 'mediaRename', target, id, name: next }).then((ok) => { if (!ok) setValue(name) })
       }}
-      className={cn('min-w-0 flex-1 truncate rounded-[8px] bg-transparent px-1.5 py-0.5 outline-none hover:bg-hover focus:bg-well focus:text-white', target === 'folder' ? 'font-semibold text-white' : 'text-xs text-muted-foreground')} />
+      className={cn('min-w-0 flex-1 truncate rounded-[8px] bg-transparent px-1.5 py-0.5 outline-none hover:bg-hover focus:bg-well focus:text-heading', target === 'folder' ? 'font-semibold text-heading' : 'text-xs text-muted-foreground')} />
   )
 }
 
@@ -60,7 +60,7 @@ function NameSheet({ naming, folder, onClose }: { naming: Naming; folder: string
     </Sheet>
   )
 }
-const OVER = 'absolute top-3 right-3 border border-edge-strong bg-ink/75 text-white'
+const OVER = 'absolute top-3 right-3 border border-edge-strong bg-chip/75 text-on-chip'
 
 /** Tuile de dossier : couverture faite de ses quatre premières images. On peut y déposer des images. */
 function FolderTile({ folder, count, onOpen, onDelete, onRename }: { folder: MediaFolder; count: number; onOpen(): void; onDelete(): void; onRename(): void }): ReactNode {
@@ -85,7 +85,7 @@ function FolderTile({ folder, count, onOpen, onDelete, onRename }: { folder: Med
       </button>
       {small ? <>
         <More plain className={OVER} label={`Actions for the folder ${folder.name}`} items={[{ label: 'Rename', icon: Pencil, run: onRename }, { label: 'Delete', icon: Trash2, danger: true, run: onDelete }]} />
-        <p className="truncate px-1 pt-2 text-sm font-semibold text-white">{folder.name}</p>
+        <p className="truncate px-1 pt-2 text-sm font-semibold text-heading">{folder.name}</p>
         <p className="px-1 pb-0.5 text-xs text-faint tabular-nums">{plural(count, 'item')}</p>
       </> : <div className="flex items-center gap-1 pt-2 pl-1">
         <Folder className="size-4 shrink-0 fill-primary/25 text-link" />
@@ -108,7 +108,7 @@ function FileTile({ file, place, selected, dragIds, format, onOpen, onToggle, on
         onDragStart={(e) => { e.dataTransfer.setData(DRAG, JSON.stringify(dragIds)); e.dataTransfer.effectAllowed = 'move' }} className="block w-full">
         <img src={file.url} alt={file.name} loading="lazy" draggable={false} className={cn('aspect-square w-full rounded-[14px] bg-well object-cover transition-opacity hover:opacity-85', selected && 'ring-2 ring-primary ring-offset-2 ring-offset-ink')} />
       </button>
-      {file.id && <Checkbox checked={selected} onCheckedChange={onToggle} aria-label={`Select ${name}`} className="absolute top-2 left-2 size-5 border-white/70 bg-ink/60" />}
+      {file.id && <Checkbox checked={selected} onCheckedChange={onToggle} aria-label={`Select ${name}`} className="absolute top-2 left-2 size-5 border-on-chip/70 bg-chip/60" />}
       {small ? <>
         <More plain className={cn(OVER, 'top-1 right-1')} label={`Actions for ${name}`} items={[
           { label: 'Copy the URL', icon: Copy, run: () => copyText(file.url, 'URL copied.') },
@@ -267,7 +267,7 @@ export default function Media({ tabs }: { tabs: ReactNode }): ReactNode {
       {selection.length > 0 && (
         <div role="toolbar" aria-label="Selected images" className="glass-3 sticky bottom-0 z-10 mx-auto mt-6 flex w-fit flex-wrap items-center gap-2 rounded-[24px] px-3 py-2">
           <Button variant="ghost" size="icon-sm" aria-label="Clear the selection" onClick={() => setPicked(new Set())}><X /></Button>
-          <span className="pr-2 text-sm font-semibold text-white">{selection.length} selected</span>
+          <span className="pr-2 text-sm font-semibold text-heading">{selection.length} selected</span>
           <CopyButton size={small ? 'icon' : 'sm'} className={small ? undefined : 'px-2.5'} aria-label="Copy" variant="secondary" text={() => selection.map((f) => asText(f.url, format)).join('\n')}>{!small && 'Copy'}</CopyButton>
           {small ? <AppSelect<string> label="Move to" value="" className="grid size-10 place-items-center rounded-full border border-edge-strong" options={moves} onChange={move} face={<FolderInput className="size-[18px] stroke-[1.75]" />} />
             : <AddChoice label="Move to" className="max-w-56" options={moves} onPick={move} />}

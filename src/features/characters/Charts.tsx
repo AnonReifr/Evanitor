@@ -22,18 +22,18 @@ export function TimeChart({ series, format = compact, relative = false }: { seri
     <ResponsiveContainer width="100%" height={260}>
       <LineChart data={rows} margin={{ top: 8, right: 20, bottom: 0, left: 0 }}>
         <CartesianGrid stroke="var(--border)" vertical={false} />
-        <XAxis dataKey="t" type="number" domain={['dataMin', 'dataMax']} tickFormatter={label} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} axisLine={{ stroke: 'var(--border)' }} tickLine={false} minTickGap={60} />
-        <YAxis tickFormatter={(v: number) => format(v)} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} axisLine={false} tickLine={false} width={56} />
+        <XAxis dataKey="t" type="number" domain={['dataMin', 'dataMax']} tickFormatter={label} tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={{ stroke: 'var(--border)' }} tickLine={false} minTickGap={60} />
+        <YAxis tickFormatter={(v: number) => format(v)} tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={false} tickLine={false} width={56} />
         <Tooltip
-          cursor={{ stroke: 'var(--muted-foreground)', strokeWidth: 1 }}
-          contentStyle={{ background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--foreground)' }}
-          itemStyle={{ color: 'var(--foreground)' }}
+          cursor={{ stroke: 'var(--muted)', strokeWidth: 1 }}
+          contentStyle={{ background: 'var(--menu)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)' }}
+          itemStyle={{ color: 'var(--text)' }}
           labelFormatter={(t) => label(Number(t))}
           formatter={(v) => format(Number(v))}
         />
-        {series.length > 1 && <Legend iconType="plainline" formatter={(name: string) => <span style={{ color: 'var(--foreground)' }}>{name}</span>} />}
+        {series.length > 1 && <Legend iconType="plainline" formatter={(name: string) => <span style={{ color: 'var(--text)' }}>{name}</span>} />}
         {series.map((s, i) => (
-          <Line key={s.id} dataKey={s.id} name={s.name} stroke={SERIES[i]} strokeWidth={2} dot={s.points.length < 3 ? { r: 4, fill: SERIES[i], strokeWidth: 0 } : false} activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }} connectNulls isAnimationActive={false} />
+          <Line key={s.id} dataKey={s.id} name={s.name} stroke={SERIES[i]} strokeWidth={2} dot={s.points.length < 3 ? { r: 4, fill: SERIES[i], strokeWidth: 0 } : false} activeDot={{ r: 5, stroke: 'var(--field)', strokeWidth: 2 }} connectNulls isAnimationActive={false} />
         ))}
       </LineChart>
     </ResponsiveContainer>

@@ -43,7 +43,7 @@ export function Picker({ title, onPick, onClose }: { title: string; onPick(image
         </DialogHeader>
         <ul className="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 overflow-y-auto pr-1" aria-label="Images">
           <li>
-            <button type="button" onClick={() => void take(async () => (await api.craft.pick())[0], { src: '', name: 'Image', botId: null, title: '' })} className="lift grid aspect-[4/5] w-full place-content-center justify-items-center gap-2 rounded-[14px] border border-dashed border-edge-strong bg-well p-2 text-center text-sm text-white"><Upload className="size-6 stroke-[1.5] text-link" />From my files</button>
+            <button type="button" onClick={() => void take(async () => (await api.craft.pick())[0], { src: '', name: 'Image', botId: null, title: '' })} className="lift grid aspect-[4/5] w-full place-content-center justify-items-center gap-2 rounded-[14px] border border-dashed border-edge-strong bg-well p-2 text-center text-sm text-heading"><Upload className="size-6 stroke-[1.5] text-link" />From my files</button>
           </li>
           {sources.slice(0, 300).map((s) => (
             <li key={s.src}>

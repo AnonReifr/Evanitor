@@ -29,7 +29,7 @@ function Busy(): ReactNode {
   useEffect(() => onEvent('comfy', ({ message }) => useCraft.setState((s) => (s.busy && message ? { busy: message } : s))), [])
   if (!busy) return null
   return (
-    <div role="status" className="glass-3 fixed top-6 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-full py-2 pr-2 pl-4 text-sm text-white">
+    <div role="status" className="glass-3 fixed top-6 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-full py-2 pr-2 pl-4 text-sm text-heading">
       <Loader2 className="size-4 shrink-0 animate-spin text-link" /><span className="truncate">{busy}</span>
       <Button size="sm" variant="secondary" onClick={() => void attempt(() => api.comfy.cancel())}>Stop</Button>
     </div>
@@ -104,7 +104,7 @@ function Editor({ id }: { id: string }): ReactNode {
     <div className="craft flex h-full min-h-0 flex-col gap-3 p-4 pl-6">
       <header className="flex flex-wrap items-center gap-2">
         <Button size="icon" variant="ghost" aria-label="Back to PhotoCraft" onClick={() => void leave()}><ArrowLeft /></Button>
-        <input aria-label="Design name" value={design.name} onChange={(e) => edit((d) => ({ ...d, name: e.target.value }), 'name')} className="h-9 w-56 min-w-0 flex-1 truncate rounded-[10px] bg-transparent px-2 text-lg font-bold text-white outline-none hover:bg-hover focus:bg-well sm:max-w-72" />
+        <input aria-label="Design name" value={design.name} onChange={(e) => edit((d) => ({ ...d, name: e.target.value }), 'name')} className="h-9 w-56 min-w-0 flex-1 truncate rounded-[10px] bg-transparent px-2 text-lg font-bold text-heading outline-none hover:bg-hover focus:bg-well sm:max-w-72" />
         <Button size="icon-sm" variant="ghost" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!past} onClick={back}><Undo2 /></Button>
         <Button size="icon-sm" variant="ghost" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!future} onClick={forward}><Redo2 /></Button>
         <span className="text-xs text-faint max-[899px]:hidden" role="status">{said}</span>
@@ -164,21 +164,21 @@ function Home({ tabs }: { tabs: ReactNode }): ReactNode {
       </> : <section aria-label="New design" className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
         <button type="button" className={tile} onClick={() => setWanted('edit')}>
           <span className="grid h-28 place-items-center"><ImagePlus className="size-10 stroke-[1.25] text-link" /></span>
-          <span className="mt-2 font-semibold text-white">Edit an image</span><span className="text-sm text-muted-foreground">Cut out, blur, redraw, write on it</span>
+          <span className="mt-2 font-semibold text-heading">Edit an image</span><span className="text-sm text-muted-foreground">Cut out, blur, redraw, write on it</span>
         </button>
         {!MOBILE && TEMPLATES.map((t) => (
           <button key={t.id} type="button" className={tile} onClick={() => setWanted({ template: t.id })}>
-            <Sketch id={t.id} /><span className="mt-2 font-semibold text-white">{t.name}</span><span className="text-sm text-muted-foreground">{t.hint}</span>
+            <Sketch id={t.id} /><span className="mt-2 font-semibold text-heading">{t.name}</span><span className="text-sm text-muted-foreground">{t.hint}</span>
           </button>
         ))}
         {SIZES.map(([id, name, w, h]) => (
           <button key={id} type="button" className={tile} onClick={() => void blank(w, h)}>
             <span className="grid h-28 place-items-center"><span className="max-h-24 rounded-[6px] border border-dashed border-edge-strong" style={{ aspectRatio: `${w} / ${h}`, height: Math.min(96, (120 * h) / w) }} /></span>
-            <span className="mt-2 font-semibold text-white">Blank: {name.toLowerCase()}</span><span className="text-sm text-muted-foreground">{w} × {h}</span>
+            <span className="mt-2 font-semibold text-heading">Blank: {name.toLowerCase()}</span><span className="text-sm text-muted-foreground">{w} × {h}</span>
           </button>
         ))}
       </section>}
-      <h2 className="mt-8 mb-4 text-xl font-extrabold tracking-tight text-white small:mt-5 small:mb-2 small:text-sm small:font-medium small:text-muted-foreground">Your designs <span className="text-sm font-normal text-faint">{list.length}</span></h2>
+      <h2 className="mt-8 mb-4 text-xl font-extrabold tracking-tight text-heading small:mt-5 small:mb-2 small:text-sm small:font-medium small:text-muted-foreground">Your designs <span className="text-sm font-normal text-faint">{list.length}</span></h2>
       {list.length === 0
         ? <p className="text-muted-foreground">They appear here and save themselves.</p>
         : <ul className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4 small:grid-cols-2 small:gap-3" aria-label="Your designs">{list.map((d) => <Card key={d.id} design={d} />)}</ul>}
@@ -202,9 +202,9 @@ function Card({ design: d }: { design: DesignCard }): ReactNode {
   return (
     <li className="glass-2 relative overflow-hidden rounded-[18px]">
       <button type="button" aria-label={`Open ${d.name}`} onClick={() => go({ name: 'studio', tab: 'photocraft', design: d.id })} className="craft-clear lift block aspect-[4/5] w-full small:aspect-square">{d.thumb && <img src={d.thumb} alt="" loading="lazy" className="size-full object-contain" />}</button>
-      {phone && <More plain className="absolute top-1 right-1 border border-edge-strong bg-ink/75 text-white" label={`Actions for ${d.name}`} items={[{ label: 'Delete', icon: Trash2, danger: true, run: remove }]} />}
+      {phone && <More plain className="absolute top-1 right-1 border border-edge-strong bg-chip/75 text-on-chip" label={`Actions for ${d.name}`} items={[{ label: 'Delete', icon: Trash2, danger: true, run: remove }]} />}
       <div className="flex items-center gap-1 py-2 pr-1.5 pl-3">
-        <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{d.name || 'Untitled'}</p><p className="text-xs text-faint">{phone ? shortDate(d.updatedAt) : formatDate(d.updatedAt)}</p></div>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-heading">{d.name || 'Untitled'}</p><p className="text-xs text-faint">{phone ? shortDate(d.updatedAt) : formatDate(d.updatedAt)}</p></div>
         {!phone && <Button size="icon-sm" variant="ghost" className="hover:text-destructive" aria-label={`Delete ${d.name}`} onClick={remove}><Trash2 /></Button>}
       </div>
     </li>

@@ -18,17 +18,17 @@ function inline(text: string, depth = 0, plain: (text: string) => ReactNode = (t
     const image = pictureOf(part)
     if (image) return <Picture key={i} {...image} />
     if (part.startsWith('***')) return <strong key={i}><em>{inline(part.slice(3, -3), depth + 1, plain)}</em></strong>
-    if (part.startsWith('**')) return <strong key={i} className="font-semibold text-white">{inline(part.slice(2, -2), depth + 1, plain)}</strong>
+    if (part.startsWith('**')) return <strong key={i} className="font-semibold text-heading">{inline(part.slice(2, -2), depth + 1, plain)}</strong>
     if (part.startsWith('*') || part.startsWith('_')) return <em key={i} className="text-muted-foreground">{inline(part.slice(1, -1), depth + 1, plain)}</em>
-    if (part.startsWith('`')) return <code key={i} className="rounded bg-white/10 px-1 font-mono text-[0.9em]">{part.slice(1, -1)}</code>
-    return <span key={i} className="text-white">{part.charAt(0)}{inline(part.slice(1, -1), depth + 1, plain)}{part.at(-1)}</span>
+    if (part.startsWith('`')) return <code key={i} className="rounded bg-tint/10 px-1 font-mono text-[0.9em]">{part.slice(1, -1)}</code>
+    return <span key={i} className="text-heading">{part.charAt(0)}{inline(part.slice(1, -1), depth + 1, plain)}{part.at(-1)}</span>
   })
 }
 export function RichText({ text, plain }: { text: string; plain?(text: string): ReactNode }): ReactNode {
   return text.split(/\n{2,}/).map((block, i) => {
     if (/^\s*(-{3,}|\*{3,})\s*$/.test(block)) return <hr key={i} className="my-3 border-edge" />
     const heading = /^#{1,6}\s+(.+)$/.exec(block)
-    if (heading) return <p key={i} className="mb-3 font-semibold text-white last:mb-0">{inline(heading[1]!, 0, plain)}</p>
+    if (heading) return <p key={i} className="mb-3 font-semibold text-heading last:mb-0">{inline(heading[1]!, 0, plain)}</p>
     return <p key={i} className="mb-3 last:mb-0">{block.split('\n').map((line, n) => <Fragment key={n}>{n > 0 && <br />}{inline(line.replace(/^>\s?/, ''), 0, plain)}</Fragment>)}</p>
   })
 }

@@ -45,8 +45,8 @@ function Line({ notice: n, onOpen }: { notice: NoticeGroup; onOpen(): void }): R
   return (
     <li>
       <button type="button" className="flex min-h-15 w-full items-center gap-3 py-2.5 text-left" onClick={onOpen}>
-        <span className="relative shrink-0"><CreatorFace creator={n} className="size-10" />{!n.read && <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-ink bg-primary" aria-label="New" role="img" />}</span>
-        <span className="min-w-0 flex-1"><span className={cn('line-clamp-2 text-[15px] leading-snug [overflow-wrap:anywhere]', n.read ? 'text-muted-foreground' : 'text-foreground')}>{n.line.before}{n.line.name && <b className="font-semibold text-white">{n.line.name}</b>}{n.line.after}</span></span>
+        <span className="relative shrink-0"><CreatorFace creator={n} className="size-10" />{!n.read && <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-app bg-primary" aria-label="New" role="img" />}</span>
+        <span className="min-w-0 flex-1"><span className={cn('line-clamp-2 text-[15px] leading-snug [overflow-wrap:anywhere]', n.read ? 'text-muted-foreground' : 'text-foreground')}>{n.line.before}{n.line.name && <b className="font-semibold text-heading">{n.line.name}</b>}{n.line.after}</span></span>
         <span className="shrink-0 self-start pt-1 text-xs text-faint tabular-nums">{shortDate(n.at)}{n.ids.length > 1 && <span className="block text-right">×{n.ids.length}</span>}</span>
       </button>
     </li>
@@ -70,9 +70,9 @@ function FromJanitor({ notices: { list, items, unread, markAll, visit } }: { not
           {items.map((n) => (
             <li key={n.id}>
               <button type="button" className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-hover" onClick={() => visit(n, [n.id])}>
-                <span className={cn('size-2 shrink-0 rounded-full', n.read ? 'bg-white/15' : 'bg-primary')} aria-label={n.read ? 'Read' : 'New'} />
+                <span className={cn('size-2 shrink-0 rounded-full', n.read ? 'bg-tint/15' : 'bg-primary')} aria-label={n.read ? 'Read' : 'New'} />
                 <CreatorFace creator={n} className="size-10" />
-                <span className="min-w-0 flex-1"><span className={cn('block', !n.read && 'font-semibold text-white')}>{n.title}</span>{n.body && <span className="line-clamp-2 block text-sm text-muted-foreground">{n.body}</span>}</span>
+                <span className="min-w-0 flex-1"><span className={cn('block', !n.read && 'font-semibold text-heading')}>{n.title}</span>{n.body && <span className="line-clamp-2 block text-sm text-muted-foreground">{n.body}</span>}</span>
                 <span className="shrink-0 text-xs text-faint">{n.at && formatDate(n.at)}</span>
               </button>
             </li>
@@ -107,7 +107,7 @@ export function Notifications(): ReactNode {
           <ol className="glass-2 divide-y divide-edge rounded-[22px] small:rounded-none small:border-0 small:bg-transparent small:shadow-none">
             {notices.map((n) => (
               <li key={n.id} className="flex items-baseline gap-3 px-5 py-3 small:px-0 small:text-[15px]">
-                <span className={cn('size-2 shrink-0 rounded-full', n.level === 'success' ? 'bg-white' : 'bg-primary')} />
+                <span className={cn('size-2 shrink-0 rounded-full', n.level === 'success' ? 'bg-heading' : 'bg-primary')} />
                 <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{n.message}</span>
                 <span className="shrink-0 text-xs text-faint tabular-nums">{small ? shortDate(new Date(n.at).toISOString()) : new Date(n.at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
               </li>

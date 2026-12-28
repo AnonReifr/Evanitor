@@ -21,7 +21,7 @@ export function Opens({ title, open, setOpen, button, children, onClosed, wide =
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{button}</PopoverTrigger>
-      <PopoverContent align="start" aria-label={title} onCloseAutoFocus={closed} className={cn('border-edge bg-panel p-3', wide ? 'w-96' : 'w-66')}>{children}</PopoverContent>
+      <PopoverContent align="start" aria-label={title} onCloseAutoFocus={closed} className={cn('border-edge bg-sheet p-3', wide ? 'w-96' : 'w-66')}>{children}</PopoverContent>
     </Popover>
   )
 }
@@ -86,7 +86,7 @@ export function Mixer({ value, onChange }: { value: string; onChange(colour: str
     <div className="grid gap-3">
       <div data-hold role="slider" tabIndex={0} aria-label="Shade" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(at.s * 100)} aria-valuetext={`${Math.round(at.s * 100)}% colour, ${Math.round(at.v * 100)}% light`} onPointerDown={drag} onPointerMove={drag} onKeyDown={keys}
         className="relative h-40 cursor-crosshair touch-none rounded-[14px]" style={{ background: `linear-gradient(0deg, #000, transparent), linear-gradient(90deg, #fff, hsl(${at.h} 100% 50%))` }}>
-        <span aria-hidden className="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.5)]" style={{ left: `${at.s * 100}%`, top: `${(1 - at.v) * 100}%`, background: value }} />
+        <span aria-hidden className="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-on-chip shadow-[0_0_0_1px_color-mix(in_srgb,var(--shade)_50%,transparent)]" style={{ left: `${at.s * 100}%`, top: `${(1 - at.v) * 100}%`, background: value }} />
       </div>
       <input type="range" aria-label="Hue" min={0} max={359} value={Math.round(at.h)} onChange={(e) => move({ ...at, h: Number(e.target.value) })} className="tune h-2 w-full cursor-pointer" style={{ borderRadius: 999, background: 'linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)' }} />
       <Input aria-label="Colour code" className="h-9 font-mono text-[13px]" value={text} maxLength={7} onChange={(e) => {
@@ -115,7 +115,7 @@ export function DateField({ id, label, value, onChange }: { id?: string; label: 
     }>
       <div className="flex items-center justify-between">
         <Button size="icon-sm" variant="ghost" aria-label="Previous month" onClick={() => setShown(new Date(year, month - 1, 1))}><ChevronLeft /></Button>
-        <p aria-live="polite" className="text-sm font-semibold text-white">{shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+        <p aria-live="polite" className="text-sm font-semibold text-heading">{shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
         <Button size="icon-sm" variant="ghost" aria-label="Next month" onClick={() => setShown(new Date(year, month + 1, 1))}><ChevronRight /></Button>
       </div>
       <div className="mt-1 grid grid-cols-7 text-center text-sm">
@@ -123,7 +123,7 @@ export function DateField({ id, label, value, onChange }: { id?: string; label: 
         {Array.from({ length: days }, (_, i) => {
           const at = new Date(year, month, i + 1), day = iso(at)
           return <button key={day} type="button" data-bare aria-pressed={day === value} aria-label={at.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} onClick={() => pick(day)} style={i ? undefined : { gridColumnStart: first.getDay() + 1 }}
-            className={cn('h-9 rounded-[10px] text-foreground tabular-nums hover:bg-hover small:h-11', day === today && 'font-bold text-white', day === value && 'bg-primary/15 font-semibold text-link')}>{i + 1}</button>
+            className={cn('h-9 rounded-[10px] text-foreground tabular-nums hover:bg-hover small:h-11', day === today && 'font-bold text-heading', day === value && 'bg-primary/15 font-semibold text-link')}>{i + 1}</button>
         })}
       </div>
       {value && <Button size="sm" variant="ghost" className="mt-1" onClick={() => pick('')}>Clear the date</Button>}

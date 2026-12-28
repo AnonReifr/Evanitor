@@ -32,7 +32,7 @@ export function PasteData({ onClose }: { onClose(): void }): ReactNode {
         </DialogHeader>
         {lost ? (
           <div role="status">
-            <p className="font-semibold text-white">Filled in, except:</p>
+            <p className="font-semibold text-heading">Filled in, except:</p>
             <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">{lost.map((l) => <li key={l}>{l}</li>)}</ul>
             <Button className="mt-4" onClick={onClose}>Done</Button>
           </div>

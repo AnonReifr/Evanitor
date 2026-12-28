@@ -19,12 +19,12 @@ import { add, autoTune, blurBackground, cutout, detail, duplicate, edit, patch, 
 import { Picker } from './Picker'
 
 const ICONS: Record<Layer['type'], LucideIcon> = { image: ImageIcon, text: Type, shape: Shapes }
-const pressed = 'data-[on=true]:bg-white data-[on=true]:text-ink'
+const pressed = 'data-[on=true]:bg-selected data-[on=true]:text-on-selected'
 
 function Slide({ label, value, min, max, step = 1, unit = '', shown, onChange }: { label: string; value: number; min: number; max: number; step?: number; unit?: string; shown?: number; onChange(v: number): void }): ReactNode {
   return (
     <label className="block text-sm">
-      <span className="mb-1 flex justify-between"><span className="text-white">{label}</span><span className="text-faint tabular-nums">{shown ?? Math.round(value * 100) / 100}{unit}</span></span>
+      <span className="mb-1 flex justify-between"><span className="text-heading">{label}</span><span className="text-faint tabular-nums">{shown ?? Math.round(value * 100) / 100}{unit}</span></span>
       <Range label={label} min={min} max={max} step={step} value={Math.min(max, Math.max(min, value))} onChange={onChange} />
     </label>
   )
@@ -35,9 +35,9 @@ function Tune({ label, value, track, onChange }: { label: string; value: number;
   return (
     <div className="flex items-center gap-3 text-sm">
       <label className="min-w-0 flex-1">
-        <span className="mb-1.5 block text-white">{label}</span>
+        <span className="mb-1.5 block text-heading">{label}</span>
         <input type="range" aria-label={label} min={-1} max={1} step={0.02} value={value} onChange={(e) => onChange(Number(e.target.value))} onDoubleClick={() => onChange(0)}
-          className="tune my-1.5 block w-full cursor-pointer" style={{ background: track ?? `linear-gradient(90deg, rgba(255,255,255,.12) ${low}%, #f2645a 0 ${high}%, rgba(255,255,255,.12) 0)` }} />
+          className="tune my-1.5 block w-full cursor-pointer" style={{ background: track ?? `linear-gradient(90deg, color-mix(in srgb, var(--tint) 12%, transparent) ${low}%, var(--accent) 0 ${high}%, color-mix(in srgb, var(--tint) 12%, transparent) 0)` }} />
       </label>
       <Input aria-label={`${label} value`} inputMode="numeric" value={shown} onFocus={(e) => e.target.select()} onChange={(e) => {
         const v = Number(e.target.value.replace(/[^\d-]/g, ''))
@@ -50,7 +50,7 @@ const SWATCHES = ['#ffffff', '#000000', '#f2645a', '#cc0000', '#ff914d', '#6ba2e
 function Colour({ label, value, onChange, onClear }: { label: string; value: string | null; onChange(v: string): void; onClear?(): void }): ReactNode {
   return (
     <div className="text-sm" role="group" aria-label={label}>
-      <p className="mb-1.5 text-white">{label}</p>
+      <p className="mb-1.5 text-heading">{label}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <ColourField label={`${label}: any colour`} value={value ?? '#ffffff'} onChange={onChange} className="h-7 w-10 rounded-[8px] small:h-9 small:w-12" />
         {SWATCHES.map((c) => <button key={c} type="button" aria-label={`${label} ${c}`} aria-pressed={value === c} onClick={() => onChange(c)} className="size-6 rounded-full border border-edge-strong aria-pressed:ring-2 aria-pressed:ring-primary" style={{ background: c }} />)}
@@ -108,7 +108,7 @@ function ImageTools({ layer: l, design, apart = false }: { layer: ImageLayer; de
           <Button size="sm" variant="secondary" className="gap-1 px-1 text-xs" disabled={busy !== ''} onClick={() => void blurBackground(l.id)}><Droplets />Blur background</Button>
         </div>}
         {!MOBILE && <div className="flex items-center gap-2 text-sm" role="group" aria-label="Upscale">
-          <span className="min-w-0 flex-1"><span className="block text-white">Upscale</span><span className="block text-xs text-faint tabular-nums">{l.image.width} × {l.image.height} px</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-heading">Upscale</span><span className="block text-xs text-faint tabular-nums">{l.image.width} × {l.image.height} px</span></span>
           {([2, 4] as const).map((n) => <Button key={n} size="sm" variant="secondary" aria-label={`Upscale ${n}×`} title={canUpscale(l.image, n) ? `${l.image.width * n} × ${l.image.height * n} px` : 'This image is already very large'} disabled={busy !== '' || !canUpscale(l.image, n)} onClick={() => void upscale(l.id, n)}>{n}×</Button>)}
           {small[l.id]?.to === l.image.src && <Versus kind="upscale" />}
         </div>}
@@ -167,7 +167,7 @@ function TextTools({ layer: l }: { layer: TextLayer }): ReactNode {
     <ul role="listbox" aria-label="Font" className="rounded-[14px] border border-edge bg-well p-1 min-[700px]:max-h-44 min-[700px]:overflow-y-auto small:border-0 small:bg-transparent">
       {known.map((f) => (
         <li key={f} role="option" aria-selected={l.font === f} tabIndex={0} onClick={() => { patch(l.id, { font: f }); setPicking(false) }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); patch(l.id, { font: f }) } }}
-          className="flex h-9 cursor-pointer small:h-12 items-center justify-between gap-2 overflow-hidden rounded-[10px] px-2.5 text-white hover:bg-hover aria-selected:bg-white/15">
+          className="flex h-9 cursor-pointer small:h-12 items-center justify-between gap-2 overflow-hidden rounded-[10px] px-2.5 text-heading hover:bg-hover aria-selected:bg-tint/15">
           <span className="truncate text-lg leading-none" style={{ fontFamily: `"${f}"` }}>{f}</span>{own.includes(f) && <span className="shrink-0 text-[11px] text-faint">Mine</span>}
         </li>
       ))}
@@ -177,7 +177,7 @@ function TextTools({ layer: l }: { layer: TextLayer }): ReactNode {
     <>
       <Textarea aria-label="Text" rows={2} value={l.text} onChange={(e) => writeText(l.id, e.target.value)} />
       <div>
-        <div className="mb-1.5 flex items-center justify-between text-sm"><span className="text-white">Font</span><Button size="xs" variant="ghost" title="Font files, or a Canva design exported as PowerPoint" onClick={() => void addFonts()}><Plus />Add my fonts</Button></div>
+        <div className="mb-1.5 flex items-center justify-between text-sm"><span className="text-heading">Font</span><Button size="xs" variant="ghost" title="Font files, or a Canva design exported as PowerPoint" onClick={() => void addFonts()}><Plus />Add my fonts</Button></div>
         {small ? <>
           <button type="button" aria-haspopup="dialog" aria-label={`Font: ${l.font}`} className="app-select w-full" onClick={() => setPicking(true)}><span className="flex-1 truncate text-left text-lg leading-none" style={{ fontFamily: `"${l.font}"` }}>{l.font}</span><ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" /></button>
           <Sheet heading open={picking} onClose={() => setPicking(false)} title="Font">{fonts}</Sheet>
@@ -265,14 +265,14 @@ function LayerList({ design, titled = true }: { design: Design; titled?: boolean
   const { selected } = useCraft()
   return (
     <div className="grid gap-1.5">
-      {titled && <p className="text-sm text-white">Layers</p>}
+      {titled && <p className="text-sm text-heading">Layers</p>}
       {design.layers.length === 0 && <p className="text-sm text-muted-foreground">Nothing yet. Add an image or some text.</p>}
       <ul aria-label="Layers" className="grid gap-1">
         {[...design.layers].reverse().map((l) => {
           const Icon = ICONS[l.type]
           return (
-            <li key={l.id} className={cn('flex items-center gap-1 rounded-[12px] pr-1', l.id === selected ? 'bg-white/12' : 'hover:bg-hover')}>
-              <button type="button" onClick={() => pickLayer(l.id)} aria-pressed={l.id === selected} className={cn('flex h-9 min-w-0 flex-1 items-center gap-2 pl-2.5 text-left text-sm max-[899px]:h-12 small:h-10', l.hidden ? 'text-faint' : 'text-white')}><Icon className="size-4 shrink-0 text-muted-foreground" /><span className="truncate">{l.name || 'Layer'}</span></button>
+            <li key={l.id} className={cn('flex items-center gap-1 rounded-[12px] pr-1', l.id === selected ? 'bg-tint/12' : 'hover:bg-hover')}>
+              <button type="button" onClick={() => pickLayer(l.id)} aria-pressed={l.id === selected} className={cn('flex h-9 min-w-0 flex-1 items-center gap-2 pl-2.5 text-left text-sm max-[899px]:h-12 small:h-10', l.hidden ? 'text-faint' : 'text-heading')}><Icon className="size-4 shrink-0 text-muted-foreground" /><span className="truncate">{l.name || 'Layer'}</span></button>
               <Button size="icon-xs" variant="ghost" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} className={cn(!l.locked && 'opacity-40')} onClick={() => patch(l.id, { locked: !l.locked })}>{l.locked ? <Lock /> : <LockOpen />}</Button>
               <Button size="icon-xs" variant="ghost" aria-label={`${l.hidden ? 'Show' : 'Hide'} ${l.name}`} onClick={() => patch(l.id, { hidden: !l.hidden })}>{l.hidden ? <EyeOff /> : <Eye />}</Button>
             </li>
@@ -348,7 +348,7 @@ export function PhoneTools({ design }: { design: Design }): ReactNode {
               {layer?.type === 'shape' && <ShapeTools layer={layer} />}
             </>}
             {tab === 'adjust' && (layer ? <>{layer.type === 'image' && <AdjustTools layer={layer} />}<Effects layer={layer} design={design} /></> : <p className="text-sm text-muted-foreground">Nothing to adjust yet. Add an image or some text.</p>)}
-            {tab === 'layers' && <>{layer && <div className="flex items-center gap-0.5"><p className="mr-auto min-w-0 truncate text-sm font-semibold text-white">{layer.name || 'Layer'}</p><LayerActions layer={layer} /></div>}<LayerList design={design} titled={!layer} /><Backdrop design={design} /></>}
+            {tab === 'layers' && <>{layer && <div className="flex items-center gap-0.5"><p className="mr-auto min-w-0 truncate text-sm font-semibold text-heading">{layer.name || 'Layer'}</p><LayerActions layer={layer} /></div>}<LayerList design={design} titled={!layer} /><Backdrop design={design} /></>}
           </div>
         </div>
       ) : (

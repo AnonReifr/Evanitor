@@ -22,7 +22,7 @@ function About({ chat }: { chat: ChatDetail }): ReactNode {
         <div className="flex items-start gap-3">
           {chat.avatarUrl && <img src={chat.avatarUrl} alt="" className="aspect-[4/5] w-24 shrink-0 rounded-[14px] bg-well object-cover object-top" />}
           <div className="min-w-0">
-            <p className="leading-snug font-semibold text-white [overflow-wrap:anywhere]">{chat.title}</p>
+            <p className="leading-snug font-semibold text-heading [overflow-wrap:anywhere]">{chat.title}</p>
             {bot?.creator && <p className="mt-1 truncate text-sm text-link">@{bot.creator}</p>}
           </div>
         </div>

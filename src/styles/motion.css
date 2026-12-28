@@ -39,6 +39,11 @@ html[data-motion='off'] {
   }
 }
 
+/* Le battement d'un chargement, dans un thème qui a sa propre marque. */
+html {
+  --beat: 0.6s;
+}
+
 /* Deux icônes à la même place (components/Morph.tsx). Une transition reprend toujours d'où elle en est : un deuxième clic la retourne. */
 .swap {
   display: inline-grid;
@@ -71,4 +76,11 @@ html:not([data-motion='full']) .swap > span {
 /* La grille sous une page ouverte : ni dessinée, ni cliquable, ni au clavier. « visibility » ou « inert » feraient recalculer le style de chaque carte. */
 .is-asleep {
   content-visibility: hidden;
+}
+
+/* D'un thème à l'autre (lib/theme.ts) : l'ancienne image s'efface dans la nouvelle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--theme);
+  animation-timing-function: var(--theme-ease);
 }

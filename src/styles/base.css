@@ -18,8 +18,7 @@
   }
   body {
     @apply font-sans text-[15px] text-foreground;
-    background: var(--ink);
-    color-scheme: dark;
+    background: var(--bg);
     -webkit-font-smoothing: antialiased;
   }
   h1,
@@ -34,7 +33,7 @@
     min-width: 0;
   }
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: var(--focus-width) solid var(--focus);
     outline-offset: 2px;
   }
   /* Sans cela, WebKitGTK dessine ces champs avec le thème du bureau. */
@@ -45,7 +44,7 @@
     display: none;
   }
   ::selection {
-    background: #f2645a55;
+    background: color-mix(in srgb, var(--accent) 33.333%, transparent);
   }
   ::-webkit-scrollbar {
     width: 8px;
@@ -56,7 +55,7 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #3a3d52;
+    background: var(--scrollbar);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: content-box;
@@ -66,7 +65,7 @@
     cursor: pointer;
   }
   a {
-    color: var(--link);
+    color: var(--accent-text);
   }
   .phone :where(button, [role='button'], [role^='menuitem'], [role='tab'], a[data-slot='button']):where(:not([role='switch'], [role='checkbox'], [role='radio'], [data-bare])) {
     position: relative;

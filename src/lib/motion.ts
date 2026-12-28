@@ -11,6 +11,9 @@ export const fade = { ms: 150, easing: 'ease' } as const
 /** Panneaux qui montent du bas. */
 export const sheet = { ms: 220, easing: 'ease-out' } as const
 
+/** D'un thème à l'autre. */
+const theme = { ms: 250, easing: 'ease' } as const
+
 /** La pilule s'étire un peu en glissant d'un choix à l'autre. */
 export const STRETCH = 1.08
 /** « Copy » reste un ✓ ce temps-là. */
@@ -36,7 +39,7 @@ function apply(level: Level): void {
   root.dataset.motion = pace
   useMotion.setState({ level, pace })
 }
-for (const [name, t] of Object.entries({ quick, fade, sheet })) {
+for (const [name, t] of Object.entries({ quick, fade, slide: sheet, theme })) {
   root.style.setProperty(`--${name}`, `${t.ms}ms`)
   root.style.setProperty(`--${name}-ease`, t.easing)
 }

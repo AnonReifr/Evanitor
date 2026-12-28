@@ -15,7 +15,7 @@ export function Welcome({ onSkip }: { onSkip(): void }): ReactNode {
     <div className="grid h-full place-items-center overflow-y-auto p-6">
       <div className="glass-1 grid w-full max-w-[1080px] grid-cols-[minmax(0,5fr)_minmax(0,6fr)] overflow-hidden rounded-[24px] max-[900px]:grid-cols-1">
         <div className="flex flex-col justify-between gap-8 border-r border-edge p-10 max-[900px]:border-r-0 max-[900px]:border-b">
-          <span className="text-lg font-extrabold tracking-tight text-white">Evanitor</span>
+          <span className="text-lg font-extrabold tracking-tight text-heading">Evanitor</span>
           <img src={icon} alt="" className="w-48 max-w-full" />
           <p className="max-w-[42ch] text-muted-foreground">Everything stays on your {MOBILE ? 'phone' : 'computer'}. The app talks to Janitor with your own session and never writes to your account without your click.</p>
         </div>

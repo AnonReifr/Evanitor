@@ -27,11 +27,11 @@ export function Export(): ReactNode {
   ]
   return (
     <Panel title="Copy and export">
-      <h3 className="mb-2 text-sm text-white">Copy</h3>
+      <h3 className="mb-2 text-sm text-heading">Copy</h3>
       <div className="flex flex-wrap gap-2">
         {copies.map(([label, value]) => <Button key={label} size="sm" variant="secondary" disabled={!value.trim()} onClick={() => void copyText(value, `${label}: copied.`)}>{label}</Button>)}
       </div>
-      <h3 className="mt-5 mb-2 text-sm text-white">Save to Downloads</h3>
+      <h3 className="mt-5 mb-2 text-sm text-heading">Save to Downloads</h3>
       <div className="flex flex-wrap gap-2">
         <ActionButton size="sm" variant="secondary" action={save(() => api.exports.zip(bot.id))}>ZIP</ActionButton>
         <ActionButton size="sm" variant="secondary" action={save(() => api.exports.sheet(bot.id))}>Sheet .txt</ActionButton>

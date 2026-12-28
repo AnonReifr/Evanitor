@@ -17,7 +17,7 @@ import { meet, star, useCreate } from './store'
 export function Thumb({ file, title, className }: { file: StudioFile | undefined; title: string; className?: string }): ReactNode {
   return file?.thumb
     ? <img src={thumb(file.thumb, 256)} alt="" loading="lazy" className={cn('shrink-0 rounded-[12px] object-cover', className)} />
-    : <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-[12px] bg-gradient-to-br from-white/14 to-white/4 text-lg font-extrabold text-white/80', className)}>{initials(title)}</span>
+    : <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-[12px] bg-gradient-to-br from-tint/14 to-tint/4 text-lg font-extrabold text-heading/80', className)}>{initials(title)}</span>
 }
 /** Inconnue, une famille se choisit ici ; connue, elle se lit. */
 export function Family({ file, className }: { file: StudioFile; className?: string }): ReactNode {
@@ -71,7 +71,7 @@ export function FilePicker({ title, files: mine, family, model = '', many = fals
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-48 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-faint" /><Input autoFocus aria-label="Search" placeholder={links ? 'Paste a tensor.art link' : 'Search'} value={words} onChange={(e) => setWords(e.target.value)} className="pl-10" /></div>
           <div role="group" aria-label="Show" className="glass-2 inline-flex rounded-full p-1">
-            {([['all', 'All'], ['favorites', 'Favorites'], ['recent', 'Recent']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={only === id} onClick={() => setOnly(id)} className={cn('h-8 rounded-full px-4 text-sm font-semibold', only === id ? 'bg-white text-ink' : 'text-muted-foreground hover:text-white')}>{label}</button>)}
+            {([['all', 'All'], ['favorites', 'Favorites'], ['recent', 'Recent']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={only === id} onClick={() => setOnly(id)} className={cn('h-8 rounded-full px-4 text-sm font-semibold', only === id ? 'bg-selected text-on-selected' : 'text-muted-foreground hover:text-heading')}>{label}</button>)}
           </div>
           {links && <Button variant="secondary" size="sm" onClick={() => void attempt(() => api.app.openExternal('https://tensor.art/models'))}><ExternalLink />Browse models</Button>}
         </div>
@@ -82,11 +82,11 @@ export function FilePicker({ title, files: mine, family, model = '', many = fals
               <li key={f.name} className={cn('glass-2 relative overflow-hidden rounded-[16px]', on && 'ring-2 ring-primary')}>
                 <button type="button" aria-label={f.title} aria-pressed={many ? on : undefined} onClick={() => pick(f)} className="block w-full text-left">
                   <Thumb file={f} title={f.title} className="aspect-square w-full rounded-none" />
-                  <span className="block truncate px-2.5 pt-2 text-sm font-semibold text-white" title={f.name}>{f.title}</span>
+                  <span className="block truncate px-2.5 pt-2 text-sm font-semibold text-heading" title={f.name}>{f.title}</span>
                 </button>
                 <div className="flex h-8 items-center px-2.5 pb-1 text-xs text-muted-foreground"><Family file={f} />{off && <span className="ml-1.5 truncate text-link" title={`Made for ${f.family}, not ${family}`}>not {family}</span>}</div>
-                {on && <span className="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-primary text-white"><Check className="size-4" /></span>}
-                <Button size="icon-xs" variant="ghost" aria-label={`${favorites.includes(f.name) ? 'Remove from' : 'Add to'} favorites: ${f.title}`} aria-pressed={favorites.includes(f.name)} onClick={() => { if (site) meet(site, what, [f]); star(f.name) }} className="absolute top-1.5 right-1.5 bg-black/45"><Star className={cn(favorites.includes(f.name) && 'fill-current text-link')} /></Button>
+                {on && <span className="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-4" /></span>}
+                <Button size="icon-xs" variant="ghost" aria-label={`${favorites.includes(f.name) ? 'Remove from' : 'Add to'} favorites: ${f.title}`} aria-pressed={favorites.includes(f.name)} onClick={() => { if (site) meet(site, what, [f]); star(f.name) }} className="absolute top-1.5 right-1.5 bg-shade/45"><Star className={cn(favorites.includes(f.name) && 'fill-current text-link')} /></Button>
               </li>
             )
           })}

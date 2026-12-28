@@ -1,15 +1,15 @@
 @layer components {
   /* Niveau 1 : barres et grands panneaux. */
   .glass-1 {
-    background: var(--glass-1);
-    border: 1px solid var(--edge);
-    box-shadow: inset 0 1px 0 var(--shine), 0 10px 30px rgba(0, 0, 0, 0.35);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-panel);
   }
   /* Niveau 2 : cartes, champs, boutons secondaires. Aucun flou ajouté. */
   .glass-2 {
-    background: var(--glass-2);
-    border: 1px solid var(--edge);
-    box-shadow: inset 0 1px 0 var(--shine);
+    background: var(--field);
+    border: 1px solid var(--border);
+    box-shadow: var(--shine);
   }
   /* Niveau 3 : menus, popups, palette. */
   .glass-3,
@@ -20,15 +20,43 @@
   [data-slot="dialog-content"],
   [data-slot="alert-dialog-content"],
   [data-slot="tooltip-content"] {
-    background: var(--glass-3);
-    border: 1px solid var(--edge-strong);
-    box-shadow: inset 0 1px 0 var(--shine), 0 22px 50px rgba(0, 0, 0, 0.55);
-    border-radius: 18px;
+    background: var(--menu);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-menu);
+    border-radius: var(--radius-menu);
   }
   /* Lecture longue : chat, logs, éditeurs. */
   .glass-read {
-    background: var(--glass-read);
-    border: 1px solid var(--edge);
+    background: var(--read);
+    border: 1px solid var(--border);
+  }
+
+  /* Le menu (app/Rail.tsx) : à gauche, puis en bas sous 900 px. */
+  .rail {
+    --nav-text: var(--on-nav);
+    --nav-text-active: var(--on-nav-active);
+    --nav-icon: var(--nav-icon-active);
+    --nav-face: var(--nav-ring);
+    background: var(--nav);
+    border: 1px solid var(--nav-line);
+    box-shadow: var(--shadow-panel);
+  }
+  .rail-pill {
+    inset: 0;
+    border-radius: 16px;
+    background: var(--nav-pill);
+  }
+  @media (max-width: 899px) {
+    .rail {
+      --nav-text: var(--on-nav-low);
+      --nav-text-active: var(--on-nav-low-active);
+      --nav-icon: var(--nav-low-icon-active);
+      --nav-face: var(--nav-low-ring);
+      background: var(--nav-low);
+    }
+    .rail-pill {
+      background: var(--nav-low-pill);
+    }
   }
 
   /* Petit label japonais au-dessus des titres de page. */
@@ -36,13 +64,26 @@
     font-family: var(--font-jp);
     font-size: 12px;
     letter-spacing: 0.18em;
-    color: var(--link);
+    color: var(--accent-text);
   }
   .page-title {
     font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 1;
-    color: #fff;
+    color: var(--title);
+  }
+  .mark {
+    display: none;
+  }
+  .big-title {
+    font-family: var(--font-title);
+  }
+  /* Un bouton penché par le thème : ce qu'il contient reste droit. */
+  .slant {
+    transform: var(--slant);
+  }
+  .slant > * {
+    transform: var(--slant-back);
   }
   .lift {
     transition: transform var(--quick) var(--quick-ease);
@@ -51,6 +92,6 @@
   .lift:hover {
     transform: translateY(-3px);
     transition-delay: var(--pause);
-    border-color: var(--edge-strong);
+    border-color: var(--border-strong);
   }
 }

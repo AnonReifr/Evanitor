@@ -17,7 +17,7 @@ function Item({ label, help, htmlFor, inline, children }: { label: string; help?
   return (
     <div>
       <div className={cn('flex min-h-9 items-center gap-1.5', !inline && 'mb-1')}>
-        <label htmlFor={htmlFor} className="text-sm font-medium text-white">{label}</label>
+        <label htmlFor={htmlFor} className="text-sm font-medium text-heading">{label}</label>
         {help && <Button variant="ghost" size="icon-xs" className="text-faint" aria-label={`About ${label}`} aria-expanded={shown} onClick={() => setShown(!shown)}><CircleHelp /></Button>}
         {inline && <div className="ml-auto flex min-w-0 items-center">{children}</div>}
       </div>
@@ -55,7 +55,7 @@ function Chips({ id, label, values, onChange, placeholder, regex = false }: { id
           <button type="button" aria-label={`Remove ${k}`} onClick={() => onChange(values.filter((_, at) => at !== i))}><X /></button>
         </span>
       ))}
-      <input id={id} aria-label={label} value={typing} placeholder={values.length ? 'Add…' : placeholder} autoCapitalize="none" className="h-8 min-w-28 flex-1 bg-transparent px-2 text-sm text-white outline-none placeholder:text-faint"
+      <input id={id} aria-label={label} value={typing} placeholder={values.length ? 'Add…' : placeholder} autoCapitalize="none" className="h-8 min-w-28 flex-1 bg-transparent px-2 text-sm text-heading outline-none placeholder:text-faint"
         onChange={(e) => {
           const next = e.target.value
           // Une virgule ajoute le mot, sauf au milieu d'une expression /…/.
@@ -124,14 +124,14 @@ export function EntryForm({ entry, depth, late, guest = '', onChange }: { entry:
       )}
       <div>
         <div className="mb-1 flex min-h-9 items-center justify-between gap-3">
-          <label htmlFor={`content-${entry.id}`} className="text-sm font-medium text-white">Content</label>
+          <label htmlFor={`content-${entry.id}`} className="text-sm font-medium text-heading">Content</label>
           <span className="text-xs text-faint tabular-nums">{formatNumber(v.content.length)} characters, about {tokens === null ? '…' : formatNumber(tokens)} tokens</span>
         </div>
         <Grow id={`content-${entry.id}`} label="Content" rows={9} value={v.content} placeholder="What the AI should know when this comes up." onChange={(content) => onChange({ content })} />
       </div>
 
       <div className="rounded-[18px] border border-edge">
-        <button type="button" aria-expanded={more} onClick={(e) => { setMore(!more); if (!more) { const at = e.currentTarget; window.setTimeout(() => at.scrollIntoView({ block: 'start' })) } }} className="flex w-full scroll-mt-3 items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-white">
+        <button type="button" aria-expanded={more} onClick={(e) => { setMore(!more); if (!more) { const at = e.currentTarget; window.setTimeout(() => at.scrollIntoView({ block: 'start' })) } }} className="flex w-full scroll-mt-3 items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-heading">
           <ChevronDown className={cn('size-4 transition-transform', more && 'rotate-180')} />More options{changed > 0 && <span className="font-normal text-link">· {changed} changed</span>}
         </button>
         {more && (

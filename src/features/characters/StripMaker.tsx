@@ -92,7 +92,7 @@ export function StripMaker({ bot, onClose }: { bot: BotCard; onClose(): void }):
                   <li key={s.id} className="shrink-0">
                     <label className="relative block cursor-pointer">
                       <img src={thumb(s.src, 160)} alt={s.name} loading="lazy" className="h-24 w-18 rounded-[10px] object-cover" />
-                      <Checkbox className="absolute top-1 left-1 bg-ink/80" checked={chosen.includes(s.id)} onCheckedChange={() => toggle(s.id)} aria-label={`Use ${s.name}`} />
+                      <Checkbox className="absolute top-1 left-1 bg-chip/80" checked={chosen.includes(s.id)} onCheckedChange={() => toggle(s.id)} aria-label={`Use ${s.name}`} />
                     </label>
                   </li>
                 ))}

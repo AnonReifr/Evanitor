@@ -59,7 +59,7 @@ function Card({ creator }: { creator: Creator }): ReactNode {
     typeof creator.bots === 'number' && `${siteCount(creator.bots)} ${creator.bots === 1 ? 'bot' : 'bots'}`
   ].filter(Boolean).join(' · ')
   return (
-    <li className="cr-card">
+    <li className="cr-card cut">
       <div className="cr-head">
         <button type="button" data-bare className="cr-face" aria-label={`Open the page of ${creator.name}`} onClick={open}><Picture src={creator.avatarUrl} name={creator.name} className="cr-ava" /></button>
         <div className="cr-info">
@@ -76,8 +76,8 @@ function Card({ creator }: { creator: Creator }): ReactNode {
 }
 /** Une carte grise, à la taille exacte de celle qui la remplacera. */
 const Grey = (): ReactNode => (
-  <li aria-hidden className="cr-card animate-pulse">
-    <div className="cr-head"><span className="cr-ava cr-blank" /><div className="cr-info grid gap-2"><span className="h-3.5 w-32 rounded-full bg-white/10" /><span className="h-3 w-40 rounded-full bg-white/5" /></div></div>
+  <li aria-hidden className="cr-card cut animate-pulse">
+    <div className="cr-head"><span className="cr-ava cr-blank" /><div className="cr-info grid gap-2"><span className="h-3.5 w-32 rounded-full bg-tint/10" /><span className="h-3 w-40 rounded-full bg-tint/5" /></div></div>
     <div className="cr-bots">{[0, 1, 2].map((i) => <span key={i} className="cr-bot" />)}</div>
   </li>
 )

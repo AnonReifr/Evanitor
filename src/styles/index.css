@@ -1,8 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/figtree/wght-italic.css";
+@import "@fontsource-variable/league-spartan";
 @import "./fonts.css";
 /* L'ordre compte : à force égale, la règle du dernier fichier gagne. */
+@import "./themes/paris-3.css";
+@import "./themes/district.css";
 @import "./theme.css";
 @import "./base.css";
 @import "./surfaces.css";

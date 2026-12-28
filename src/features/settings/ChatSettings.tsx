@@ -168,13 +168,13 @@ export function ForbiddenWords({ words, quiet, change }: { words: string[]; quie
     <SettingRow stack quiet={quiet} label="Forbidden words" htmlFor="chat-forbidden" hint="Words the model must not use." aside={<span className={cn('text-xs tabular-nums', full ? 'text-link' : 'text-faint')}>{words.length}/{MAX_WORDS}</span>}>
       <div className="glass-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-[22px] p-2">
         {words.map((word) => (
-          <span key={word} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-edge bg-white/10 pr-1 pl-3 text-sm text-white">
+          <span key={word} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-edge bg-tint/10 pr-1 pl-3 text-sm text-heading">
             {word}
             <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-hover" aria-label={`Remove ${word}`} onClick={() => remove(word)}><X className="size-3.5" /></button>
           </span>
         ))}
         <input id="chat-forbidden" value={text} maxLength={50} disabled={full} enterKeyHint="done" placeholder={full ? 'Word limit reached' : 'Type a word, press Enter'} onChange={(e) => setText(e.target.value)} onBlur={add}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} className="h-8 min-w-40 flex-1 bg-transparent px-2 text-sm text-white outline-none placeholder:text-faint" />
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} className="h-8 min-w-40 flex-1 bg-transparent px-2 text-sm text-heading outline-none placeholder:text-faint" />
       </div>
     </SettingRow>
   )
@@ -187,7 +187,7 @@ function Colour({ name, label, value, fallback, text: same, onChange }: { name: 
   useEffect(() => { setText(stored) }, [stored])
   return (
     <div className="flex items-center gap-3">
-      <span className="w-20 text-sm text-white">{label}</span>
+      <span className="w-20 text-sm text-heading">{label}</span>
       <Input aria-label={`${label} colour code`} className="h-9 min-w-0 flex-1 font-mono text-[13px]" value={text} maxLength={9} placeholder="Same as text" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onBlur={() => {
           const next = text.trim() && !text.trim().startsWith('#') ? `#${text.trim()}` : text.trim()
@@ -222,10 +222,10 @@ export function Look({ data, settings, change, here = false }: Part & { here?: b
   return (
     <>
       {!here && <div className="relative isolate mb-8 overflow-hidden rounded-[22px] border border-edge p-5" style={textLook(settings)} aria-label="Preview" role="group">
-        <div aria-hidden className="absolute inset-0 -z-20 bg-[rgba(11,12,22,.88)]" />
+        <div aria-hidden className="absolute inset-0 -z-20 bg-(--veil-chat)" />
         {url && <img src={url} alt="Background of your chats" className="absolute inset-0 -z-10 size-full object-cover" style={{ opacity: opacity / 100, filter: blur ? `blur(${blur}px)` : undefined }} />}
         <div className="chat-text msg-text"><RichText text={SAMPLE} /></div>
-        <p className="chat-text mt-4 rounded-[14px] bg-white/[.04] px-4 py-2"><i className="not-italic" style={{ color: 'var(--chat-edit)' }}>A message being edited</i></p>
+        <p className="chat-text mt-4 rounded-[14px] bg-(--mine) px-4 py-2"><i className="not-italic" style={{ color: 'var(--chat-edit)' }}>A message being edited</i></p>
       </div>}
       <SettingGroup title="Background">
         <SettingRow label="Image" hint={url ? undefined : 'Shown behind every chat.'}>

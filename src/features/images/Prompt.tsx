@@ -21,7 +21,7 @@ export function Go({ disabled, className }: { disabled?: boolean; className?: st
     <div className={cn('flex items-center gap-2', className)}>
       <div role="group" aria-label="Number of images" className="glass-2 flex h-11 items-center rounded-full px-1">
         <Button size="icon-sm" variant="ghost" aria-label="One less" disabled={count <= 1} onClick={() => more(-1)}><Minus /></Button>
-        <output aria-label="Images" className="w-6 text-center font-semibold text-white tabular-nums">{count}</output>
+        <output aria-label="Images" className="w-6 text-center font-semibold text-heading tabular-nums">{count}</output>
         <Button size="icon-sm" variant="ghost" aria-label="One more" disabled={count >= MAX_COUNT} onClick={() => more(1)}><Plus /></Button>
       </div>
       <Button className="h-11 flex-1 px-6 text-base" disabled={disabled} title="Ctrl+Enter" onClick={() => void generate()}><WandSparkles />Generate</Button>
@@ -86,7 +86,7 @@ export function Prompt({ c, phone = false, status }: { c: StudioCatalog | undefi
       <div className="relative">
         <textarea ref={box} id="studio-prompt" aria-label="Prompt" disabled={wordless} placeholder={wordless ? 'This one needs no prompt, only your image' : c && !c.accepts.loras ? 'What do you want to see?' : 'What do you want to see?  Type < for your LoRAs'} spellCheck={false} value={wordless ? '' : s.prompt}
           onChange={(e) => { write(e.target.value); setCaret(e.target.selectionStart); setAt(0); setClosed(-1) }} onSelect={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={keys} onBlur={() => window.setTimeout(() => setCaret(0), 150)}
-          className="block w-full resize-none overflow-y-auto bg-transparent px-2 pr-20 text-[15px] text-white outline-none placeholder:text-faint" style={{ lineHeight: `${LINE}px` }} />
+          className="block w-full resize-none overflow-y-auto bg-transparent px-2 pr-20 text-[15px] text-heading outline-none placeholder:text-faint" style={{ lineHeight: `${LINE}px` }} />
         <div className="absolute top-0 right-0 flex">
           {past.some((p) => p !== s.prompt) && <Button size="icon-sm" variant="ghost" aria-label="Undo the prompt" title="Undo (Ctrl+Z)" onClick={undoPrompt}><Undo2 /></Button>}
           {s.prompt && <Button size="icon-sm" variant="ghost" aria-label="Clear the prompt" title="Clear" onClick={() => { change(''); box.current?.focus() }}><X /></Button>}
@@ -94,7 +94,7 @@ export function Prompt({ c, phone = false, status }: { c: StudioCatalog | undefi
         {found.length > 0 && (
           <ul role="listbox" aria-label="My LoRAs" className="glass-3 absolute top-full left-0 z-20 mt-2 w-80 max-w-full rounded-[16px] p-1.5">
             {found.map((f, i) => (
-              <li key={f.name} role="option" aria-selected={i === at} onMouseDown={(e) => { e.preventDefault(); take(f.name) }} onMouseEnter={() => setAt(i)} className="flex cursor-pointer items-center gap-2.5 rounded-[12px] p-1.5 text-sm text-white aria-selected:bg-white/12">
+              <li key={f.name} role="option" aria-selected={i === at} onMouseDown={(e) => { e.preventDefault(); take(f.name) }} onMouseEnter={() => setAt(i)} className="flex cursor-pointer items-center gap-2.5 rounded-[12px] p-1.5 text-sm text-heading aria-selected:bg-tint/12">
                 <Thumb file={f} title={f.title} className="size-9 rounded-[8px] text-xs" /><span className="min-w-0 flex-1 truncate">{f.title}</span><span className="text-xs text-faint">{f.family}</span>
               </li>
             ))}
@@ -104,15 +104,15 @@ export function Prompt({ c, phone = false, status }: { c: StudioCatalog | undefi
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         {!wordless && (mine || c?.qualityTags) ? (
           <Popover>
-            <PopoverTrigger asChild><button type="button" aria-label={tagsOn ? 'Quality tags' : 'Quality tags off'} className={cn(pill, tagsOn ? 'bg-white/12 text-white' : 'text-muted-foreground')}><Sparkles className={cn('size-4', tagsOn && 'text-link')} />{phone ? 'Tags' : 'Quality tags'}{!tagsOn && ' off'}</button></PopoverTrigger>
+            <PopoverTrigger asChild><button type="button" aria-label={tagsOn ? 'Quality tags' : 'Quality tags off'} className={cn(pill, tagsOn ? 'bg-tint/12 text-heading' : 'text-muted-foreground')}><Sparkles className={cn('size-4', tagsOn && 'text-link')} />{phone ? 'Tags' : 'Quality tags'}{!tagsOn && ' off'}</button></PopoverTrigger>
             <PopoverContent align="start" className="w-[440px] max-w-[92vw]">
-              <label className="mb-2 flex items-center justify-between text-sm font-semibold text-white">Add them in front of every prompt<Switch checked={tagsOn} onCheckedChange={(on) => useCreate.setState({ tagsOn: on })} aria-label="Quality tags on" /></label>
+              <label className="mb-2 flex items-center justify-between text-sm font-semibold text-heading">Add them in front of every prompt<Switch checked={tagsOn} onCheckedChange={(on) => useCreate.setState({ tagsOn: on })} aria-label="Quality tags on" /></label>
               <Textarea aria-label="Quality tags" rows={6} value={mine} onChange={(e) => useCreate.setState({ tags: e.target.value })} />
               {tags !== null && tags !== c?.qualityTags && <Button size="sm" variant="ghost" className="mt-1" onClick={() => useCreate.setState({ tags: null })}>Back to “{c?.name}”</Button>}
             </PopoverContent>
           </Popover>
         ) : null}
-        {negatives && <button type="button" aria-expanded={negative} onClick={() => setNegative(!negative)} className={cn(pill, 'text-muted-foreground hover:text-white')}>Negative<ChevronDown className={cn('size-4 transition-transform', negative && 'rotate-180')} /></button>}
+        {negatives && <button type="button" aria-expanded={negative} onClick={() => setNegative(!negative)} className={cn(pill, 'text-muted-foreground hover:text-heading')}>Negative<ChevronDown className={cn('size-4 transition-transform', negative && 'rotate-180')} /></button>}
         {!phone && negatives && unused && <span className="text-xs text-faint">Not used at CFG 1</span>}
         {price.credits !== undefined && <span aria-label="Price" title={price.credits === null || count === 1 ? undefined : `${creditsText(price.credits)} per image`} className={cn('text-sm text-muted-foreground tabular-nums', !phone && 'ml-auto')}>{price.credits === null ? 'Price shown before you pay' : `About ${creditsText(price.credits * count)}`}</span>}
         <SharedPill className={pill} phone={phone} />

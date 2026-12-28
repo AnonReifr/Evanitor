@@ -10,6 +10,8 @@ export interface Api {
     openExternal(url: string): Promise<void>
     /** Affichage de secours si l’écran bugue. Prend effet au prochain démarrage. */
     compatibility(on: boolean): Promise<void>
+    /** La couleur du thème, en #rrvvbb : celle de la fenêtre, gardée pour le prochain démarrage. */
+    look(colour: string, dark: boolean): Promise<void>
     copy(text: string): Promise<void>
     tokens(texts: string[]): Promise<number[]>
   }
@@ -343,7 +345,7 @@ export interface Api {
 
 /** La même liste, lisible par un programme : un essai vérifie que chaque méthode existe côté Rust. */
 export const API_SHAPE = {
-  app: ['info', 'openStorage', 'openExternal', 'compatibility', 'copy', 'tokens'],
+  app: ['info', 'openStorage', 'openExternal', 'compatibility', 'look', 'copy', 'tokens'],
   auth: ['state', 'openLogin', 'logout', 'resume', 'credentialStatus', 'saveCredentials', 'forgetCredentials'],
   janitor: ['openPage', 'queue', 'cancelQueue', 'readMediaPage'],
   chats: ['partners', 'with', 'open', 'create', 'remove', 'memory', 'summarize', 'models', 'configure', 'prompts', 'choosePrompt', 'savePrompt', 'pickBackground', 'send', 'reply', 'stop', 'pick', 'greeting', 'edit', 'removeMessages'],

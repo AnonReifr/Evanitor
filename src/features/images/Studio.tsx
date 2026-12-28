@@ -23,16 +23,16 @@ function Status({ state }: { state: StudioState }): ReactNode {
   if (site) {
     const { key } = state.online[site]
     const [label, dot] = byPage(state, site) ? ['Your account', 'bg-ok'] : key === 'none' ? ['No key', 'bg-faint'] : key === 'refused' ? ['Key refused', 'bg-destructive'] : state.groups.some((g) => g.engine === site && g.waiting > 0) ? STATUS.generating : STATUS.ready
-    return <span role="status" aria-label={`${SITES[site].name}: ${label}`} className="glass-2 flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white max-[519px]:px-3"><span className={cn('size-2.5 rounded-full', dot)} />{label}</span>
+    return <span role="status" aria-label={`${SITES[site].name}: ${label}`} className="glass-2 flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-heading max-[519px]:px-3"><span className={cn('size-2.5 rounded-full', dot)} />{label}</span>
   }
   const [label, dot] = STATUS[state.status], body = <><span className={cn('size-2.5 rounded-full', dot)} />{label}</>
-  const look = 'glass-2 flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white max-[519px]:px-3'
+  const look = 'glass-2 flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-heading max-[519px]:px-3'
   return state.status === 'offline' ? <button type="button" className={cn(look, 'hover:bg-hover')} title="Start ComfyUI" onClick={() => void wake()}>{body}</button> : <span role="status" aria-label={`ComfyUI: ${label}`} className={look}>{body}</span>
 }
 function Off(): ReactNode {
   const [busy, setBusy] = useState(false)
   return (
-    <div role="alert" className="glass-2 mb-3 flex items-center gap-3 rounded-[16px] py-2 pr-2 pl-4 text-sm text-white">
+    <div role="alert" className="glass-2 mb-3 flex items-center gap-3 rounded-[16px] py-2 pr-2 pl-4 text-sm text-heading">
       <span className="min-w-0 flex-1">Start ComfyUI, then retry. Your prompt is safe.</span>
       <Button size="sm" variant="secondary" disabled={busy} onClick={() => { setBusy(true); void wake().finally(() => setBusy(false)) }}>{busy ? 'Starting…' : 'Retry'}</Button>
     </div>
@@ -50,7 +50,7 @@ function Key({ site, refused, sheet = false, onDone }: { site: StudioSite; refus
     : <Button size={size} variant="secondary" onClick={() => void attempt(() => api.app.openExternal(keys))}><ExternalLink />{site === 'tensor' ? `Sign in on ${name}` : `Open ${name}`}</Button>
   return (
     <section aria-label={account ? 'PixAI account' : `${name} key`} className={cn('text-sm text-muted-foreground', sheet ? 'px-3 pb-2' : 'glass-2 mb-3 rounded-[18px] p-4')}>
-      <p className="font-semibold text-white">{refused ? `${name} refused your key` : `Make images online with ${name}`}</p>
+      <p className="font-semibold text-heading">{refused ? `${name} refused your key` : `Make images online with ${name}`}</p>
       <p className="mt-1">{refused ? why : `No graphics card needed. ${how}`}{site === 'tensor' && (inside ? ' The app picks up the key by itself.' : ' Copy it, then come back and paste it.')}</p>
       <div className={sheet ? 'mt-4 grid gap-2' : 'mt-3 flex flex-wrap gap-2'}>{look}{paste}</div>
     </section>

@@ -39,7 +39,7 @@ function Row({ book, folders, onPanel }: { book: Lorebook; folders: MoreItem[]; 
         onClick={() => (code ? void attempt(() => api.janitor.openPage('script', book.janitorId)) : go({ name: 'lorebook', id: book.id }))}>
         <Cover src={book.imageUrl} className="size-14" />
         <span className="min-w-0">
-          <span className="flex items-center gap-2"><span className="truncate font-semibold text-white">{name}</span><i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: themeColour(book.theme) }} /></span>
+          <span className="flex items-center gap-2"><span className="truncate font-semibold text-heading">{name}</span><i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: themeColour(book.theme) }} /></span>
           <span className="block truncate text-sm text-faint">{facts(book, small)}</span>
         </span>
       </button>
@@ -67,7 +67,7 @@ function FolderRow({ folder, count, editing, onEdit, onOpen, onDrop }: { folder:
         ? <div className="flex min-w-0 flex-1 items-center gap-3 pl-2">{icon}<Input ref={field} aria-label="Folder name" defaultValue={folder.name} maxLength={80} onBlur={(e) => rename(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { e.currentTarget.value = folder.name; e.currentTarget.blur() } }} /></div>
         : <button type="button" aria-label={`Open the folder ${folder.name}`} onClick={onOpen} className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-[18px] pl-2 text-left hover:bg-hover">
-            {icon}<span className="min-w-0"><span className="block truncate font-semibold text-white">{folder.name}</span><span className="block text-sm text-faint">{count === 1 ? '1 lorebook' : `${count} lorebooks`}</span></span>
+            {icon}<span className="min-w-0"><span className="block truncate font-semibold text-heading">{folder.name}</span><span className="block text-sm text-faint">{count === 1 ? '1 lorebook' : `${count} lorebooks`}</span></span>
           </button>}
       <More plain label={`Actions for the folder ${folder.name}`} items={[
         { label: 'Rename', icon: Pencil, run: () => onEdit(true) },

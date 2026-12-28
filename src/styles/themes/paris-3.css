@@ -1,0 +1,139 @@
+/*
+ * Paris 3.0, « Tokyo dusk » : le thème par défaut. Une photo fixe, déjà floutée, vue à travers trois niveaux de verre.
+ * Pas de flou calculé à l'écran (backdrop-filter) : WebKitGTK le rend mal.
+ * Chaque thème a exactement les mêmes variables, nommées selon leur rôle (tests/themes.test.ts). La liste est dans lib/themes.ts.
+ */
+:root,
+:root[data-theme='paris-3'] {
+  color-scheme: dark;
+
+  /* ── Fond ── */
+  --bg: #0b0c16;
+  --photo-top: rgba(11, 12, 22, 0.38);
+  --photo-bottom: rgba(11, 12, 22, 0.62);
+
+  /* ── Surfaces ── */
+  --panel: rgba(11, 12, 22, 0.55);
+  --field: rgba(18, 20, 31, 0.72);
+  --well: rgba(11, 12, 22, 0.6);
+  --sheet: #12141f;
+  --menu: rgba(14, 15, 26, 0.97);
+  --read: rgba(18, 20, 31, 0.86);
+  --held: #1b1e2c;
+  --room: rgba(6, 7, 12, 0.55);
+  /* Derrière une conversation, et derrière une page de téléphone. */
+  --veil-chat: rgba(11, 12, 22, 0.88);
+  --veil-page: rgba(11, 12, 22, 0.78);
+  /* Derrière un panneau ouvert : téléphone, ordinateur, et panneau posé à côté. */
+  --scrim: rgba(6, 7, 13, 0.6);
+  --scrim-wide: rgba(0, 0, 0, 0.5);
+  --scrim-soft: rgba(11, 12, 22, 0.35);
+
+  /* ── Textes ── */
+  --title: #ffffff;
+  --text: #f5f2f7;
+  --muted: #b8b5c6;
+  --faint: #8d8a9c;
+  --accent-text: #ff8a7a;
+
+  /* ── Actions et états ── */
+  --accent: #f2645a;
+  --accent-hover: #ff7a6e;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(242, 100, 90, 0.14);
+  /* Traits et petits décors : jamais un fond ni un texte. */
+  --decor: #f2645a;
+  --glow: linear-gradient(180deg, rgba(242, 100, 90, 0.14), rgba(242, 100, 90, 0));
+  --selected: #ffffff;
+  --on-selected: #0b0c16;
+  --button: rgba(18, 20, 31, 0.72);
+  --on-button: #f5f2f7;
+  --button-line: 1px solid rgba(255, 255, 255, 0.3);
+  --success: #5fd08a;
+  --danger: #e5484d;
+  --on-danger: #ffffff;
+  --alert: #ff8a7a;
+  --focus: #ff8a7a;
+  --focus-width: 2px;
+
+  /* ── Traits, voiles légers, ombres ── */
+  --border: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.3);
+  --hover: rgba(255, 255, 255, 0.08);
+  /* Couleur des voiles légers, dosée là où elle sert. */
+  --tint: #ffffff;
+  /* La partie vide d'un curseur. */
+  --track: color-mix(in srgb, #ffffff 12%, transparent);
+  --scrollbar: #3a3d52;
+  --shade: #000000;
+  --shine: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-menu: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 22px 50px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --shadow-held: 0 10px 24px rgba(0, 0, 0, 0.5);
+
+  /* ── Posé sur une image ── */
+  --chip: #0b0c16;
+  --on-chip: #ffffff;
+  --chip-button: rgba(14, 15, 26, 0.78);
+  --chip-shine: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* ── Carte de bot ── */
+  --card: #12141f;
+  --card-line: rgba(255, 255, 255, 0.13);
+  --card-line-hover: rgba(255, 255, 255, 0.34);
+  --on-card: #ffffff;
+  --on-card-soft: #d9d5e0;
+  --on-card-faint: #8d8a9c;
+  --card-link: #ff8a7a;
+  --count: rgba(255, 255, 255, 0.06);
+  --count-line: rgba(255, 255, 255, 0.13);
+  --on-count: #ffffff;
+
+  /* ── Menu : à gauche, puis en bas sous 900 px ── */
+  --nav: rgba(11, 12, 22, 0.55);
+  --nav-line: rgba(255, 255, 255, 0.13);
+  --nav-rule: rgba(255, 255, 255, 0.3);
+  --nav-hover: rgba(255, 255, 255, 0.08);
+  --nav-pill: rgba(255, 255, 255, 0.1);
+  --on-nav: #b8b5c6;
+  --on-nav-active: #ffffff;
+  --nav-icon-active: #ff8a7a;
+  --nav-ring: #f2645a;
+  --nav-low: rgba(11, 12, 22, 0.55);
+  --nav-low-pill: rgba(255, 255, 255, 0.1);
+  --on-nav-low: #b8b5c6;
+  --on-nav-low-active: #ffffff;
+  --nav-low-icon-active: #ff8a7a;
+  --nav-low-ring: #f2645a;
+
+  /* ── Conversation ── */
+  --mine: rgba(255, 255, 255, 0.04);
+  --row-active: color-mix(in oklab, #ffffff 10%, transparent);
+  --composer: #12141f;
+  --composer-line: 1px solid rgba(255, 255, 255, 0.18);
+  --composer-focus: rgba(255, 255, 255, 0.3);
+
+  /* ── Bio d'un bot, dans son cadre à part ── */
+  --bio-text: #e9e6ee;
+
+  /* ── Graphiques ── */
+  --series-1: #f2645a;
+  --series-2: #f5f2f7;
+  --series-3: #8d8a9c;
+
+  /* ── Formes et police ── */
+  --radius-panel: 24px;
+  --radius-sheet: 22px;
+  --radius-menu: 18px;
+  --radius-card: 14px;
+  /* Coins coupés (.cut) et boutons penchés : aucun ici. */
+  --cut: 0px;
+  --cut-large: 0px;
+  --slant: none;
+  --slant-back: none;
+  --font: 'Inter Variable', system-ui, sans-serif;
+  /* Grands titres. fit : la taille baisse pour tenir sur ce nombre de lignes (lib/fit.ts), 0 pour ne rien changer. */
+  --font-title: 'Inter Variable', system-ui, sans-serif;
+  --title-fit: 0;
+}

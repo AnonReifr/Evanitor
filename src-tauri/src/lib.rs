@@ -107,7 +107,7 @@ fn open_main(app: &tauri::App) -> Res<()> {
         .title("Evanitor")
         .inner_size(1520.0, 840.0)
         .min_inner_size(360.0, 560.0)
-        .background_color(tauri::window::Color(11, 12, 22, 255))
+        .background_color(prefs::look(app.handle()))
         // Le glisser-déposer de l'interface (images vers un dossier) reste celui de la page.
         .disable_drag_drop_handler();
     let _main = main.build()?;

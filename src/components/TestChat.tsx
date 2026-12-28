@@ -14,7 +14,7 @@ function Bubble({ m, onEdit, onDelete }: { m: Message; onEdit(text: string): voi
   return (
     <article>
       <div className="mb-1 flex items-center gap-1">
-        <p className="mr-auto text-sm font-semibold text-white">You</p>
+        <p className="mr-auto text-sm font-semibold text-heading">You</p>
         <CopyButton size="icon-xs" variant="ghost" aria-label="Copy the message" text={m.content} />
         <Button size="icon-xs" variant="ghost" aria-label="Delete the message" onClick={onDelete}><Trash2 /></Button>
       </div>
@@ -23,7 +23,7 @@ function Bubble({ m, onEdit, onDelete }: { m: Message; onEdit(text: string): voi
         : <div title="Click to edit" onClick={() => setEditing(true)} className="cursor-text leading-relaxed"><RichText text={m.content} /></div>}
       <ul className="mt-2 grid gap-1.5" aria-label="Entries">
         {m.fired.length === 0 && <li className="text-sm text-faint">No entry activated.</li>}
-        {m.fired.map((f, i) => <li key={i} className="rounded-[12px] bg-white/5 px-3 py-2 text-sm"><span className="font-semibold text-white">{f.name}</span> <span className="text-faint">activated</span><span className="block whitespace-pre-wrap text-muted-foreground">{f.text}</span></li>)}
+        {m.fired.map((f, i) => <li key={i} className="rounded-[12px] bg-tint/5 px-3 py-2 text-sm"><span className="font-semibold text-heading">{f.name}</span> <span className="text-faint">activated</span><span className="block whitespace-pre-wrap text-muted-foreground">{f.text}</span></li>)}
       </ul>
     </article>
   )
@@ -58,7 +58,7 @@ export function TestChat({ react, controls, onText, insight, onClose }: {
   return (
     <section aria-label="Test" className="flex h-full min-h-0 flex-col overflow-hidden">
       <div className="flex items-center gap-2 border-b border-edge px-4 py-2.5">
-        <h2 className="mr-auto text-base font-semibold text-white">Test</h2>
+        <h2 className="mr-auto text-base font-semibold text-heading">Test</h2>
         {messages.length > 0 && <Button size="sm" variant="ghost" onClick={() => setMessages([])}><RotateCcw />Restart</Button>}
         {onClose && <Button size="icon-sm" variant="ghost" aria-label="Close the test" onClick={onClose}><X /></Button>}
       </div>
@@ -72,7 +72,7 @@ export function TestChat({ react, controls, onText, insight, onClose }: {
       <form className="shrink-0 border-t border-edge p-3" onSubmit={(e) => { e.preventDefault(); send() }}>
         <textarea ref={field} value={input} onChange={(e) => setInput(e.target.value)} rows={2} aria-label="Message"
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() } }}
-          placeholder="Write as {{user}}…" className="block max-h-40 w-full resize-none bg-transparent px-2 py-1 text-sm text-white outline-none placeholder:text-faint" />
+          placeholder="Write as {{user}}…" className="block max-h-40 w-full resize-none bg-transparent px-2 py-1 text-sm text-heading outline-none placeholder:text-faint" />
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {controls}
           <Button type="submit" variant="secondary" className="ml-auto"><SendHorizontal />Send</Button>
@@ -85,7 +85,7 @@ export function TestChat({ react, controls, onText, insight, onClose }: {
 export function Fold({ label, children, open }: { label: string; children: ReactNode; open?: boolean }): ReactNode {
   return (
     <details className="group glass-2 rounded-[18px]" open={open}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-white [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4 transition-transform group-open:rotate-180" />{label}</summary>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-heading [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4 transition-transform group-open:rotate-180" />{label}</summary>
       <div className="px-4 pb-4">{children}</div>
     </details>
   )

@@ -8,7 +8,7 @@
     box-shadow: none;
   }
   .chat-veil:not([data-chat='open']) {
-    background: rgba(11, 12, 22, 0.78);
+    background: var(--veil-page);
   }
   * {
     scrollbar-width: none;
@@ -17,13 +17,13 @@
     display: none;
   }
   [data-slot='dialog-overlay'] {
-    background: rgba(6, 7, 13, 0.6);
+    background: var(--scrim);
   }
   [data-slot='dialog-content'],
   [data-slot='dropdown-menu-content'],
   [data-slot='popover-content'],
   .glass-3 {
-    background: var(--panel);
+    background: var(--sheet);
   }
   .segments {
     height: 40px;
@@ -54,7 +54,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0 6px;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 1px solid var(--border);
   isolation: isolate;
 }
 .phone-tabs button {
@@ -64,11 +64,11 @@
   padding: 0 11px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--muted-foreground);
+  color: var(--muted);
 }
 .phone-tabs [aria-selected='true'] {
   font-weight: 650;
-  color: #fff;
+  color: var(--title);
 }
 /* Les premiers messages d'un bot, un onglet chacun. Sur ordinateur, ils se serrent pour tenir tous ; sur téléphone, la ligne défile. */
 .message-tabs {
@@ -96,7 +96,7 @@
   inset: auto 11px 0;
   height: 2px;
   border-radius: 2px;
-  background: var(--primary);
+  background: var(--decor);
 }
 .phone-head {
   position: relative;
@@ -131,8 +131,8 @@
 .phone-find-frame {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--edge-strong);
-  background: #12141f;
+  border: 1px solid var(--border-strong);
+  background: var(--sheet);
 }
 .phone-find input {
   position: relative;
@@ -142,7 +142,7 @@
   outline: 0;
   background: none;
   font-size: 16px;
-  color: #f5f2f7;
+  color: var(--text);
 }
 
 /* Texte des conversations : couleurs, police et taille choisies dans Settings > Chat, comme sur Janitor. */
@@ -150,10 +150,10 @@
   color: var(--chat-text, inherit);
   font-family: var(--chat-font, inherit);
   font-size: var(--chat-size, 16px);
-  strong { color: var(--chat-bold, var(--heading)); }
-  em { color: var(--chat-italic, var(--muted-foreground)); }
+  strong { color: var(--chat-bold, var(--title)); }
+  em { color: var(--chat-italic, var(--muted)); }
   code { color: var(--chat-code, inherit); }
-  span { color: var(--chat-dialogue, var(--heading)); }
+  span { color: var(--chat-dialogue, var(--title)); }
 }
 .chat-edit textarea,
 .chat-edit > div {
@@ -166,7 +166,7 @@
 .chat-edit-colorful {
   textarea {
     color: transparent;
-    caret-color: var(--chat-edit, #fff);
+    caret-color: var(--chat-edit, var(--title));
     background: transparent;
   }
   .chat-bold { color: var(--chat-bold); }
@@ -247,7 +247,7 @@ html:not(.keys) :is(button, a, summary, [role]):focus-visible {
 }
 [data-sonner-toast] {
   pointer-events: auto;
-  background: #12141f !important;
+  background: var(--sheet) !important;
 }
 [data-slot='dropdown-menu-content'] {
   z-index: 60;

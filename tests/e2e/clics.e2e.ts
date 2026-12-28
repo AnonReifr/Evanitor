@@ -86,7 +86,7 @@ describe('menu', () => {
     await nav.getByRole('button', { name: /^Settings/ }).click()
     await page.getByRole('navigation', { name: 'Settings sections' }).waitFor()
     const rows = await page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button').allInnerTexts()
-    expect(rows.map((t) => t.split('\n')[0]!.trim())).toEqual(['Notifications', 'Replies', 'Instructions', 'Chat look', 'ComfyUI', 'Online engines', 'General', 'Backup', 'About and updates', 'Janitor account', 'Following', 'Advanced'])
+    expect(rows.map((t) => t.split('\n')[0]!.trim())).toEqual(['Notifications', 'Replies', 'Instructions', 'Chat look', 'ComfyUI', 'Online engines', 'Theme', 'General', 'Backup', 'About and updates', 'Janitor account', 'Following', 'Advanced'])
     expect(await page.getByText('Workers', { exact: true }).count()).toBe(0)
   })
   it('les onglets sont ceux du plan, et chaque écran a au plus un bouton corail', async () => {
